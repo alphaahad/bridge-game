@@ -113,16 +113,16 @@ export async function generateAndShareCard(
   ctx.fillStyle = topGlow;
   ctx.fillRect(0, 0, W, H);
 
-  // Subtle warm-bone dot-matrix overlay
-  ctx.fillStyle = "rgba(242, 237, 228, 0.045)";
+  // Subtle white dot-matrix overlay
+  ctx.fillStyle = "rgba(255, 255, 255, 0.04)";
   for (let x = 28; x < W; x += 32) {
     for (let y = 28; y < H; y += 32) {
       ctx.fillRect(x, y, 2, 2);
     }
   }
 
-  // Faint 1.5% CRT scanlines
-  ctx.fillStyle = "rgba(0, 0, 0, 0.015)";
+  // Faint 2% CRT scanlines
+  ctx.fillStyle = "rgba(0, 0, 0, 0.02)";
   for (let y = 0; y < H; y += 6) {
     ctx.fillRect(0, y, W, 2);
   }
@@ -143,12 +143,12 @@ export async function generateAndShareCard(
   ctx.fillRect(96, 118, 22, 22);
   ctx.shadowBlur = 0;
 
-  ctx.fillStyle = "#F4F6FA";
+  ctx.fillStyle = "#FFFFFF";
   ctx.font = '400 32px "Press Start 2P", monospace';
   ctx.textAlign = "left";
   ctx.fillText("BRIDGE", 138, 144);
 
-  ctx.fillStyle = "#9BB0A8";
+  ctx.fillStyle = "#C4B5DC";
   ctx.font = '700 22px "Space Mono", monospace';
   ctx.textAlign = "right";
   ctx.fillText(
@@ -177,11 +177,11 @@ export async function generateAndShareCard(
   const combinedStartX = W / 2 - (scoreW + maxW + 14) / 2;
 
   ctx.textAlign = "left";
-  ctx.fillStyle = "#F4F6FA";
+  ctx.fillStyle = "#FFFFFF";
   ctx.font = '400 116px "Press Start 2P", monospace';
   ctx.fillText(scoreStr, combinedStartX, 430);
 
-  ctx.fillStyle = "#9BB0A8";
+  ctx.fillStyle = "#C4B5DC";
   ctx.font = '700 44px "Space Mono", monospace';
   ctx.fillText(maxStr, combinedStartX + scoreW + 14, 426);
 
@@ -218,7 +218,7 @@ export async function generateAndShareCard(
     const cfg = SIGNAL_TIERS[r.tier];
     const bx = startX + idx * (blockW + gap);
 
-    drawPixelFrame(ctx, bx, blockY, blockW, blockH, theme.panel, cfg.color, 4);
+    drawPixelFrame(ctx, bx, blockY, blockW, blockH, theme.panel, cfg.badgeBorderColor, 4);
 
     // Inner glowing pixel square
     ctx.fillStyle = cfg.color;
@@ -228,7 +228,7 @@ export async function generateAndShareCard(
     ctx.shadowBlur = 0;
 
     // Score readout inside block
-    ctx.fillStyle = "#F4F6FA";
+    ctx.fillStyle = "#FFFFFF";
     ctx.font = '400 22px "Press Start 2P", monospace';
     ctx.textAlign = "center";
     ctx.fillText(`${r.score}`, bx + blockW / 2, blockY + 148);
@@ -247,11 +247,11 @@ export async function generateAndShareCard(
     const cardW = W - 176;
     const cardH = 568;
 
-    drawPixelFrame(ctx, cardX, cardY, cardW, cardH, theme.panel, bestCfg.color, 4);
+    drawPixelFrame(ctx, cardX, cardY, cardW, cardH, theme.panel, bestCfg.badgeBorderColor, 4);
 
     // Card Eyebrow
     ctx.textAlign = "left";
-    ctx.fillStyle = bestCfg.color;
+    ctx.fillStyle = bestCfg.badgeTextColor;
     ctx.font = '400 18px "Press Start 2P", monospace';
     ctx.fillText(
       `BEST FLEX • ${bestCfg.label} (${best.score} PTS)`,
@@ -279,7 +279,7 @@ export async function generateAndShareCard(
     // Left Concept Node
     drawPixelFrame(ctx, leftX, nodeY, nodeW, nodeH, theme.well, theme.border, 4);
     const leftFontSize = best.pair.left.length >= 12 ? 18 : best.pair.left.length >= 9 ? 21 : 24;
-    ctx.fillStyle = "#F2EDE4";
+    ctx.fillStyle = "#FFFFFF";
     ctx.font = `700 ${leftFontSize}px "Space Mono", monospace`;
     ctx.textAlign = "center";
     ctx.fillText(best.pair.left, leftX + nodeW / 2, nodeY + 70);
@@ -287,7 +287,7 @@ export async function generateAndShareCard(
     // Right Concept Node
     drawPixelFrame(ctx, rightX, nodeY, nodeW, nodeH, theme.well, theme.border, 4);
     const rightFontSize = best.pair.right.length >= 12 ? 18 : best.pair.right.length >= 9 ? 21 : 24;
-    ctx.fillStyle = "#F2EDE4";
+    ctx.fillStyle = "#FFFFFF";
     ctx.font = `700 ${rightFontSize}px "Space Mono", monospace`;
     ctx.fillText(best.pair.right, rightX + nodeW / 2, nodeY + 70);
 
@@ -312,8 +312,8 @@ export async function generateAndShareCard(
     const pillX = W / 2 - pillW / 2;
     const pillY = nodeY + nodeH / 2 - pillH / 2;
 
-    drawPixelFrame(ctx, pillX, pillY, pillW, pillH, theme.well, bestCfg.color, 4);
-    ctx.fillStyle = bestCfg.color;
+    drawPixelFrame(ctx, pillX, pillY, pillW, pillH, theme.well, bestCfg.badgeBorderColor, 4);
+    ctx.fillStyle = bestCfg.badgeTextColor;
     ctx.textAlign = "center";
     ctx.fillText(pillWord, W / 2, pillY + pillH / 2 + Math.round(pillFontSize * 0.36));
 

@@ -44,10 +44,10 @@ export function DuelVerdictScreen({
 
   const outcomeBanner =
     margin > 0
-      ? { label: `🏆 VICTORY +${margin}`, color: "#00E896" }
+      ? { label: `🏆 VICTORY +${margin}`, color: "#00F59B" }
       : margin < 0
-        ? { label: `💀 DEFEATED ${margin}`, color: "#FF4D5E" }
-        : { label: "🤝 DEAD TIE", color: "#E0AF4B" };
+        ? { label: `💀 DEFEATED ${margin}`, color: "#FF4757" }
+        : { label: "🤝 DEAD TIE", color: "#FF2E93" };
 
   const [shareStatus, setShareStatus] = useState<string | null>(null);
 
@@ -88,16 +88,16 @@ export function DuelVerdictScreen({
         aria-label="1v1 Duel Scorecard"
         className="pixel-card p-4 sm:p-5"
       >
-        <div className="flex items-center justify-between gap-2 font-pixel text-[8px] text-[#9C968C] uppercase">
+        <div className="flex items-center justify-between gap-2 font-pixel text-[8px] text-[#C4B5DC] uppercase">
           <span className="truncate">⚔️ 1v1 DUEL • {theme.label}</span>
-          <span className="shrink-0 border border-[#36322D] bg-[#191715] px-2 py-0.5 text-[#F2EDE4]">
+          <span className="shrink-0 border border-[#4D2480] bg-[#130722] px-2 py-0.5 text-[#F8F5FF]">
             GUEST PASS
           </span>
         </div>
 
         {/* Winner Crown Banner */}
         <div
-          className="mt-3.5 border bg-[#191715] px-3 py-3 text-center"
+          className="mt-3.5 border bg-[#130722] px-3 py-3 text-center"
           style={{ borderColor: outcomeBanner.color }}
         >
           <p
@@ -106,7 +106,7 @@ export function DuelVerdictScreen({
           >
             {outcomeBanner.label}
           </p>
-          <p className="mt-1 font-mono text-xs text-[#9C968C]">
+          <p className="mt-1 font-mono text-xs text-[#C4B5DC]">
             {margin > 0
               ? `You out-bridged ${duel.hostName} across ${duel.spans.length} rounds!`
               : margin < 0
@@ -117,23 +117,23 @@ export function DuelVerdictScreen({
 
         {/* Side-by-Side Total Scoreboard */}
         <div className="mt-3.5 grid grid-cols-2 gap-2.5 text-center">
-          <div className="border border-[#302C28] bg-[#191715] p-3">
-            <p className="font-pixel text-[8px] text-[#9C968C]">YOU</p>
-            <p className="mt-1 font-pixel text-2xl text-[#F2EDE4] tabular-nums">
+          <div className="border border-[#3D1A69] bg-[#130722] p-3">
+            <p className="font-pixel text-[8px] text-[#C4B5DC]">YOU</p>
+            <p className="mt-1 font-pixel text-2xl text-[#F8F5FF] tabular-nums">
               {guestTotal}
             </p>
-            <p className="mt-0.5 font-mono text-[10px] text-[#9C968C]">
+            <p className="mt-0.5 font-mono text-[10px] text-[#C4B5DC]">
               / {duel.spans.length * 100} PTS
             </p>
           </div>
-          <div className="border border-[#302C28] bg-[#191715] p-3">
-            <p className="truncate font-pixel text-[8px] text-[#9C968C]">
+          <div className="border border-[#3D1A69] bg-[#130722] p-3">
+            <p className="truncate font-pixel text-[8px] text-[#C4B5DC]">
               {duel.hostName}
             </p>
-            <p className="mt-1 font-pixel text-2xl text-[#F2EDE4] tabular-nums">
+            <p className="mt-1 font-pixel text-2xl text-[#F8F5FF] tabular-nums">
               {hostTotal}
             </p>
-            <p className="mt-0.5 font-mono text-[10px] text-[#9C968C]">
+            <p className="mt-0.5 font-mono text-[10px] text-[#C4B5DC]">
               / {duel.spans.length * 100} PTS
             </p>
           </div>
@@ -172,7 +172,7 @@ export function DuelVerdictScreen({
 
       {/* 2. FULL SIDE-BY-SIDE BREAKDOWN */}
       <section aria-label="Head-to-Head Breakdown" className="space-y-2.5">
-        <div className="flex items-center justify-between px-0.5 font-pixel text-[8px] text-[#9C968C] uppercase">
+        <div className="flex items-center justify-between px-0.5 font-pixel text-[8px] text-[#C4B5DC] uppercase">
           <span>
             {duel.spans.length}-ROUND HEAD-TO-HEAD
           </span>

@@ -73,24 +73,24 @@ export function CustomDuelModal({
         className="pixel-card max-h-[90dvh] w-full max-w-md overflow-y-auto p-5"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-[#36322D] pb-3">
+        <div className="flex items-center justify-between border-b border-[#4D2480] pb-3">
           <h2
             id="custom-duel-title"
-            className="font-pixel text-[9px] text-[#F2EDE4] uppercase"
+            className="font-pixel text-[9px] text-[#F8F5FF] uppercase"
           >
             ⚔️ CUSTOM 1v1 DUEL BUILDER
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="font-mono text-xs text-[#9C968C] hover:text-[#F2EDE4]"
+            className="font-mono text-xs text-[#C4B5DC] hover:text-[#F8F5FF]"
             aria-label="Close custom duel builder"
           >
             ✕
           </button>
         </div>
 
-        <p className="mt-3 text-xs leading-relaxed text-[#9C968C]">
+        <p className="mt-3 text-xs leading-relaxed text-[#C4B5DC]">
           Pick two absurdly unrelated concepts and send a live playable duel
           link to stump your friend.
         </p>
@@ -100,7 +100,7 @@ export function CustomDuelModal({
             <div>
               <label
                 htmlFor="duel-left"
-                className="mb-1 block font-mono text-[10px] tracking-[0.1em] text-[#9C968C] uppercase"
+                className="mb-1 block font-mono text-[10px] tracking-[0.1em] text-[#C4B5DC] uppercase"
               >
                 NODE A (LEFT)
               </label>
@@ -114,14 +114,14 @@ export function CustomDuelModal({
                   setGeneratedUrl(null);
                 }}
                 placeholder="e.g. COSTCO"
-                className="w-full border border-[#302C28] bg-[#191715] px-3 py-2 font-mono text-base text-[#F2EDE4] uppercase placeholder:normal-case placeholder:text-[#6E6961] focus:border-[#E0AF4B] focus:outline-none"
+                className="w-full border border-[#3D1A69] bg-[#130722] px-3 py-2 font-mono text-base text-[#F8F5FF] uppercase placeholder:normal-case placeholder:text-[#9B87BC] focus:border-[#FF2E93] focus:outline-none"
               />
             </div>
 
             <div>
               <label
                 htmlFor="duel-right"
-                className="mb-1 block font-mono text-[10px] tracking-[0.1em] text-[#9C968C] uppercase"
+                className="mb-1 block font-mono text-[10px] tracking-[0.1em] text-[#C4B5DC] uppercase"
               >
                 NODE B (RIGHT)
               </label>
@@ -135,7 +135,7 @@ export function CustomDuelModal({
                   setGeneratedUrl(null);
                 }}
                 placeholder="e.g. THERAPY"
-                className="w-full border border-[#302C28] bg-[#191715] px-3 py-2 font-mono text-base text-[#F2EDE4] uppercase placeholder:normal-case placeholder:text-[#6E6961] focus:border-[#E0AF4B] focus:outline-none"
+                className="w-full border border-[#3D1A69] bg-[#130722] px-3 py-2 font-mono text-base text-[#F8F5FF] uppercase placeholder:normal-case placeholder:text-[#9B87BC] focus:border-[#FF2E93] focus:outline-none"
               />
             </div>
           </div>
@@ -143,7 +143,7 @@ export function CustomDuelModal({
           <div>
             <label
               htmlFor="duel-from"
-              className="mb-1 block font-mono text-[10px] tracking-[0.1em] text-[#9C968C] uppercase"
+              className="mb-1 block font-mono text-[10px] tracking-[0.1em] text-[#C4B5DC] uppercase"
             >
               YOUR CALLSIGN
             </label>
@@ -157,7 +157,7 @@ export function CustomDuelModal({
                 setGeneratedUrl(null);
               }}
               placeholder="YOUR NAME"
-              className="w-full border border-[#302C28] bg-[#191715] px-3 py-2 font-mono text-base text-[#F2EDE4] uppercase placeholder:normal-case placeholder:text-[#6E6961] focus:border-[#E0AF4B] focus:outline-none"
+              className="w-full border border-[#3D1A69] bg-[#130722] px-3 py-2 font-mono text-base text-[#F8F5FF] uppercase placeholder:normal-case placeholder:text-[#9B87BC] focus:border-[#FF2E93] focus:outline-none"
             />
           </div>
 
@@ -171,8 +171,8 @@ export function CustomDuelModal({
         </form>
 
         {generatedUrl && (
-          <div className="mt-3 space-y-2 border border-[#302C28] bg-[#191715] p-3">
-            <p className="break-all font-mono text-[10px] text-[#9C968C]">
+          <div className="mt-3 space-y-2 border border-[#3D1A69] bg-[#130722] p-3">
+            <p className="break-all font-mono text-[10px] text-[#C4B5DC]">
               {generatedUrl}
             </p>
             {onPlayNow && (

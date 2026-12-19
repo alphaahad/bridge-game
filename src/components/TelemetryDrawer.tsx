@@ -8,11 +8,11 @@ interface TelemetryDrawerProps {
 }
 
 const EVENT_COLORS: Record<string, string> = {
-  home_viewed: "#9C968C",
-  home_play_clicked: "#E0AF4B",
+  home_viewed: "#C4B5DC",
+  home_play_clicked: "#FF2E93",
   home_mode_preview_clicked: "#38BDF8",
-  optional_practice_started: "#E0AF4B",
-  optional_practice_completed: "#00E896",
+  optional_practice_started: "#FF2E93",
+  optional_practice_completed: "#00F59B",
   onboarding_started: "#F4C95D",
   onboarding_hint_tapped: "#38BDF8",
   onboarding_completed: "#00F59B",
@@ -52,34 +52,34 @@ export function TelemetryDrawer({ onResetDemo }: TelemetryDrawerProps) {
         onClick={() => setOpen((o) => !o)}
         className="btn-stone flex items-center gap-2 px-3 py-1.5 font-mono text-[10px] font-bold tracking-[0.12em] uppercase"
       >
-        <span className="h-1.5 w-1.5 bg-[#E0AF4B]" />
+        <span className="h-1.5 w-1.5 bg-[#FF2E93]" />
         <span>POSTHOG LIVE</span>
-        <span className="bg-[#191715] px-1.5 py-0.5 text-[#E0AF4B] tabular-nums">
+        <span className="bg-[#130722] px-1.5 py-0.5 text-[#FF2E93] tabular-nums">
           {events.length}
         </span>
-        <span className="text-[#9C968C]">{open ? "▾" : "▸"}</span>
+        <span className="text-[#C4B5DC]">{open ? "▾" : "▸"}</span>
       </button>
 
       {/* Expanded Drawer */}
       {open && (
         <div className="pixel-card mt-2 flex max-h-[76dvh] w-[320px] flex-col overflow-hidden">
           {/* Drawer Header */}
-          <div className="flex items-center justify-between border-b border-[#36322D] bg-[#191715] px-3 py-2 font-mono text-[10px]">
-            <span className="font-bold tracking-[0.12em] text-[#9C968C] uppercase">
+          <div className="flex items-center justify-between border-b border-[#4D2480] bg-[#130722] px-3 py-2 font-mono text-[10px]">
+            <span className="font-bold tracking-[0.12em] text-[#C4B5DC] uppercase">
               LIVE EVENTS
             </span>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => telemetry.clear()}
-                className="text-[#9C968C] hover:text-[#F2EDE4]"
+                className="text-[#C4B5DC] hover:text-[#F8F5FF]"
               >
                 CLEAR
               </button>
               <button
                 type="button"
                 onClick={onResetDemo}
-                className="border border-[#3E3A34] bg-[#282521] px-1.5 py-0.5 font-bold text-[#F2EDE4] hover:border-[#FF4D5E] hover:text-[#FF4D5E]"
+                className="border border-[#592B94] bg-[#36175E] px-1.5 py-0.5 font-bold text-[#F8F5FF] hover:border-[#FF4757] hover:text-[#FF4757]"
               >
                 Switch to Free / Reset
               </button>
@@ -89,7 +89,7 @@ export function TelemetryDrawer({ onResetDemo }: TelemetryDrawerProps) {
           {/* Event Feed */}
           <div className="flex-1 space-y-2 overflow-y-auto p-2.5 font-mono text-[10px]">
             {events.length === 0 ? (
-              <p className="py-8 text-center text-[#6E6961]">
+              <p className="py-8 text-center text-[#9B87BC]">
                 Awaiting live events... Start a run to inspect telemetry.
               </p>
             ) : (
@@ -98,7 +98,7 @@ export function TelemetryDrawer({ onResetDemo }: TelemetryDrawerProps) {
                 return (
                   <div
                     key={ev.id}
-                    className="border border-[#302C28] bg-[#191715] p-2"
+                    className="border border-[#3D1A69] bg-[#130722] p-2"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span
@@ -107,11 +107,11 @@ export function TelemetryDrawer({ onResetDemo }: TelemetryDrawerProps) {
                       >
                         {ev.event}
                       </span>
-                      <span className="text-[9px] text-[#6E6961] tabular-nums">
+                      <span className="text-[9px] text-[#9B87BC] tabular-nums">
                         {ev.timestamp.slice(11, 19)}
                       </span>
                     </div>
-                    <pre className="mt-1 overflow-x-auto text-[9.5px] leading-relaxed text-[#9C968C]">
+                    <pre className="mt-1 overflow-x-auto text-[9.5px] leading-relaxed text-[#C4B5DC]">
                       {JSON.stringify(ev.properties, null, 2)}
                     </pre>
                   </div>

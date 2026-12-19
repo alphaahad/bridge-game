@@ -40,7 +40,7 @@ export const BRIDGE_PACKS: BridgePack[] = [
     name: "DAILY MIX",
     tagline: "5 deterministic global rounds every day",
     locked: false,
-    accentColor: "#E0AF4B",
+    accentColor: "#FF2E93",
     comboLabel: "126K+ Pairs",
   },
   {
@@ -58,7 +58,7 @@ export const BRIDGE_PACKS: BridgePack[] = [
     name: "POP CULTURE",
     tagline: "Internet lore, cinema collisions & brainrot",
     locked: true,
-    accentColor: "#D95F97",
+    accentColor: "#F4C95D",
     comboLabel: "126K+ Pairs",
   },
   {
@@ -67,7 +67,7 @@ export const BRIDGE_PACKS: BridgePack[] = [
     name: "SCIENCE & HISTORY",
     tagline: "Deep time, cosmic irony & accidental breakthroughs",
     locked: true,
-    accentColor: "#E0AF4B",
+    accentColor: "#FFB800",
     comboLabel: "126K+ Pairs",
   },
   {

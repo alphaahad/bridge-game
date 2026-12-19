@@ -1,30 +1,30 @@
 @import "tailwindcss";
 
 :root {
-  /* Console Graphite Base Theme (90 / 8 / 2 Restraint) */
-  --theme-bg: #161513;
-  --theme-panel: #211F1C;
-  --theme-well: #191715;
-  --theme-border: #36322D;
-  --theme-border-hover: #4E4840;
-  --theme-well-border: #302C28;
-  --theme-accent: #E0AF4B;
-  --theme-accent-hover: #EBC062;
-  --theme-accent-alt: #00E896;
-  --theme-glow: rgba(224, 175, 75, 0.08);
+  /* Neon Arcade Purple Base Theme */
+  --theme-bg: #1A0B2E;
+  --theme-panel: #2B124C;
+  --theme-well: #130722;
+  --theme-border: #4D2480;
+  --theme-border-hover: #6A32AD;
+  --theme-well-border: #3D1A69;
+  --theme-accent: #FF2E93;
+  --theme-accent-hover: #FF4FA3;
+  --theme-accent-alt: #00F59B;
+  --theme-glow: rgba(255, 46, 147, 0.12);
 
   /* Typography Surfaces */
-  --text-bone: #F2EDE4;
-  --text-pewter: #9C968C;
-  --text-dim: #6E6961;
+  --text-bone: #F8F5FF;
+  --text-pewter: #C4B5DC;
+  --text-dim: #9B87BC;
 
-  /* 6 Vivid Score Tier Signals (Used ONLY on Reveal) */
-  --signal-broken: #FF4D5E;
+  /* 6 Vivid Score Tier Signals */
+  --signal-broken: #FF4757;
   --signal-surface: #94A3B8;
   --signal-solid: #38BDF8;
   --signal-sharp: #A855F7;
-  --signal-deep-cut: #F5B73B;
-  --signal-genius: #00E896;
+  --signal-deep-cut: #FFB800;
+  --signal-genius: #00F59B;
 }
 
 @theme inline {
@@ -51,17 +51,17 @@
   font-family: var(--font-press-start), monospace;
 }
 
-/* Console Graphite Canvas — barely-there warm bone dot grid + smooth 300ms theme shift */
+/* Neon Arcade Purple Canvas — subtle dot grid + smooth 300ms theme shift */
 .bg-arcade-board {
   background-color: var(--theme-bg);
   background-image:
-    radial-gradient(rgba(242, 237, 228, 0.035) 1px, transparent 1px),
+    radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
     radial-gradient(circle at 50% 0%, var(--theme-glow) 0%, transparent 56%);
   background-size: 18px 18px, 100% 100%;
   transition: background-color 300ms ease, color 300ms ease;
 }
 
-/* Subtle 1.5% CRT Scanline Overlay */
+/* Subtle 2% CRT Scanline Overlay */
 .crt-scanlines {
   position: fixed;
   inset: 0;
@@ -69,20 +69,20 @@
   pointer-events: none;
   background-image: repeating-linear-gradient(
     0deg,
-    rgba(0, 0, 0, 0.015) 0px,
-    rgba(0, 0, 0, 0.015) 1px,
+    rgba(0, 0, 0, 0.02) 0px,
+    rgba(0, 0, 0, 0.02) 1px,
     transparent 1px,
     transparent 3px
   );
 }
 
-/* Anodized Stone Card — crisp 1px border, zero neon glow */
+/* Arcade Plum Card — crisp 1px stepped border */
 .pixel-card {
   background-color: var(--theme-panel);
   border: 1px solid var(--theme-border);
   box-shadow:
-    inset 0 1px 0 rgba(242, 237, 228, 0.04),
-    0 2px 0 rgba(0, 0, 0, 0.45);
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 2px 0 rgba(0, 0, 0, 0.5);
   transition:
     background-color 300ms ease,
     border-color 200ms ease;
@@ -94,14 +94,14 @@
   border: 1px solid var(--theme-well-border);
 }
 
-/* Primary Matte Brass CTA Button (Strict 1-per-screen dominant accent) */
+/* Primary Hot Magenta CTA Button (ONE dominant button per screen, dark #1A0B2E ink = 5.36:1 WCAG AA) */
 .btn-brass {
-  background-color: #E0AF4B;
-  border: 1px solid #E0AF4B;
-  color: #161513;
+  background-color: #FF2E93;
+  border: 1px solid #FF2E93;
+  color: #1A0B2E;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.25),
-    0 3px 0 rgba(0, 0, 0, 0.55);
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 3px 0 #A8175E;
   transition:
     transform 80ms ease,
     box-shadow 80ms ease,
@@ -110,20 +110,20 @@
 }
 
 .btn-brass:hover:not(:disabled) {
-  background-color: #EBC062;
-  border-color: #EBC062;
+  background-color: #FF4FA3;
+  border-color: #FF4FA3;
 }
 
 .btn-brass:active:not(:disabled) {
   transform: translateY(2px);
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.55);
+  box-shadow: 0 1px 0 #A8175E;
 }
 
-/* Quiet Anodized Stone Secondary Button */
+/* Cool Plum-Stone Secondary Button */
 .btn-stone {
-  background-color: #282521;
-  border: 1px solid #3E3A34;
-  color: #F2EDE4;
+  background-color: #36175E;
+  border: 1px solid #592B94;
+  color: #F8F5FF;
   box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
   transition:
     transform 80ms ease,
@@ -133,8 +133,8 @@
 }
 
 .btn-stone:hover:not(:disabled) {
-  background-color: #322E29;
-  border-color: #4E4840;
+  background-color: #441E75;
+  border-color: #6A32AD;
 }
 
 .btn-stone:active:not(:disabled) {

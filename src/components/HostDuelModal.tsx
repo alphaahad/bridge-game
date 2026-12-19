@@ -83,38 +83,38 @@ export function HostDuelModal({
         className="pixel-card max-h-[90dvh] w-full max-w-md overflow-y-auto p-5"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-[#36322D] pb-3">
+        <div className="flex items-center justify-between border-b border-[#4D2480] pb-3">
           <h2
             id="host-duel-title"
-            className="font-pixel text-[9px] text-[#F2EDE4] uppercase"
+            className="font-pixel text-[9px] text-[#F8F5FF] uppercase"
           >
             ⚔️ CHALLENGE A FRIEND (1v1)
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="font-mono text-xs text-[#9C968C] hover:text-[#F2EDE4]"
+            className="font-mono text-xs text-[#C4B5DC] hover:text-[#F8F5FF]"
             aria-label="Close host duel modal"
           >
             ✕
           </button>
         </div>
 
-        <p className="mt-3 font-mono text-xs leading-relaxed text-[#9C968C]">
+        <p className="mt-3 font-mono text-xs leading-relaxed text-[#C4B5DC]">
           Your 5 rounds ({totalHostScore} pts) are encoded right into the link.
           Your friend plays{" "}
-          <span className="font-bold text-[#F2EDE4]">100% FREE</span> against
+          <span className="font-bold text-[#F8F5FF]">100% FREE</span> against
           your hidden ghost bridges!
         </p>
 
         {/* Compact encoded 5-round preview */}
-        <div className="mt-3 space-y-1 border border-[#302C28] bg-[#191715] p-2.5 font-mono text-[10px]">
+        <div className="mt-3 space-y-1 border border-[#3D1A69] bg-[#130722] p-2.5 font-mono text-[10px]">
           {duelPayload.spans.map((sp, i) => (
             <div
               key={`${sp.left}-${sp.right}-${i}`}
               className="flex items-center justify-between gap-2"
             >
-              <span className="truncate text-[#F2EDE4]">
+              <span className="truncate text-[#F8F5FF]">
                 {i + 1}. {sp.left} ↔ {sp.right}
               </span>
               <span
@@ -131,7 +131,7 @@ export function HostDuelModal({
           <div>
             <label
               htmlFor="host-duel-name"
-              className="mb-1 block font-pixel text-[8px] text-[#9C968C] uppercase"
+              className="mb-1 block font-pixel text-[8px] text-[#C4B5DC] uppercase"
             >
               YOUR HOST CALLSIGN
             </label>
@@ -145,7 +145,7 @@ export function HostDuelModal({
                 setCopied(false);
               }}
               placeholder="ENTER YOUR NAME"
-              className="w-full border border-[#302C28] bg-[#191715] px-3 py-2 font-mono text-base font-bold text-[#F2EDE4] uppercase placeholder:normal-case placeholder:font-normal placeholder:text-[#6E6961] focus:border-[#E0AF4B] focus:outline-none"
+              className="w-full border border-[#3D1A69] bg-[#130722] px-3 py-2 font-mono text-base font-bold text-[#F8F5FF] uppercase placeholder:normal-case placeholder:font-normal placeholder:text-[#9B87BC] focus:border-[#FF2E93] focus:outline-none"
             />
           </div>
 
@@ -157,8 +157,8 @@ export function HostDuelModal({
           </button>
         </form>
 
-        <div className="mt-3 border border-[#302C28] bg-[#191715] p-2.5">
-          <p className="line-clamp-2 break-all font-mono text-[10px] text-[#9C968C]">
+        <div className="mt-3 border border-[#3D1A69] bg-[#130722] p-2.5">
+          <p className="line-clamp-2 break-all font-mono text-[10px] text-[#C4B5DC]">
             {duelUrl}
           </p>
         </div>

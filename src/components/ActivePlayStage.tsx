@@ -516,7 +516,7 @@ export function ActivePlayStage({
       <div className="flex flex-col gap-2">
         {/* ENDLESS RUSH SUDDEN DEATH SUBTITLE PILL */}
         {isEndless && (
-          <div className="flex items-center justify-center border border-[#36322D] bg-[#211F1C] px-2.5 py-1 font-pixel text-[7px] text-[#FF4D5E] uppercase sm:text-[8px]">
+          <div className="flex items-center justify-center border border-[#4D2480] bg-[#2B124C] px-2.5 py-1 font-pixel text-[7px] text-[#FF4757] uppercase sm:text-[8px]">
             SUDDEN DEATH • 1 BROKEN ENDS RUN
           </div>
         )}
@@ -530,12 +530,12 @@ export function ActivePlayStage({
                 soundEngine.stopRoundBeat();
                 onExit();
               }}
-              className="border border-[#36322D] bg-[#211F1C] px-2 py-0.5 text-[10px] font-bold text-[#9C968C] transition-colors hover:border-[#4E4840] hover:text-[#F2EDE4]"
+              className="border border-[#4D2480] bg-[#2B124C] px-2 py-0.5 text-[10px] font-bold text-[#C4B5DC] transition-colors hover:border-[#6A32AD] hover:text-[#F8F5FF]"
               aria-label="Exit run"
             >
               ✕
             </button>
-            <span className="font-pixel text-[8px] text-[#F2EDE4] uppercase sm:text-[9px]">
+            <span className="font-pixel text-[8px] text-[#F8F5FF] uppercase sm:text-[9px]">
               {isEndless
                 ? `♾️ RUSH #${roundIndex + 1}`
                 : isRedeem
@@ -550,7 +550,7 @@ export function ActivePlayStage({
 
           {/* 5 Progress Pips (Active pip = Matte Brass, completed = Tier color) */}
           {isEndless ? (
-            <span className="border border-[#36322D] bg-[#191715] px-2 py-0.5 font-pixel text-[8px] text-[#E0AF4B]">
+            <span className="border border-[#4D2480] bg-[#130722] px-2 py-0.5 font-pixel text-[8px] text-[#FF2E93]">
               STREAK {endlessStreak}
             </span>
           ) : !isRedeem && !isCustomDuel ? (
@@ -564,8 +564,8 @@ export function ActivePlayStage({
                 const pillColor = completed
                   ? SIGNAL_TIERS[completed.tier].color
                   : isCurrent
-                    ? "#E0AF4B"
-                    : "#36322D";
+                    ? "#FF2E93"
+                    : "#4D2480";
                 return (
                   <span
                     key={p.id}
@@ -580,8 +580,8 @@ export function ActivePlayStage({
           ) : null}
 
           {/* Running Total Score */}
-          <div className="font-pixel text-[9px] tabular-nums text-[#9C968C]">
-            <strong className="text-[#F2EDE4]">{totalScore}</strong>
+          <div className="font-pixel text-[9px] tabular-nums text-[#C4B5DC]">
+            <strong className="text-[#F8F5FF]">{totalScore}</strong>
             {!isEndless && !isRedeem && !isCustomDuel
               ? `/${livePairs.length * 100}`
               : ""}
@@ -590,15 +590,15 @@ export function ActivePlayStage({
 
         {/* DRAINING 25-SECOND PROGRESS BAR (Subtle red glow ONLY in final 5s) */}
         <div className="flex items-center gap-2">
-          <span className="hidden shrink-0 border border-[#36322D] bg-[#191715] px-1.5 py-0.5 font-pixel text-[7px] text-[#9C968C] uppercase sm:inline-block">
+          <span className="hidden shrink-0 border border-[#4D2480] bg-[#130722] px-1.5 py-0.5 font-pixel text-[7px] text-[#C4B5DC] uppercase sm:inline-block">
             {currentTheme.label}
           </span>
 
           <div
-            className={`relative h-2 flex-1 overflow-hidden border bg-[#191715] transition-colors ${
+            className={`relative h-2 flex-1 overflow-hidden border bg-[#130722] transition-colors ${
               isUrgent
-                ? "animate-pulse border-[#FF4D5E]/80 shadow-[0_0_8px_rgba(255,77,94,0.4)]"
-                : "border-[#302C28]"
+                ? "animate-pulse border-[#FF4757]/80 shadow-[0_0_8px_rgba(255,77,94,0.4)]"
+                : "border-[#3D1A69]"
             }`}
             role="progressbar"
             aria-label="Round timer"
@@ -610,13 +610,13 @@ export function ActivePlayStage({
               className="h-full transition-[width] duration-75 ease-linear"
               style={{
                 width: `${phase === "playing" ? progressPct : 0}%`,
-                backgroundColor: isUrgent ? "#FF4D5E" : "#E0AF4B",
+                backgroundColor: isUrgent ? "#FF4757" : "#FF2E93",
               }}
             />
           </div>
           <span
             className={`w-9 text-right font-pixel text-[9px] tabular-nums ${
-              isUrgent ? "text-[#FF4D5E]" : "text-[#F2EDE4]"
+              isUrgent ? "text-[#FF4757]" : "text-[#F8F5FF]"
             }`}
           >
             {phase === "playing"
@@ -668,10 +668,10 @@ export function ActivePlayStage({
                 }}
                 placeholder="1–3 words..."
                 aria-label="Enter 1 to 3 word bridge connection"
-                className={`min-w-0 flex-1 border bg-[#191715] px-3.5 py-2.5 font-mono text-base font-bold tracking-[0.04em] text-[#F2EDE4] uppercase placeholder:normal-case placeholder:font-normal placeholder:text-[#6E6961] focus:outline-none disabled:opacity-60 ${
+                className={`min-w-0 flex-1 border bg-[#130722] px-3.5 py-2.5 font-mono text-base font-bold tracking-[0.04em] text-[#F8F5FF] uppercase placeholder:normal-case placeholder:font-normal placeholder:text-[#9B87BC] focus:outline-none disabled:opacity-60 ${
                   validationError
-                    ? "border-[#FF4D5E] focus:border-[#FF4D5E]"
-                    : "border-[#302C28] focus:border-[#E0AF4B]"
+                    ? "border-[#FF4757] focus:border-[#FF4757]"
+                    : "border-[#3D1A69] focus:border-[#FF2E93]"
                 }`}
               />
               <button
@@ -685,29 +685,29 @@ export function ActivePlayStage({
 
             <div className="flex items-center justify-between px-0.5 font-mono text-[10px]">
               {validationError ? (
-                <span role="alert" className="font-bold text-[#FF4D5E]">
+                <span role="alert" className="font-bold text-[#FF4757]">
                   ⚠ {validationError}
                 </span>
               ) : (
                 <span
                   className={
                     wordCount > 4
-                      ? "font-bold text-[#FF4D5E]"
+                      ? "font-bold text-[#FF4757]"
                       : wordCount === 4
-                        ? "text-[#E0AF4B]"
-                        : "text-[#9C968C]"
+                        ? "text-[#FF2E93]"
+                        : "text-[#C4B5DC]"
                   }
                 >
                   {wordCount}/3 WORDS MAX • {currentTheme.themeName}
                 </span>
               )}
-              <span className="hidden text-[#6E6961] sm:inline">
+              <span className="hidden text-[#9B87BC] sm:inline">
                 ENTER TO SEND
               </span>
             </div>
 
             {roundIndex === 0 && !validationError && (
-              <p className="px-0.5 font-mono text-[10px] text-[#9C968C]">
+              <p className="px-0.5 font-mono text-[10px] text-[#C4B5DC]">
                 Obvious link = 15 pts • Deep leap = 90–100 pts
               </p>
             )}
@@ -721,9 +721,9 @@ export function ActivePlayStage({
                 <div
                   className="inline-flex items-center gap-1.5 border px-2.5 py-1 font-pixel text-[9px] uppercase"
                   style={{
-                    color: revealTierCfg.color,
+                    color: revealTierCfg.badgeTextColor,
                     backgroundColor: revealTierCfg.bgTint,
-                    borderColor: revealTierCfg.color,
+                    borderColor: revealTierCfg.badgeBorderColor,
                   }}
                 >
                   <span>{getTierIcon(currentReveal.tier)}</span>
@@ -733,37 +733,37 @@ export function ActivePlayStage({
                 </div>
 
                 {currentReveal.score > 0 && (
-                  <span className="font-pixel text-[8px] text-[#9C968C] uppercase">
+                  <span className="font-pixel text-[8px] text-[#C4B5DC] uppercase">
                     TOP {Math.max(1, 100 - currentReveal.clevernessPercentile)}%
                   </span>
                 )}
               </div>
 
               {/* 1-Line AI Verdict */}
-              <p className="font-mono text-xs leading-snug font-bold text-[#F2EDE4] sm:text-sm">
+              <p className="font-mono text-xs leading-snug font-bold text-[#F8F5FF] sm:text-sm">
                 {currentReveal.verdict}
               </p>
 
               {/* SPAN-BY-SPAN GHOST REVEAL (1v1 Ghost-Race Mode) */}
               {isGhostDuel && ghostDuel && currentHostSpan && (
-                <div className="space-y-2 border border-[#302C28] bg-[#191715] p-2.5">
+                <div className="space-y-2 border border-[#3D1A69] bg-[#130722] p-2.5">
                   <div className="flex items-center justify-between gap-2 font-pixel text-[8px] uppercase">
-                    <span className="text-[#9C968C]">⚔️ GHOST COMPARISON</span>
+                    <span className="text-[#C4B5DC]">⚔️ GHOST COMPARISON</span>
                     <span
                       className="border px-1.5 py-0.5"
                       style={{
                         borderColor:
                           ghostLeadDiff > 0
-                            ? "#00E896"
+                            ? "#00F59B"
                             : ghostLeadDiff < 0
-                              ? "#FF4D5E"
-                              : "#E0AF4B",
+                              ? "#FF4757"
+                              : "#FF2E93",
                         color:
                           ghostLeadDiff > 0
-                            ? "#00E896"
+                            ? "#00F59B"
                             : ghostLeadDiff < 0
-                              ? "#FF4D5E"
-                              : "#E0AF4B",
+                              ? "#FF4757"
+                              : "#FF2E93",
                       }}
                     >
                       {ghostLeadDiff > 0
@@ -776,10 +776,10 @@ export function ActivePlayStage({
 
                   <div className="grid grid-cols-2 gap-2 font-mono text-[11px]">
                     <div
-                      className="border bg-[#211F1C] p-2"
+                      className="border bg-[#2B124C] p-2"
                       style={{ borderColor: revealTierCfg.color }}
                     >
-                      <p className="text-[9px] text-[#9C968C]">YOU</p>
+                      <p className="text-[9px] text-[#C4B5DC]">YOU</p>
                       <p
                         className="truncate font-bold uppercase"
                         style={{ color: revealTierCfg.color }}
@@ -789,12 +789,12 @@ export function ActivePlayStage({
                       </p>
                     </div>
                     <div
-                      className="border bg-[#211F1C] p-2"
+                      className="border bg-[#2B124C] p-2"
                       style={{
                         borderColor: SIGNAL_TIERS[currentHostSpan.hostTier].color,
                       }}
                     >
-                      <p className="truncate text-[9px] text-[#9C968C]">
+                      <p className="truncate text-[9px] text-[#C4B5DC]">
                         {ghostDuel.hostName}
                       </p>
                       <p
@@ -814,11 +814,11 @@ export function ActivePlayStage({
               {/* Frosted 100-Pt Genius Link Pill (only shown when score < 100) */}
               {currentReveal.score < 100 && currentReveal.idealGeniusBridge && (
                 hasPass ? (
-                  <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border border-[#302C28] bg-[#191715] px-3 py-2 font-mono text-[11px]">
-                    <span className="shrink-0 text-[#9C968C] uppercase">
+                  <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border border-[#3D1A69] bg-[#130722] px-3 py-2 font-mono text-[11px]">
+                    <span className="shrink-0 text-[#C4B5DC] uppercase">
                       💡 100-PT GENIUS LINK:
                     </span>
-                    <span className="break-normal text-right font-bold text-[#00E896] uppercase">
+                    <span className="break-normal text-right font-bold text-[#00F59B] uppercase">
                       {currentReveal.idealGeniusBridge}
                     </span>
                   </div>
@@ -826,19 +826,19 @@ export function ActivePlayStage({
                   <button
                     type="button"
                     onClick={() => onOpenPaywall?.()}
-                    className="flex w-full items-center justify-between gap-2 border border-[#302C28] bg-[#191715] px-3 py-2 text-left font-mono text-[11px] transition-colors hover:border-[#4E4840]"
+                    className="flex w-full items-center justify-between gap-2 border border-[#3D1A69] bg-[#130722] px-3 py-2 text-left font-mono text-[11px] transition-colors hover:border-[#6A32AD]"
                   >
-                    <span className="shrink-0 text-[#9C968C] uppercase">
+                    <span className="shrink-0 text-[#C4B5DC] uppercase">
                       💡 100-PT GENIUS LINK:
                     </span>
                     <span className="flex items-center gap-1.5">
                       <span
-                        className="bg-[#282521] px-2 py-0.5 text-[#F2EDE4] blur-[4px] select-none"
+                        className="bg-[#36175E] px-2 py-0.5 text-[#F8F5FF] blur-[4px] select-none"
                         aria-hidden="true"
                       >
                         ██████████
                       </span>
-                      <span className="text-[#9C968C]">🔒</span>
+                      <span className="text-[#C4B5DC]">🔒</span>
                     </span>
                   </button>
                 )

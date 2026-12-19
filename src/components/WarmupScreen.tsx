@@ -188,9 +188,9 @@ export function WarmupScreen({
       <div className="flex flex-col gap-3">
         {/* Top Plain-English Banner + Subtle Corner Skip */}
         <div className="flex items-start justify-between gap-2">
-          <div className="flex-1 border border-[#36322D] bg-[#211F1C] px-3 py-2">
-            <p className="font-mono text-xs font-bold leading-snug text-[#F2EDE4] sm:text-sm">
-              <span className="text-[#E0AF4B]">HOW TO PLAY:</span> Type 1–3
+          <div className="flex-1 border border-[#4D2480] bg-[#2B124C] px-3 py-2">
+            <p className="font-mono text-xs font-bold leading-snug text-[#F8F5FF] sm:text-sm">
+              <span className="text-[#FF2E93]">HOW TO PLAY:</span> Type 1–3
               words that connect BOTH.
             </p>
           </div>
@@ -198,7 +198,7 @@ export function WarmupScreen({
             <button
               type="button"
               onClick={handleBackClick}
-              className="shrink-0 self-center px-2 py-1 font-mono text-xs font-bold text-[#9C968C] transition-colors hover:text-[#F2EDE4]"
+              className="shrink-0 self-center px-2 py-1 font-mono text-xs font-bold text-[#C4B5DC] transition-colors hover:text-[#F8F5FF]"
             >
               ← Back
             </button>
@@ -252,10 +252,10 @@ export function WarmupScreen({
                 }}
                 placeholder="e.g. Bats, Night"
                 aria-label="Type 1 to 3 words connecting Batman and Vampire"
-                className={`min-w-0 flex-1 border bg-[#191715] px-3.5 py-2.5 font-mono text-base font-bold tracking-[0.04em] text-[#F2EDE4] uppercase placeholder:normal-case placeholder:font-normal placeholder:text-[#6E6961] focus:outline-none ${
+                className={`min-w-0 flex-1 border bg-[#130722] px-3.5 py-2.5 font-mono text-base font-bold tracking-[0.04em] text-[#F8F5FF] uppercase placeholder:normal-case placeholder:font-normal placeholder:text-[#9B87BC] focus:outline-none ${
                   validationError
-                    ? "border-[#FF4D5E] focus:border-[#FF4D5E]"
-                    : "border-[#302C28] focus:border-[#E0AF4B]"
+                    ? "border-[#FF4757] focus:border-[#FF4757]"
+                    : "border-[#3D1A69] focus:border-[#FF2E93]"
                 }`}
               />
               <button
@@ -267,13 +267,13 @@ export function WarmupScreen({
             </div>
 
             {validationError ? (
-              <p role="alert" className="px-0.5 font-mono text-xs font-bold text-[#FF4D5E]">
+              <p role="alert" className="px-0.5 font-mono text-xs font-bold text-[#FF4757]">
                 ⚠ {validationError}
               </p>
             ) : (
               /* Zero-Stuck Hint Chips (Quiet Stone) */
               <div className="flex flex-wrap items-center gap-2 px-0.5 font-mono text-xs">
-                <span className="text-[#9C968C]">Stuck? Try:</span>
+                <span className="text-[#C4B5DC]">Stuck? Try:</span>
                 {["BATS", "NIGHT"].map((hint) => (
                   <button
                     key={hint}
@@ -302,25 +302,25 @@ export function WarmupScreen({
                 >
                   {result.evalData.score} PTS — {tierCfg.label}!
                 </span>
-                <span className="font-mono text-[10px] font-bold text-[#9C968C] uppercase">
+                <span className="font-mono text-[10px] font-bold text-[#C4B5DC] uppercase">
                   WARM-UP CLEARED ✓
                 </span>
               </div>
 
               {/* 2-Line Teaching Card */}
               <div className="space-y-1.5 font-mono text-xs leading-relaxed sm:text-sm">
-                <p className="font-bold text-[#F2EDE4]">
+                <p className="font-bold text-[#F8F5FF]">
                   {result.evalData.feedback}
                 </p>
-                <p className="text-[#9C968C]">
+                <p className="text-[#C4B5DC]">
                   Obvious links ={" "}
-                  <span className="font-bold text-[#F2EDE4]">15–40 pts</span>.
+                  <span className="font-bold text-[#F8F5FF]">15–40 pts</span>.
                   Clever leaps like{" "}
-                  <span className="font-bold text-[#F5B73B]">
+                  <span className="font-bold text-[#FFB800]">
                     &apos;NOCTURNAL&apos;
                   </span>{" "}
                   ={" "}
-                  <span className="font-bold text-[#00E896]">90–100 pts</span>.
+                  <span className="font-bold text-[#00F59B]">90–100 pts</span>.
                   Ready for the 25s clock?
                 </p>
               </div>

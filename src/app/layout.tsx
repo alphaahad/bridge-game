@@ -32,7 +32,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
-  themeColor: "#161513",
+  themeColor: "#1A0B2E",
 };
 
 export default function RootLayout({
@@ -45,7 +45,7 @@ export default function RootLayout({
       lang="en"
       className={`${pressStart2P.variable} ${spaceMono.variable} dark h-full antialiased`}
     >
-      <body className="min-h-dvh flex flex-col bg-[#161513] text-[#F2EDE4] font-mono selection:bg-[#E0AF4B]/30 selection:text-[#F2EDE4] overflow-x-hidden">
+      <body className="min-h-dvh flex flex-col bg-[#1A0B2E] text-[#F8F5FF] font-mono selection:bg-[#FF2E93]/30 selection:text-[#FFFFFF] overflow-x-hidden">
         {children}
       </body>
     </html>

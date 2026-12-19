@@ -144,25 +144,25 @@ export function RunVerdictScreen({
         aria-label="Run Verdict Summary"
         className="pixel-card p-4 sm:p-5"
       >
-        <div className="flex items-center justify-between gap-2 font-pixel text-[8px] text-[#9C968C] uppercase">
+        <div className="flex items-center justify-between gap-2 font-pixel text-[8px] text-[#C4B5DC] uppercase">
           <span className="truncate">
             {pack.code} • {pack.name}
           </span>
-          <span className="shrink-0 border border-[#36322D] bg-[#191715] px-2 py-0.5 text-[#F2EDE4]">
+          <span className="shrink-0 border border-[#4D2480] bg-[#130722] px-2 py-0.5 text-[#F8F5FF]">
             🔥 {Math.max(1, streak)}D STREAK
           </span>
         </div>
 
         <div className="mt-3.5 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="font-mono text-[10px] tracking-[0.12em] text-[#9C968C] uppercase">
+            <p className="font-mono text-[10px] tracking-[0.12em] text-[#C4B5DC] uppercase">
               TOTAL SCORE
             </p>
             <div className="mt-1 flex items-baseline gap-1.5">
-              <span className="font-pixel text-3xl text-[#F2EDE4] tabular-nums sm:text-4xl">
+              <span className="font-pixel text-3xl text-[#F8F5FF] tabular-nums sm:text-4xl">
                 {displayScore}
               </span>
-              <span className="font-mono text-sm text-[#9C968C]">
+              <span className="font-mono text-sm text-[#C4B5DC]">
                 /{maxPossible}
               </span>
             </div>
@@ -175,7 +175,7 @@ export function RunVerdictScreen({
             >
               {rank.title}
             </p>
-            <p className="mt-1 font-mono text-xs font-bold text-[#9C968C]">
+            <p className="mt-1 font-mono text-xs font-bold text-[#C4B5DC]">
               {formatPercentileRank(topPercent)}
             </p>
           </div>
@@ -190,9 +190,9 @@ export function RunVerdictScreen({
                 key={`${r.pair.id}-${i}`}
                 className="flex flex-1 flex-col items-center border py-1.5 font-pixel text-[9px]"
                 style={{
-                  borderColor: cfg.color,
+                  borderColor: cfg.badgeBorderColor,
                   backgroundColor: cfg.bgTint,
-                  color: cfg.color,
+                  color: cfg.badgeTextColor,
                 }}
               >
                 <span>{r.score}</span>
@@ -251,9 +251,9 @@ export function RunVerdictScreen({
 
       {/* 2. ROUND BREAKDOWN + INLINE FREE-USER TEASERS */}
       <section aria-label="Round Breakdown" className="space-y-2.5">
-        <div className="flex items-center justify-between px-0.5 font-pixel text-[8px] text-[#9C968C] uppercase">
+        <div className="flex items-center justify-between px-0.5 font-pixel text-[8px] text-[#C4B5DC] uppercase">
           <span>{results.length}-ROUND BREAKDOWN</span>
-          <span className={hasPass ? "text-[#E0AF4B]" : "text-[#9C968C]"}>
+          <span className={hasPass ? "text-[#FF2E93]" : "text-[#C4B5DC]"}>
             {hasPass ? "★ PRO ACTIVE" : "🔒 TAP TO UNLOCK"}
           </span>
         </div>
@@ -278,19 +278,19 @@ export function RunVerdictScreen({
                         backgroundColor: cfg.color,
                       }}
                     />
-                    <span className="font-bold text-[#F2EDE4]">
+                    <span className="font-bold text-[#F8F5FF]">
                       {r.pair.left}
                     </span>
-                    <span className="text-[#6E6961]">──[</span>
+                    <span className="text-[#9B87BC]">──[</span>
                     <span className="font-bold" style={{ color: cfg.color }}>
                       {r.answer || "TIME OUT"}
                     </span>
-                    <span className="text-[#6E6961]">]──</span>
-                    <span className="font-bold text-[#F2EDE4]">
+                    <span className="text-[#9B87BC]">]──</span>
+                    <span className="font-bold text-[#F8F5FF]">
                       {r.pair.right}
                     </span>
                   </div>
-                  <p className="mt-1 font-mono text-xs leading-snug text-[#9C968C]">
+                  <p className="mt-1 font-mono text-xs leading-snug text-[#C4B5DC]">
                     {r.verdict}
                   </p>
                 </div>
@@ -299,8 +299,8 @@ export function RunVerdictScreen({
                   <span
                     className="border px-2 py-0.5 font-pixel text-[8px]"
                     style={{
-                      color: cfg.color,
-                      borderColor: cfg.color,
+                      color: cfg.badgeTextColor,
+                      borderColor: cfg.badgeBorderColor,
                       backgroundColor: cfg.bgTint,
                     }}
                   >
@@ -328,19 +328,19 @@ export function RunVerdictScreen({
 
               {/* INLINE TEASER A: BLURRED 100-PT GENIUS LINK */}
               {showGeniusHook && (
-                <div className="mt-2.5 border-t border-[#302C28] pt-2">
+                <div className="mt-2.5 border-t border-[#3D1A69] pt-2">
                   {hasPass ? (
-                    <div className="border border-[#302C28] bg-[#191715] px-2.5 py-1.5">
+                    <div className="border border-[#3D1A69] bg-[#130722] px-2.5 py-1.5">
                       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 font-mono text-[11px]">
-                        <span className="text-[#9C968C]">
+                        <span className="text-[#C4B5DC]">
                           💡 100-PT GENIUS LINK:
                         </span>
-                        <span className="font-bold text-[#00E896] uppercase">
+                        <span className="font-bold text-[#00F59B] uppercase">
                           {geniusBridge}
                         </span>
                       </div>
                       {geniusWhy && (
-                        <p className="mt-0.5 font-mono text-[11px] text-[#F2EDE4]/90">
+                        <p className="mt-0.5 font-mono text-[11px] text-[#F8F5FF]/90">
                           {geniusWhy}
                         </p>
                       )}
@@ -349,19 +349,19 @@ export function RunVerdictScreen({
                     <button
                       type="button"
                       onClick={() => onOpenPaywall({ trigger: "genius_answers" })}
-                      className="group flex w-full items-center justify-between gap-2 border border-[#302C28] bg-[#191715] px-2.5 py-1.5 text-left font-mono text-[11px] transition-colors hover:border-[#4E4840]"
+                      className="group flex w-full items-center justify-between gap-2 border border-[#3D1A69] bg-[#130722] px-2.5 py-1.5 text-left font-mono text-[11px] transition-colors hover:border-[#6A32AD]"
                     >
-                      <span className="text-[#9C968C] group-hover:text-[#F2EDE4]">
+                      <span className="text-[#C4B5DC] group-hover:text-[#F8F5FF]">
                         💡 100-PT GENIUS LINK:
                       </span>
                       <span className="flex items-center gap-1.5">
                         <span
-                          className="bg-[#282521] px-2 py-0.5 text-[#F2EDE4] blur-[4px] select-none"
+                          className="bg-[#36175E] px-2 py-0.5 text-[#F8F5FF] blur-[4px] select-none"
                           aria-hidden="true"
                         >
                           ██████████
                         </span>
-                        <span className="text-[#9C968C]">🔒</span>
+                        <span className="text-[#C4B5DC]">🔒</span>
                       </span>
                     </button>
                   )}
@@ -378,8 +378,8 @@ export function RunVerdictScreen({
         className="pixel-card space-y-3 p-4"
       >
         <div className="flex items-center justify-between font-pixel text-[8px] uppercase">
-          <span className="text-[#F2EDE4]">6 CATEGORY CARTRIDGES</span>
-          <span className="text-[#9C968C]">126K+ PAIRS</span>
+          <span className="text-[#F8F5FF]">6 CATEGORY CARTRIDGES</span>
+          <span className="text-[#C4B5DC]">126K+ PAIRS</span>
         </div>
 
         <div className="grid grid-cols-2 gap-2.5">
@@ -401,7 +401,7 @@ export function RunVerdictScreen({
                     onStartDeck(cart.id);
                   }
                 }}
-                className="group relative flex flex-col justify-between overflow-hidden border border-[#302C28] bg-[#191715] p-2.5 text-left transition-colors hover:border-[#4E4840] hover:bg-[#282521]"
+                className="group relative flex flex-col justify-between overflow-hidden border border-[#3D1A69] bg-[#130722] p-2.5 text-left transition-colors hover:border-[#6A32AD] hover:bg-[#36175E]"
               >
                 {/* Cohesive 3px Cartridge Color Stripe */}
                 <span
@@ -409,16 +409,16 @@ export function RunVerdictScreen({
                   style={{ backgroundColor: theme.accent }}
                 />
 
-                <div className="mt-1.5 flex w-full items-center justify-between gap-2 font-mono text-[10px] text-[#9C968C]">
+                <div className="mt-1.5 flex w-full items-center justify-between gap-2 font-mono text-[10px] text-[#C4B5DC]">
                   <span className="shrink-0 font-bold">{cart.code}</span>
-                  <span className="shrink-0 font-bold text-[#F2EDE4]">
+                  <span className="shrink-0 font-bold text-[#F8F5FF]">
                     {isLocked ? "🔒" : "PLAY >>"}
                   </span>
                 </div>
-                <div className="mt-1.5 font-pixel text-[8px] leading-relaxed text-[#F2EDE4] uppercase">
+                <div className="mt-1.5 font-pixel text-[8px] leading-relaxed text-[#F8F5FF] uppercase">
                   {cart.name}
                 </div>
-                <div className="mt-1 font-mono text-[10px] text-[#6E6961]">
+                <div className="mt-1 font-mono text-[10px] text-[#9B87BC]">
                   {cart.comboLabel}
                 </div>
               </button>
@@ -459,25 +459,25 @@ export function RunVerdictScreen({
       </section>
 
       {/* 4. TOMORROW'S MIDNIGHT COUNTDOWN + MOBILE RESET DEMO */}
-      <footer className="flex flex-col items-center gap-2.5 border-t border-[#36322D] pt-4 font-mono">
-        <div className="flex items-center gap-2 text-xs text-[#9C968C]">
+      <footer className="flex flex-col items-center gap-2.5 border-t border-[#4D2480] pt-4 font-mono">
+        <div className="flex items-center gap-2 text-xs text-[#C4B5DC]">
           <span>NEXT DAILY RUN IN</span>
-          <span className="border border-[#36322D] bg-[#191715] px-2 py-0.5 font-pixel text-[9px] text-[#F2EDE4] tabular-nums">
+          <span className="border border-[#4D2480] bg-[#130722] px-2 py-0.5 font-pixel text-[9px] text-[#F8F5FF] tabular-nums">
             {countdown}
           </span>
         </div>
-        <div className="flex flex-wrap items-center justify-center gap-4 text-[11px] text-[#9C968C]">
+        <div className="flex flex-wrap items-center justify-center gap-4 text-[11px] text-[#C4B5DC]">
           <button
             type="button"
             onClick={onPlayAgain}
-            className="font-bold uppercase hover:text-[#F2EDE4]"
+            className="font-bold uppercase hover:text-[#F8F5FF]"
           >
             [ REPLAY DAILY ]
           </button>
           <button
             type="button"
             onClick={onResetDemo}
-            className="font-bold uppercase text-[#6E6961] hover:text-[#FF4D5E]"
+            className="font-bold uppercase text-[#9B87BC] hover:text-[#FF4757]"
           >
             [ Switch to Free / Reset Demo ]
           </button>

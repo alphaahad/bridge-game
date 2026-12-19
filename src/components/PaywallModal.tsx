@@ -251,9 +251,9 @@ export function PaywallModal({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Eyebrow + Context-Aware Dismiss Button (single-line at 360px) */}
-        <div className="flex items-center justify-between gap-2 border-b border-[#36322D] pb-3">
-          <span className="flex items-center gap-1.5 whitespace-nowrap font-pixel text-[8px] text-[#F2EDE4] uppercase sm:text-[9px]">
-            <span className="h-2 w-2 shrink-0 bg-[#E0AF4B]" />
+        <div className="flex items-center justify-between gap-2 border-b border-[#4D2480] pb-3">
+          <span className="flex items-center gap-1.5 whitespace-nowrap font-pixel text-[8px] text-[#F8F5FF] uppercase sm:text-[9px]">
+            <span className="h-2 w-2 shrink-0 bg-[#FF2E93]" />
             BRIDGE PRO
           </span>
           <button
@@ -269,27 +269,27 @@ export function PaywallModal({
         {mintedKey ? (
           /* POST-CHECKOUT VAULT KEY RECEIPT WITH CONTEXT-AWARE PRIMARY CTA */
           <div className="mt-4 flex flex-col items-center text-center">
-            <div className="flex h-11 w-11 items-center justify-center border border-[#36322D] bg-[#191715] font-mono text-xl text-[#E0AF4B]">
+            <div className="flex h-11 w-11 items-center justify-center border border-[#4D2480] bg-[#130722] font-mono text-xl text-[#FF2E93]">
               ★
             </div>
             <h2
               id="paywall-title"
-              className="mt-3 font-pixel text-xs leading-relaxed text-[#F2EDE4] uppercase"
+              className="mt-3 font-pixel text-xs leading-relaxed text-[#F8F5FF] uppercase"
             >
               SIGNAL PASS UNLOCKED
             </h2>
-            <p className="mt-1.5 font-mono text-xs text-[#9C968C]">
+            <p className="mt-1.5 font-mono text-xs text-[#C4B5DC]">
               126K+ Pairs, Endless Rush, 6 Category Cartridges, 100-Pt Answers,
               Retries &amp; 1v1 Duels are now live.
             </p>
 
             {/* Minted Vault Key Hardware Box */}
-            <div className="mt-4 w-full border border-[#302C28] bg-[#191715] p-3.5">
-              <p className="font-mono text-[10px] tracking-[0.14em] text-[#9C968C] uppercase">
+            <div className="mt-4 w-full border border-[#3D1A69] bg-[#130722] p-3.5">
+              <p className="font-mono text-[10px] tracking-[0.14em] text-[#C4B5DC] uppercase">
                 YOUR ACCOUNTLESS VAULT KEY
               </p>
-              <div className="mt-2 flex items-center justify-between gap-2 border border-[#36322D] bg-[#211F1C] px-3 py-2">
-                <span className="font-mono text-lg font-bold tracking-[0.18em] text-[#E0AF4B]">
+              <div className="mt-2 flex items-center justify-between gap-2 border border-[#4D2480] bg-[#2B124C] px-3 py-2">
+                <span className="font-mono text-lg font-bold tracking-[0.18em] text-[#FF2E93]">
                   {mintedKey}
                 </span>
                 <button
@@ -300,7 +300,7 @@ export function PaywallModal({
                   {copiedKey ? "COPIED ✓" : "COPY"}
                 </button>
               </div>
-              <p className="mt-2 font-mono text-[10px] text-[#6E6961]">
+              <p className="mt-2 font-mono text-[10px] text-[#9B87BC]">
                 Saved locally &amp; sent to your receipt email
               </p>
             </div>
@@ -319,25 +319,25 @@ export function PaywallModal({
             <div>
               <h2
                 id="paywall-title"
-                className="font-mono text-base font-bold leading-snug tracking-[0.02em] text-[#F2EDE4] uppercase sm:text-lg"
+                className="font-mono text-base font-bold leading-snug tracking-[0.02em] text-[#F8F5FF] uppercase sm:text-lg"
               >
                 {getDynamicHeadline(pendingAction)}
               </h2>
-              <p className="mt-1 font-mono text-[11px] text-[#9C968C]">
+              <p className="mt-1 font-mono text-[11px] text-[#C4B5DC]">
                 ♾️ Endless Rush (126K+ Pairs) • 💡 100-Pt Answers • 🃏 6
                 Cartridges • 🔄 Retries • ⚔️ 1v1 Duels
               </p>
             </div>
 
             {/* Live Geo-PPP Region Toggle */}
-            <div className="flex items-center justify-between border border-[#302C28] bg-[#191715] p-1 font-mono text-[11px]">
+            <div className="flex items-center justify-between border border-[#3D1A69] bg-[#130722] p-1 font-mono text-[11px]">
               <button
                 type="button"
                 onClick={() => handleToggleRegion("US")}
                 className={`flex-1 py-1.5 font-bold tracking-[0.08em] transition-colors ${
                   region === "US"
-                    ? "bg-[#282521] text-[#F2EDE4]"
-                    : "text-[#9C968C] hover:text-[#F2EDE4]"
+                    ? "bg-[#36175E] text-[#F8F5FF]"
+                    : "text-[#C4B5DC] hover:text-[#F8F5FF]"
                 }`}
               >
                 🇺🇸 US USD
@@ -347,8 +347,8 @@ export function PaywallModal({
                 onClick={() => handleToggleRegion("IN")}
                 className={`flex-1 py-1.5 font-bold tracking-[0.08em] transition-colors ${
                   region === "IN"
-                    ? "bg-[#282521] text-[#F2EDE4]"
-                    : "text-[#9C968C] hover:text-[#F2EDE4]"
+                    ? "bg-[#36175E] text-[#F8F5FF]"
+                    : "text-[#C4B5DC] hover:text-[#F8F5FF]"
                 }`}
               >
                 🇮🇳 India INR
@@ -368,31 +368,31 @@ export function PaywallModal({
                     onClick={() => setSelectedPlan(planId)}
                     className={`relative flex w-full items-center justify-between gap-3 border px-3 py-3 text-left transition-colors ${
                       isSelected
-                        ? "border-[#E0AF4B] bg-[#282521]"
-                        : "border-[#302C28] bg-[#191715] hover:border-[#4E4840]"
+                        ? "border-[#FF2E93] bg-[#36175E]"
+                        : "border-[#3D1A69] bg-[#130722] hover:border-[#6A32AD]"
                     }`}
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="font-mono text-xs font-bold tracking-[0.06em] text-[#F2EDE4]">
+                        <span className="font-mono text-xs font-bold tracking-[0.06em] text-[#F8F5FF]">
                           {plan.label}
                         </span>
                         {isBest && (
-                          <span className="whitespace-nowrap bg-[#E0AF4B] px-1.5 py-0.5 font-pixel text-[7px] text-[#161513]">
+                          <span className="whitespace-nowrap bg-[#FF2E93] px-1.5 py-0.5 font-pixel text-[7px] text-[#1A0B2E]">
                             BEST VALUE
                           </span>
                         )}
                       </div>
-                      <p className="mt-0.5 font-mono text-[10px] leading-snug text-[#9C968C]">
+                      <p className="mt-0.5 font-mono text-[10px] leading-snug text-[#C4B5DC]">
                         {plan.sub}
                       </p>
                     </div>
 
                     <div className="shrink-0 whitespace-nowrap text-right font-mono">
-                      <span className="text-sm font-bold text-[#F2EDE4] sm:text-base">
+                      <span className="text-sm font-bold text-[#F8F5FF] sm:text-base">
                         {plan.price}
                       </span>
-                      <span className="ml-1 text-[10px] text-[#9C968C]">
+                      <span className="ml-1 text-[10px] text-[#C4B5DC]">
                         {plan.cadence}
                       </span>
                     </div>
@@ -416,17 +416,17 @@ export function PaywallModal({
               </button>
 
               {/* Express Payment Method Badges */}
-              <div className="flex flex-wrap items-center justify-center gap-2 font-mono text-[10px] text-[#9C968C]">
-                <span className="border border-[#302C28] bg-[#191715] px-2 py-0.5 text-[#F2EDE4]">
+              <div className="flex flex-wrap items-center justify-center gap-2 font-mono text-[10px] text-[#C4B5DC]">
+                <span className="border border-[#3D1A69] bg-[#130722] px-2 py-0.5 text-[#F8F5FF]">
                   Apple Pay
                 </span>
-                <span className="border border-[#302C28] bg-[#191715] px-2 py-0.5 text-[#F2EDE4]">
+                <span className="border border-[#3D1A69] bg-[#130722] px-2 py-0.5 text-[#F8F5FF]">
                   G Pay
                 </span>
-                <span className="border border-[#302C28] bg-[#191715] px-2 py-0.5 text-[#F2EDE4]">
+                <span className="border border-[#3D1A69] bg-[#130722] px-2 py-0.5 text-[#F8F5FF]">
                   UPI
                 </span>
-                <span className="text-[9px] tracking-[0.06em] text-[#6E6961]">
+                <span className="text-[9px] tracking-[0.06em] text-[#9B87BC]">
                   STRIPE EXPRESS • NO ACCOUNT
                 </span>
               </div>
@@ -435,7 +435,7 @@ export function PaywallModal({
               <button
                 type="button"
                 onClick={handleClose}
-                className="w-full pt-1 text-center font-mono text-[11px] font-bold text-[#9C968C] uppercase hover:text-[#F2EDE4]"
+                className="w-full pt-1 text-center font-mono text-[11px] font-bold text-[#C4B5DC] uppercase hover:text-[#F8F5FF]"
               >
                 [ {dismissLabel} ]
               </button>
