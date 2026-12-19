@@ -111,9 +111,9 @@ export function DuelVerdictScreen({
           </p>
           <p className="mt-1 font-mono text-xs text-[#9BB0A8]">
             {margin > 0
-              ? `You out-bridged ${duel.hostName} across ${duel.spans.length} spans!`
+              ? `You out-bridged ${duel.hostName} across ${duel.spans.length} rounds!`
               : margin < 0
-                ? `${duel.hostName}'s ghost took the crown this round.`
+                ? `${duel.hostName}'s ghost took the crown this match.`
                 : `Deadlocked with ${duel.hostName} to the exact point.`}
           </p>
         </div>
@@ -173,10 +173,10 @@ export function DuelVerdictScreen({
         </div>
       </section>
 
-      {/* 2. FULL 5-SPAN SIDE-BY-SIDE BREAKDOWN */}
-      <section aria-label="5-Span Side-by-Side Breakdown" className="space-y-2.5">
+      {/* 2. FULL 5-ROUND SIDE-BY-SIDE BREAKDOWN */}
+      <section aria-label="5-Round Side-by-Side Breakdown" className="space-y-2.5">
         <div className="flex items-center justify-between px-0.5 font-pixel text-[8px] text-[#9BB0A8] uppercase">
-          <span>5-SPAN HEAD-TO-HEAD</span>
+          <span>5-ROUND HEAD-TO-HEAD</span>
           <span>YOU VS {duel.hostName}</span>
         </div>
 

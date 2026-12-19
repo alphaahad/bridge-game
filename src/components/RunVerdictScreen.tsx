@@ -231,7 +231,7 @@ export function RunVerdictScreen({
           </button>
         </div>
 
-        {/* Host-Pays, Guest-Plays-Free 1v1 Ghost Duel CTA */}
+        {/* Host-Pays, Guest-Plays-Free 1v1 Challenge CTA */}
         <button
           type="button"
           onClick={() => {
@@ -244,15 +244,15 @@ export function RunVerdictScreen({
           className="pixel-btn mt-2.5 flex w-full items-center justify-center border-[#00F0FF] bg-[#00F0FF]/15 px-3 py-2.5 font-pixel text-[8px] text-[#00F0FF] uppercase sm:text-[9px]"
         >
           <span>
-            ⚔️ HOST 1v1 GHOST DUEL {hasPass ? ">>" : "🔒"}
+            ⚔️ CHALLENGE A FRIEND (1v1) {hasPass ? ">>" : "🔒"}
           </span>
         </button>
       </section>
 
-      {/* 2. SPAN BREAKDOWN + INLINE FREE-USER TEASERS */}
-      <section aria-label="Span Breakdown" className="space-y-2.5">
+      {/* 2. ROUND BREAKDOWN + INLINE FREE-USER TEASERS */}
+      <section aria-label="Round Breakdown" className="space-y-2.5">
         <div className="flex items-center justify-between px-0.5 font-pixel text-[8px] text-[#9BB0A8] uppercase">
-          <span>{results.length}-SPAN BREAKDOWN</span>
+          <span>{results.length}-ROUND BREAKDOWN</span>
           <span className={hasPass ? "text-[#00F59B]" : "text-[#F4C95D]"}>
             {hasPass ? "★ PRO ACTIVE" : "🔒 TAP TO UNLOCK"}
           </span>
@@ -308,7 +308,7 @@ export function RunVerdictScreen({
                     {r.score} PTS
                   </span>
 
-                  {/* INLINE TEASER B: RETRY SPAN (0 or 15 PTS) */}
+                  {/* INLINE TEASER B: RETRY ROUND (0 or 15 PTS) */}
                   {isRedeemable && (
                     <button
                       type="button"
@@ -321,7 +321,7 @@ export function RunVerdictScreen({
                       }}
                       className="border-2 border-[#FF4757] bg-[#FF4757]/15 px-2 py-0.5 font-mono text-[10px] font-bold text-[#FF4757] uppercase transition-colors hover:bg-[#FF4757]/25"
                     >
-                      🔄 RETRY SPAN {hasPass ? "" : "🔒"}
+                      🔄 RETRY ROUND {hasPass ? "" : "🔒"}
                     </button>
                   )}
                 </div>
@@ -419,7 +419,7 @@ export function RunVerdictScreen({
                     className="shrink-0 font-bold"
                     style={{ color: theme.accent }}
                   >
-                    {isLocked ? "🔒" : "PLAY →"}
+                    {isLocked ? "🔒" : "PLAY >>"}
                   </span>
                 </div>
                 <div className="mt-1.5 font-pixel text-[8px] leading-relaxed text-[#F4F6FA] uppercase">
@@ -433,7 +433,7 @@ export function RunVerdictScreen({
           })}
         </div>
 
-        {/* POST-GAME STACK: HOST 1v1 GHOST DUEL + CUSTOM PAIR DUEL */}
+        {/* POST-GAME STACK: CHALLENGE A FRIEND (1v1) + CUSTOM PAIR DUEL */}
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <button
             type="button"
@@ -446,7 +446,7 @@ export function RunVerdictScreen({
             }}
             className="pixel-btn flex w-full items-center justify-between border-[#00F0FF] bg-[#00F0FF]/15 px-3 py-2.5 font-pixel text-[8px] text-[#00F0FF] uppercase"
           >
-            <span>⚔️ HOST 1v1 GHOST DUEL {hasPass ? "" : "🔒"}</span>
+            <span>⚔️ CHALLENGE A FRIEND (1v1) {hasPass ? "" : "🔒"}</span>
           </button>
 
           <button

@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { AppHeader } from "@/components/AppHeader";
+import { WarmupScreen } from "@/components/WarmupScreen";
 import {
   ActivePlayStage,
   type PlayMode,
@@ -53,7 +54,8 @@ import {
 } from "@/lib/pass";
 import { telemetry } from "@/lib/telemetry";
 
-type ScreenMode = "splash" | "play" | "verdict" | "duel_verdict";
+type ScreenMode = "warmup" | "splash" | "play" | "verdict" | "duel_verdict";
+const ONBOARDED_KEY = "bridge_onboarded";
 
 export function SplashScreen() {
   const searchParams = useSearchParams();
@@ -131,8 +133,9 @@ export function SplashScreen() {
 
   const [hostDuelOpen, setHostDuelOpen] = useState(false);
   const [customDuelOpen, setCustomDuelOpen] = useState(false);
+  const [iosFullscreenToast, setIosFullscreenToast] = useState(false);
 
-  // Hydrate persisted state from localStorage after mount
+  // Hydrate persisted state & Screen 0 onboarding gate from localStorage after mount
   useEffect(() => {
     const timer = window.setTimeout(() => {
       try {
@@ -147,12 +150,54 @@ export function SplashScreen() {
           if (!Number.isNaN(n) && n >= 0) setStreak(n);
         }
         setHasPass(isPassUnlocked());
+
+        // Drop new visitors directly into Screen 0 Warm-Up unless opening an incoming ?duel= link
+        const onboarded = window.localStorage.getItem(ONBOARDED_KEY) === "true";
+        if (!onboarded && !urlDuelPayload) {
+          setScreen("warmup");
+        }
       } catch {
         // ignore storage errors
       }
     }, 0);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [urlDuelPayload]);
+
+  useEffect(() => {
+    if (!iosFullscreenToast) return;
+    const t = window.setTimeout(() => setIosFullscreenToast(false), 4500);
+    return () => window.clearTimeout(t);
+  }, [iosFullscreenToast]);
+
+  const handleToggleFullscreen = async () => {
+    const isIOS =
+      typeof navigator !== "undefined" &&
+      (/iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
+    const el = document.documentElement;
+    if (isIOS || !el.requestFullscreen) {
+      setIosFullscreenToast(true);
+      return;
+    }
+    try {
+      if (!document.fullscreenElement) {
+        await el.requestFullscreen();
+      } else {
+        await document.exitFullscreen();
+      }
+    } catch {
+      setIosFullscreenToast(true);
+    }
+  };
+
+  const completeOnboardingAndStart = () => {
+    try {
+      window.localStorage.setItem(ONBOARDED_KEY, "true");
+    } catch {
+      // ignore
+    }
+    launchDeck("daily");
+  };
 
   const handleToggleSound = () => {
     soundEngine.unlock();
@@ -170,10 +215,9 @@ export function SplashScreen() {
 
   // Live animated hero preview cycle on Splash
   const [heroState, setHeroState] = useState<BridgeState>("connected");
-  const [autoCycle, setAutoCycle] = useState(true);
 
   useEffect(() => {
-    if (screen !== "splash" || !autoCycle) return;
+    if (screen !== "splash") return;
     let t1: number;
     let t2: number;
     let t3: number;
@@ -198,7 +242,7 @@ export function SplashScreen() {
       window.clearTimeout(t2);
       window.clearTimeout(t3);
     };
-  }, [screen, autoCycle]);
+  }, [screen]);
 
   const openPaywall = (action: PendingPaywallAction) => {
     const origin: OriginScreen =
@@ -492,7 +536,7 @@ export function SplashScreen() {
     setPreviewDuel(null);
     setActiveGhostDuel(null);
     setActiveTheme("daily");
-    setScreen("splash");
+    setScreen(urlDuelPayload ? "splash" : "warmup");
   };
 
   return (
@@ -505,6 +549,13 @@ export function SplashScreen() {
       <div className="crt-scanlines" aria-hidden="true" />
 
       <AppHeader
+        variant={
+          screen === "warmup"
+            ? "warmup"
+            : screen === "play"
+              ? "playing"
+              : "default"
+        }
         streak={streak}
         soundEnabled={soundEnabled}
         hasPass={hasPass}
@@ -513,14 +564,19 @@ export function SplashScreen() {
         onLogoClick={() => {
           soundEngine.stopRoundBeat();
           setActiveTheme("daily");
-          setScreen("splash");
+          setScreen(screen === "warmup" ? "warmup" : "splash");
         }}
       />
 
       {/* Desktop Live PostHog Telemetry Drawer */}
       <TelemetryDrawer onResetDemo={handleResetDemo} />
 
-      {screen === "play" ? (
+      {screen === "warmup" ? (
+        <WarmupScreen
+          onComplete={completeOnboardingAndStart}
+          onSkip={completeOnboardingAndStart}
+        />
+      ) : screen === "play" ? (
         <ActivePlayStage
           key={runSessionKey}
           pack={activePack}
@@ -579,7 +635,7 @@ export function SplashScreen() {
                     GUEST PASS: FREE TO PLAY
                   </span>
                   <span className="font-mono text-[10px] font-bold text-[#00F0FF]">
-                    {incomingDuel.spans.length} SPANS
+                    {incomingDuel.spans.length} ROUNDS
                   </span>
                 </div>
 
@@ -587,7 +643,7 @@ export function SplashScreen() {
                   ⚔️ {incomingDuel.hostName} CHALLENGED YOU TO A 1v1 DUEL
                 </h1>
                 <p className="mt-1.5 font-mono text-xs text-[#9BB0A8]">
-                  Play the exact same {incomingDuel.spans.length} spans blind —
+                  Play the exact same {incomingDuel.spans.length} rounds blind —
                   each reveal flips open {incomingDuel.hostName}&apos;s hidden
                   ghost bridge!
                 </p>
@@ -598,7 +654,7 @@ export function SplashScreen() {
                   className="pixel-btn mt-3.5 flex w-full items-center justify-between border-[#00F0FF] bg-[#00F0FF] px-4 py-3 font-pixel text-[9px] text-[#081210] uppercase sm:text-[10px]"
                 >
                   <span>
-                    ▶ ACCEPT DUEL ({incomingDuel.spans.length} SPANS)
+                    ▶ ACCEPT DUEL ({incomingDuel.spans.length} ROUNDS)
                   </span>
                   <span>&gt;&gt;</span>
                 </button>
@@ -665,22 +721,27 @@ export function SplashScreen() {
               </span>
             </div>
 
-            {/* Live Animated 16-Bit Hero Card */}
-            <section
-              aria-label="Live Bridge Gameplay Preview"
-              className="pixel-card relative px-3.5 pt-4 pb-3.5 sm:px-5 sm:pt-5 sm:pb-4"
+            {/* Live Animated 16-Bit Hero Card — 100% Clickable (Zero Dead Clicks!) */}
+            <button
+              type="button"
+              onClick={() => {
+                telemetry.track("home_bridge_graphic_clicked", {});
+                launchDeck("daily");
+              }}
+              aria-label="Tap preview bridge to play Today's 5 Rounds"
+              className="pixel-card group relative w-full cursor-pointer px-3.5 pt-4 pb-3.5 text-left transition-transform hover:border-[#F4C95D] active:translate-y-0.5 sm:px-5 sm:pt-5 sm:pb-4"
             >
               <SignalBridge
                 leftWord="BANANA"
                 rightWord="NASA"
                 state={heroState}
-                bridgeWord={heroState === "broken" ? "YELLOW" : "RADIATION"}
-                tier={heroState === "broken" ? "BROKEN" : "DEEP_CUT"}
-                points={heroState === "broken" ? 0 : 90}
+                bridgeWord="RADIATION"
+                tier="DEEP_CUT"
+                points={90}
               />
 
-              {/* Compact 6-Tier Signal Spectrum + State Preview Controls */}
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t-2 border-[var(--theme-border)] pt-3">
+              {/* Compact 6-Tier Signal Spectrum + TAP TO PLAY indicator */}
+              <div className="mt-4 flex items-center justify-between gap-2 border-t-2 border-[var(--theme-border)] pt-3">
                 <div
                   className="flex items-center gap-1"
                   aria-label="Signal tier scale"
@@ -688,8 +749,7 @@ export function SplashScreen() {
                   {SIGNAL_TIER_ORDER.map((t) => {
                     const cfg = SIGNAL_TIERS[t];
                     const isHighlighted =
-                      (heroState === "connected" && t === "DEEP_CUT") ||
-                      (heroState === "broken" && t === "BROKEN");
+                      heroState === "connected" && t === "DEEP_CUT";
                     return (
                       <span
                         key={t}
@@ -710,34 +770,11 @@ export function SplashScreen() {
                   </span>
                 </div>
 
-                <div className="flex items-center gap-1 font-pixel text-[7px]">
-                  {(
-                    [
-                      { id: "idle", label: "WAIT" },
-                      { id: "evaluating", label: "SCAN" },
-                      { id: "connected", label: "90PT" },
-                      { id: "broken", label: "SNAP" },
-                    ] as const
-                  ).map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => {
-                        setAutoCycle(false);
-                        setHeroState(item.id);
-                      }}
-                      className={`border px-1.5 py-1 uppercase transition-colors ${
-                        heroState === item.id
-                          ? "border-[#F4C95D] bg-[#081210] text-[#F4C95D]"
-                          : "border-transparent text-[#9BB0A8] hover:text-[#F4F6FA]"
-                      }`}
-                    >
-                      {item.label}
-                    </button>
-                  ))}
-                </div>
+                <span className="font-pixel text-[7px] text-[#F4C95D] uppercase transition-transform group-hover:translate-x-0.5 sm:text-[8px]">
+                  TAP TO PLAY &gt;&gt;
+                </span>
               </div>
-            </section>
+            </button>
 
             {/* One-Line Hook */}
             <p className="text-center font-mono text-sm font-bold leading-snug text-[#F4F6FA]">
@@ -746,43 +783,26 @@ export function SplashScreen() {
               score higher.
             </p>
 
-            {/* Primary 3D Pixel CTA + Restore Pass / Endless */}
+            {/* ONE Dominant Gold Primary CTA */}
             <div className="flex flex-col items-center gap-2.5">
               <button
                 type="button"
                 onClick={() => launchDeck("daily")}
                 className="pixel-btn flex w-full items-center justify-between border-[#F4C95D] bg-[#F4C95D] px-4 py-3.5 font-pixel text-[10px] text-[#081210] uppercase sm:text-xs"
               >
-                <span>▶ START TODAY&apos;S 5 SPANS</span>
+                <span>▶ PLAY TODAY&apos;S 5 ROUNDS</span>
                 <span>&gt;&gt;</span>
               </button>
 
-              <div className="flex flex-wrap items-center justify-center gap-4">
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (hasPass) {
-                      launchEndlessRush();
-                    } else {
-                      openPaywall({ trigger: "endless" });
-                    }
-                  }}
-                  className="font-mono text-xs font-bold text-[#00F59B] uppercase hover:underline"
-                >
-                  [ ♾️ Endless Rush {hasPass ? "" : "🔒"} ]
-                </button>
-                {!hasPass ? (
+              {hasPass && (
+                <div className="flex flex-wrap items-center justify-center gap-4">
                   <button
                     type="button"
-                    onClick={() => {
-                      setRestoreOpen(true);
-                      setRestoreMessage(null);
-                    }}
-                    className="font-mono text-xs font-bold text-[#9BB0A8] uppercase hover:text-[#F4F6FA]"
+                    onClick={launchEndlessRush}
+                    className="font-mono text-xs font-bold text-[#00F59B] uppercase hover:underline"
                   >
-                    [ Restore Pass ]
+                    [ ♾️ Endless Rush ]
                   </button>
-                ) : (
                   <button
                     type="button"
                     onClick={() => setCustomDuelOpen(true)}
@@ -790,8 +810,8 @@ export function SplashScreen() {
                   >
                     [ ⚔️ Custom 1v1 Duel ]
                   </button>
-                )}
-              </div>
+                </div>
+              )}
             </div>
 
             {/* 6 Visual 16-Bit Category Cartridges Shelf */}
@@ -842,7 +862,7 @@ export function SplashScreen() {
                           className="shrink-0 font-bold"
                           style={{ color: theme.accent }}
                         >
-                          {isLocked ? "🔒" : "PLAY →"}
+                          {isLocked ? "🔒" : "PLAY >>"}
                         </span>
                       </div>
                       <div className="mt-1.5 font-pixel text-[8px] leading-relaxed text-[#F4F6FA] uppercase">
@@ -858,18 +878,76 @@ export function SplashScreen() {
             </section>
           </div>
 
-          {/* Minimal Arcade Footer + Switch to Free / Reset Demo */}
-          <footer className="mt-6 flex items-center justify-between border-t-2 border-[var(--theme-border)]/70 pt-3 font-mono text-[10px] text-[#9BB0A8]">
-            <span>BRIDGE 16-BIT // V2.0</span>
+          {/* Quiet Bottom Footer Row: How to Play, Restore Pass, Fullscreen, Reset Demo */}
+          <footer className="mt-6 flex flex-col items-center gap-2 border-t-2 border-[var(--theme-border)]/70 pt-3.5 font-mono text-[11px] text-[#9BB0A8]">
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTheme("daily");
+                  setScreen("warmup");
+                }}
+                className="font-bold hover:text-[#F4C95D]"
+              >
+                [ How to Play ]
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setRestoreOpen(true);
+                  setRestoreMessage(null);
+                }}
+                className="font-bold hover:text-[#F4F6FA]"
+              >
+                [ Restore Pass ]
+              </button>
+              <button
+                type="button"
+                onClick={handleToggleFullscreen}
+                className="font-bold hover:text-[#F4F6FA]"
+              >
+                [ Fullscreen ]
+              </button>
+            </div>
             <button
               type="button"
               onClick={handleResetDemo}
-              className="font-bold uppercase transition-colors hover:text-[#FF4757]"
+              className="text-[10px] font-bold uppercase opacity-75 transition-colors hover:text-[#FF4757] hover:opacity-100"
             >
               [ Switch to Free / Reset Demo ]
             </button>
           </footer>
         </main>
+      )}
+
+      {/* iOS Fullscreen Add to Home Screen Tip Toast */}
+      {iosFullscreenToast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed top-16 left-1/2 z-50 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 border-2 border-[#F4C95D] bg-[#0A221B]/95 px-3.5 py-2.5 shadow-[0_6px_0_rgba(0,0,0,0.75)] backdrop-blur-md"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div className="space-y-1">
+              <p className="font-pixel text-[8px] text-[#F4C95D] uppercase">
+                FULLSCREEN TIP • IOS SAFARI
+              </p>
+              <p className="font-mono text-xs leading-snug text-[#F4F6FA]">
+                Tap <span className="font-bold text-[#00F59B]">Share</span> →{" "}
+                <span className="font-bold">Add to Home Screen</span> for
+                edge-to-edge arcade mode.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIosFullscreenToast(false)}
+              className="font-mono text-xs text-[#9BB0A8] hover:text-[#F4F6FA]"
+              aria-label="Dismiss tip"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
       )}
 
       {/* Screen 4: Accountless Option B Geo-PPP Paywall Modal */}

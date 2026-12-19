@@ -493,20 +493,20 @@ export function ActivePlayStage({
   const ghostLeadDiff = totalScore - runningHostTotal;
 
   const advanceLabel = isRedeem
-    ? "APPLY REDEEMED SPAN >>"
+    ? "SAVE RETRIED ROUND >>"
     : isCustomDuel
-      ? "VIEW DUEL VERDICT >>"
+      ? "SEE FINAL SCORE >>"
       : isGhostDuel
         ? roundIndex + 1 >= livePairs.length
-          ? "VIEW 1v1 DUEL SCORECARD >>"
-          : `NEXT DUEL SPAN (${roundIndex + 2}/${livePairs.length}) >>`
+          ? "SEE DUEL RESULTS >>"
+          : `NEXT DUEL ROUND (${roundIndex + 2}/${livePairs.length}) >>`
         : isEndless
           ? endlessBroken
-            ? "RUSH ENDED • VIEW SCORE >>"
+            ? "RUSH ENDED • SEE SCORE >>"
             : `SURVIVED! NEXT (#${roundIndex + 2}) >>`
           : roundIndex + 1 >= livePairs.length
-            ? "VIEW RUN VERDICT >>"
-            : "NEXT SPAN >>";
+            ? "SEE FINAL SCORE >>"
+            : "NEXT ROUND >>";
 
   return (
     <section
@@ -543,12 +543,12 @@ export function ActivePlayStage({
               {isEndless
                 ? `♾️ RUSH #${roundIndex + 1}`
                 : isRedeem
-                  ? "🔄 REDEEM"
+                  ? "🔄 RETRY"
                   : isCustomDuel
                     ? "⚔️ 1v1 DUEL"
                     : isGhostDuel
-                      ? `⚔️ DUEL ${roundIndex + 1}/${livePairs.length}`
-                      : `SPAN ${roundIndex + 1}/${livePairs.length}`}
+                      ? `⚔️ ROUND ${roundIndex + 1}/${livePairs.length}`
+                      : `ROUND ${roundIndex + 1}/${livePairs.length}`}
             </span>
           </div>
 
@@ -710,7 +710,7 @@ export function ActivePlayStage({
                   borderColor: "var(--theme-accent)",
                 }}
               >
-                {phase === "evaluating" ? "SCAN" : "LOCK IN"}
+                {phase === "evaluating" ? "SCAN" : "CONNECT >>"}
               </button>
             </div>
 

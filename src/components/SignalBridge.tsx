@@ -10,10 +10,12 @@ export interface SignalBridgeProps {
   rightWord: string;
   state: BridgeState;
   bridgeWord?: string;
+  idlePrompt?: string;
   tier?: SignalTier;
   points?: number;
   compact?: boolean;
   className?: string;
+  onClick?: () => void;
 }
 
 interface PixelSpark {
@@ -95,10 +97,12 @@ export function SignalBridge({
   rightWord,
   state,
   bridgeWord,
+  idlePrompt,
   tier = "DEEP_CUT",
   points,
   compact = false,
   className = "",
+  onClick,
 }: SignalBridgeProps) {
   const uid = useId().replace(/:/g, "");
   const tierConfig =
@@ -141,9 +145,10 @@ export function SignalBridge({
 
   return (
     <div
+      onClick={onClick}
       className={`relative w-full select-none ${
-        state === "broken" ? "animate-bridge-shake" : ""
-      } ${className}`}
+        onClick ? "cursor-pointer" : ""
+      } ${state === "broken" ? "animate-bridge-shake" : ""} ${className}`}
       data-bridge-state={state}
       data-bridge-tier={
         state === "connected" || state === "broken" ? tierConfig.tier : undefined
@@ -517,6 +522,13 @@ export function SignalBridge({
                   }
                 />
               ))}
+            </div>
+          )}
+
+          {/* CENTER 16-BIT IDLE PROMPT (e.g. [ TYPE YOUR LINK ] on Warm-Up) */}
+          {state === "idle" && idlePrompt && (
+            <div className="animate-bridge-idle pointer-events-none absolute z-20 border-2 border-[#F4C95D] bg-[#081210]/95 px-2 py-1 font-pixel text-[7px] text-[#F4C95D] uppercase shadow-[0_3px_0_rgba(0,0,0,0.85)] sm:text-[8px]">
+              {idlePrompt}
             </div>
           )}
 

@@ -88,7 +88,7 @@ export function HostDuelModal({
             id="host-duel-title"
             className="font-pixel text-[9px] text-[#00F0FF] uppercase"
           >
-            ⚔️ HOST 1v1 GHOST DUEL
+            ⚔️ CHALLENGE A FRIEND (1v1)
           </h2>
           <button
             type="button"
@@ -101,7 +101,7 @@ export function HostDuelModal({
         </div>
 
         <p className="mt-3 font-mono text-xs leading-relaxed text-[#9BB0A8]">
-          Your 5 spans ({totalHostScore} pts) are encoded right into the link.
+          Your 5 rounds ({totalHostScore} pts) are encoded right into the link.
           Your friend plays{" "}
           <span className="font-bold text-[#00F59B]">100% FREE</span> against
           your hidden ghost bridges!

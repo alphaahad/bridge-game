@@ -141,7 +141,7 @@ function getPostCheckoutCtaLabel(
     case "duel_rematch":
       return "START REMATCH DUEL >>";
     case "redeem":
-      return "RETRY THAT SPAN >>";
+      return "RETRY THAT ROUND >>";
     case "genius_answers":
       return "SEE UNLOCKED ANSWERS >>";
     case "custom_duel":

@@ -1,6 +1,11 @@
 "use client";
 
 export type TelemetryEventName =
+  | "onboarding_started"
+  | "onboarding_hint_tapped"
+  | "onboarding_completed"
+  | "onboarding_skipped"
+  | "home_bridge_graphic_clicked"
   | "run_started"
   | "span_submitted"
   | "span_scored"
