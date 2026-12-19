@@ -16,6 +16,7 @@ interface RunVerdictScreenProps {
   streak: number;
   hasPass: boolean;
   onOpenPaywall: (trigger: PaywallTrigger, deckName?: string) => void;
+  onOpenHostDuel: () => void;
   onRedeemSpan: (roundIndex: number) => void;
   onStartEndless: () => void;
   onStartDeck: (packId: ThemeCategoryId) => void;
@@ -44,6 +45,7 @@ export function RunVerdictScreen({
   streak,
   hasPass,
   onOpenPaywall,
+  onOpenHostDuel,
   onRedeemSpan,
   onStartEndless,
   onStartDeck,
@@ -102,7 +104,6 @@ export function RunVerdictScreen({
   }, []);
 
   const [shareStatus, setShareStatus] = useState<string | null>(null);
-  const [challengeToast, setChallengeToast] = useState(false);
 
   const handleShareCard = async () => {
     try {
@@ -129,31 +130,6 @@ export function RunVerdictScreen({
       setShareStatus("EXPORT FAILED");
       window.setTimeout(() => setShareStatus(null), 2200);
     }
-  };
-
-  const handleChallengeFriend = async () => {
-    const origin =
-      typeof window !== "undefined"
-        ? window.location.origin
-        : "https://bridge.play";
-    const params = new URLSearchParams({
-      challenge: "Player",
-      score: String(totalScore),
-      pack: pack.id,
-    });
-    const url = `${origin}/?${params.toString()}`;
-    try {
-      await navigator.clipboard.writeText(url);
-    } catch {
-      // ignore clipboard restrictions
-    }
-    telemetry.track("challenge_link_copied", {
-      type: "run_challenge",
-      score: totalScore,
-      packId: pack.id,
-    });
-    setChallengeToast(true);
-    window.setTimeout(() => setChallengeToast(false), 2600);
   };
 
   return (
@@ -247,16 +223,20 @@ export function RunVerdictScreen({
           </button>
         </div>
 
-        {/* Secondary Viral Action: 1v1 Challenge Link */}
+        {/* Host-Pays, Guest-Plays-Free 1v1 Ghost Duel CTA */}
         <button
           type="button"
-          onClick={handleChallengeFriend}
-          className="pixel-btn mt-2.5 flex w-full items-center justify-center border-[var(--theme-border)] bg-[#081210] px-3 py-2.5 font-mono text-xs font-bold tracking-[0.1em] text-[#F4F6FA] uppercase hover:border-[#F4C95D] hover:text-[#F4C95D]"
+          onClick={() => {
+            if (hasPass) {
+              onOpenHostDuel();
+            } else {
+              onOpenPaywall("host_duel");
+            }
+          }}
+          className="pixel-btn mt-2.5 flex w-full items-center justify-center border-[#00F0FF] bg-[#00F0FF]/15 px-3 py-2.5 font-pixel text-[8px] text-[#00F0FF] uppercase sm:text-[9px]"
         >
           <span>
-            {challengeToast
-              ? "CHALLENGE LINK COPIED ✓"
-              : "[ CHALLENGE A FRIEND TO BEAT THIS RUN ]"}
+            ⚔️ HOST 1v1 GHOST DUEL {hasPass ? "→" : "🔒"}
           </span>
         </button>
       </section>
@@ -438,21 +418,36 @@ export function RunVerdictScreen({
           })}
         </div>
 
-        {/* CUSTOM 1v1 DUEL BUILDER CTA */}
-        <button
-          type="button"
-          onClick={() => {
-            if (hasPass) {
-              onOpenCustomDuel();
-            } else {
-              onOpenPaywall("custom_duel");
-            }
-          }}
-          className="pixel-btn flex w-full items-center justify-between border-[#00F0FF] bg-[#00F0FF]/15 px-4 py-2.5 font-pixel text-[8px] text-[#00F0FF] uppercase sm:text-[9px]"
-        >
-          <span>⚔️ BUILD CUSTOM 1v1 DUEL {hasPass ? "" : "🔒"}</span>
-          <span>{hasPass ? "GO →" : "PRO"}</span>
-        </button>
+        {/* POST-GAME STACK: HOST 1v1 GHOST DUEL + CUSTOM PAIR DUEL */}
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <button
+            type="button"
+            onClick={() => {
+              if (hasPass) {
+                onOpenHostDuel();
+              } else {
+                onOpenPaywall("host_duel");
+              }
+            }}
+            className="pixel-btn flex w-full items-center justify-between border-[#00F0FF] bg-[#00F0FF]/15 px-3 py-2.5 font-pixel text-[8px] text-[#00F0FF] uppercase"
+          >
+            <span>⚔️ HOST 1v1 GHOST DUEL {hasPass ? "" : "🔒"}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              if (hasPass) {
+                onOpenCustomDuel();
+              } else {
+                onOpenPaywall("custom_duel");
+              }
+            }}
+            className="pixel-btn flex w-full items-center justify-between border-[var(--theme-border)] bg-[#081210] px-3 py-2.5 font-pixel text-[8px] text-[#F4F6FA] uppercase hover:border-[#F4C95D] hover:text-[#F4C95D]"
+          >
+            <span>✏️ CUSTOM PAIR DUEL {hasPass ? "" : "🔒"}</span>
+          </button>
+        </div>
       </section>
 
       {/* 4. TOMORROW'S MIDNIGHT COUNTDOWN + MOBILE RESET DEMO */}

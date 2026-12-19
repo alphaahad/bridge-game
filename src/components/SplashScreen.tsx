@@ -9,6 +9,8 @@ import {
   type RoundResult,
 } from "@/components/ActivePlayStage";
 import { RunVerdictScreen } from "@/components/RunVerdictScreen";
+import { DuelVerdictScreen } from "@/components/DuelVerdictScreen";
+import { HostDuelModal } from "@/components/HostDuelModal";
 import {
   PaywallModal,
   type PaywallTrigger,
@@ -16,6 +18,11 @@ import {
 import { CustomDuelModal } from "@/components/CustomDuelModal";
 import { TelemetryDrawer } from "@/components/TelemetryDrawer";
 import { SignalBridge, type BridgeState } from "@/components/SignalBridge";
+import {
+  decodeDuelPayload,
+  duelPayloadToPairs,
+  type DuelPayload,
+} from "@/lib/duel";
 import {
   BRIDGE_PACKS,
   getDailyPairs,
@@ -45,7 +52,7 @@ import {
 } from "@/lib/pass";
 import { telemetry } from "@/lib/telemetry";
 
-type ScreenMode = "splash" | "play" | "verdict";
+type ScreenMode = "splash" | "play" | "verdict" | "duel_verdict";
 
 export function SplashScreen() {
   const searchParams = useSearchParams();
@@ -60,6 +67,18 @@ export function SplashScreen() {
   const customRightParam = searchParams.get("customRight")?.trim() || null;
   const customFromParam = searchParams.get("from")?.trim() || "A FRIEND";
   const hasCustomDuelUrl = Boolean(customLeftParam && customRightParam);
+
+  // URL-encoded 5-Span Ghost Duel param: ?duel=...
+  const urlDuelParam = searchParams.get("duel");
+  const urlDuelPayload = useMemo(
+    () => decodeDuelPayload(urlDuelParam),
+    [urlDuelParam]
+  );
+  const [previewDuel, setPreviewDuel] = useState<DuelPayload | null>(null);
+  const incomingDuel = previewDuel ?? urlDuelPayload;
+  const [activeGhostDuel, setActiveGhostDuel] = useState<DuelPayload | null>(
+    null
+  );
 
   const challengeScore = useMemo(() => {
     if (!challengeScoreRaw) return null;
@@ -109,7 +128,11 @@ export function SplashScreen() {
   const [paywallDeckName, setPaywallDeckName] = useState<string | undefined>(
     undefined
   );
+  const [paywallHostName, setPaywallHostName] = useState<string | undefined>(
+    undefined
+  );
 
+  const [hostDuelOpen, setHostDuelOpen] = useState(false);
   const [customDuelOpen, setCustomDuelOpen] = useState(false);
 
   // Hydrate persisted state from localStorage after mount
@@ -180,10 +203,64 @@ export function SplashScreen() {
     };
   }, [screen, autoCycle]);
 
-  const openPaywall = (trigger: PaywallTrigger, deckName?: string) => {
+  const openPaywall = (
+    trigger: PaywallTrigger,
+    deckName?: string,
+    hostName?: string
+  ) => {
     setPaywallTrigger(trigger);
     setPaywallDeckName(deckName);
+    setPaywallHostName(hostName);
     setPaywallOpen(true);
+  };
+
+  const launchGhostDuel = (duel: DuelPayload) => {
+    soundEngine.unlock();
+    soundEngine.setMuted(!soundEnabled);
+    const pairs = duelPayloadToPairs(duel);
+    setActiveGhostDuel(duel);
+    setActivePack({
+      id: duel.category,
+      code: "1V1",
+      name: `DUEL VS ${duel.hostName}`,
+      tagline: "Guest-plays-free 1v1 ghost race",
+      locked: false,
+      accentColor: "#00F0FF",
+      comboLabel: "5-Span Ghost Duel",
+    });
+    setActivePairs(pairs);
+    setActiveTheme(duel.category);
+    setPlayMode("ghost_duel");
+    setRedeemIndex(null);
+    setRunSessionKey((k) => k + 1);
+    telemetry.track("duel_accepted", {
+      hostName: duel.hostName,
+      category: duel.category,
+      spanCount: duel.spans.length,
+    });
+    setScreen("play");
+  };
+
+  const launchRematchRun = () => {
+    soundEngine.unlock();
+    soundEngine.setMuted(!soundEnabled);
+    const pairs = drawCartridgeRun("daily", 5, sessionSeenHashesRef.current);
+    setActiveGhostDuel(null);
+    setActivePack({
+      id: "daily",
+      code: "REMATCH",
+      name: "REMATCH DUEL",
+      tagline: "Fresh 5-span procedural rematch run",
+      locked: false,
+      accentColor: "#F4C95D",
+      comboLabel: "5-Span Rematch",
+    });
+    setActivePairs(pairs);
+    setActiveTheme(pairs[0]?.category ?? "daily");
+    setPlayMode("standard");
+    setRedeemIndex(null);
+    setRunSessionKey((k) => k + 1);
+    setScreen("play");
   };
 
   const launchDeck = (packId: ThemeCategoryId) => {
@@ -289,6 +366,42 @@ export function SplashScreen() {
       // ignore
     }
 
+    if (playMode === "ghost_duel" && activeGhostDuel) {
+      const hostTotal = activeGhostDuel.spans.reduce(
+        (sum, sp) => sum + sp.hostScore,
+        0
+      );
+      const margin = totalScore - hostTotal;
+      telemetry.track("duel_completed", {
+        hostName: activeGhostDuel.hostName,
+        guestTotal: totalScore,
+        hostTotal,
+        won: margin > 0,
+        margin,
+      });
+      setActiveTheme(activeGhostDuel.category);
+      setScreen("duel_verdict");
+      return;
+    }
+
+    if (playMode === "ghost_duel" && activeGhostDuel) {
+      const hostTotal = activeGhostDuel.spans.reduce(
+        (sum, sp) => sum + sp.hostScore,
+        0
+      );
+      const margin = totalScore - hostTotal;
+      telemetry.track("duel_completed", {
+        hostName: activeGhostDuel.hostName,
+        guestTotal: totalScore,
+        hostTotal,
+        won: margin > 0,
+        margin,
+      });
+      setActiveTheme(activeGhostDuel.category);
+      setScreen("duel_verdict");
+      return;
+    }
+
     setActiveTheme(activePack.id);
     setScreen("verdict");
   };
@@ -345,6 +458,8 @@ export function SplashScreen() {
     soundEngine.setMuted(false);
     setVerdictResults([]);
     setRedeemIndex(null);
+    setPreviewDuel(null);
+    setActiveGhostDuel(null);
     setActiveTheme("daily");
     setScreen("splash");
   };
@@ -380,6 +495,7 @@ export function SplashScreen() {
           pack={activePack}
           pairs={activePairs}
           playMode={playMode}
+          ghostDuel={activeGhostDuel}
           hasPass={hasPass}
           onThemeChange={setActiveTheme}
           onOpenPaywall={() => openPaywall("genius_answers")}
@@ -391,6 +507,19 @@ export function SplashScreen() {
           onRunComplete={handleRunComplete}
           onRedeemComplete={handleRedeemComplete}
         />
+      ) : screen === "duel_verdict" && activeGhostDuel ? (
+        <DuelVerdictScreen
+          duel={activeGhostDuel}
+          guestResults={verdictResults}
+          streak={streak}
+          hasPass={hasPass}
+          onOpenPaywall={(trigger, hostName) =>
+            openPaywall(trigger, undefined, hostName)
+          }
+          onStartRematch={launchRematchRun}
+          onPlayDaily={() => launchDeck("daily")}
+          onResetDemo={handleResetDemo}
+        />
       ) : screen === "verdict" ? (
         <RunVerdictScreen
           pack={activePack}
@@ -398,6 +527,7 @@ export function SplashScreen() {
           streak={streak}
           hasPass={hasPass}
           onOpenPaywall={openPaywall}
+          onOpenHostDuel={() => setHostDuelOpen(true)}
           onRedeemSpan={handleRedeemSpan}
           onStartEndless={launchEndlessRush}
           onStartDeck={launchDeck}
@@ -408,6 +538,43 @@ export function SplashScreen() {
       ) : (
         <main className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-between px-3 pt-4 pb-8 sm:px-4 sm:pt-6">
           <div className="flex flex-col gap-4">
+            {/* GUEST-PLAYS-FREE 1v1 GHOST DUEL CHALLENGE SPLASH (?duel=...) */}
+            {incomingDuel && (
+              <section
+                aria-label="Incoming 1v1 Ghost Duel Challenge"
+                className="pixel-card border-[#00F0FF] p-4 shadow-[0_0_28px_-6px_rgba(0,240,255,0.45)]"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="border-2 border-[#00F59B] bg-[#00F59B]/15 px-2 py-0.5 font-pixel text-[7px] text-[#00F59B] uppercase sm:text-[8px]">
+                    GUEST PASS: FREE TO PLAY
+                  </span>
+                  <span className="font-mono text-[10px] font-bold text-[#00F0FF]">
+                    {incomingDuel.spans.length} SPANS
+                  </span>
+                </div>
+
+                <h1 className="mt-3 font-pixel text-[10px] leading-relaxed text-[#F4F6FA] uppercase sm:text-xs">
+                  ⚔️ {incomingDuel.hostName} CHALLENGED YOU TO A 1v1 DUEL
+                </h1>
+                <p className="mt-1.5 font-mono text-xs text-[#9BB0A8]">
+                  Play the exact same {incomingDuel.spans.length} spans blind —
+                  each reveal flips open {incomingDuel.hostName}&apos;s hidden
+                  ghost bridge!
+                </p>
+
+                <button
+                  type="button"
+                  onClick={() => launchGhostDuel(incomingDuel)}
+                  className="pixel-btn mt-3.5 flex w-full items-center justify-between border-[#00F0FF] bg-[#00F0FF] px-4 py-3 font-pixel text-[9px] text-[#081210] uppercase sm:text-[10px]"
+                >
+                  <span>
+                    ▶ ACCEPT DUEL ({incomingDuel.spans.length} SPANS)
+                  </span>
+                  <span>→</span>
+                </button>
+              </section>
+            )}
+
             {/* Custom 1v1 Duel Incoming URL Banner */}
             {hasCustomDuelUrl && customLeftParam && customRightParam && (
               <div className="border-2 border-[#00F0FF] bg-[#00F0FF]/15 p-3.5 shadow-[0_4px_0_rgba(0,0,0,0.65)]">
@@ -673,8 +840,22 @@ export function SplashScreen() {
         open={paywallOpen}
         trigger={paywallTrigger}
         deckName={paywallDeckName}
+        hostName={paywallHostName}
         onClose={() => setPaywallOpen(false)}
         onUnlocked={() => setHasPass(true)}
+      />
+
+      {/* Host 1v1 Ghost Duel Modal (PRO) */}
+      <HostDuelModal
+        open={hostDuelOpen}
+        category={activePack.id}
+        results={verdictResults}
+        onClose={() => setHostDuelOpen(false)}
+        onPreviewAsGuest={(payload) => {
+          setPreviewDuel(payload);
+          setActiveTheme(payload.category);
+          setScreen("splash");
+        }}
       />
 
       {/* Custom 1v1 Duel Builder Modal */}

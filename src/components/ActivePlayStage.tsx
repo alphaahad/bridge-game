@@ -8,6 +8,7 @@ import { SIGNAL_TIERS, type SignalTier } from "@/lib/signals";
 import { ARCADE_THEMES, type ThemeCategoryId } from "@/lib/themes";
 import { soundEngine } from "@/lib/sound";
 import { telemetry } from "@/lib/telemetry";
+import type { DuelPayload } from "@/lib/duel";
 import type { ScoreResponseBody } from "@/app/api/score/route";
 
 export interface RoundResult {
@@ -25,12 +26,18 @@ export interface RoundResult {
   latencyMs?: number;
 }
 
-export type PlayMode = "standard" | "endless" | "redeem" | "custom_duel";
+export type PlayMode =
+  | "standard"
+  | "endless"
+  | "redeem"
+  | "custom_duel"
+  | "ghost_duel";
 
 interface ActivePlayStageProps {
   pack: BridgePack;
   pairs: BridgePair[];
   playMode?: PlayMode;
+  ghostDuel?: DuelPayload | null;
   hasPass?: boolean;
   onThemeChange?: (theme: ThemeCategoryId) => void;
   onOpenPaywall?: () => void;
@@ -93,6 +100,7 @@ export function ActivePlayStage({
   pack,
   pairs,
   playMode = "standard",
+  ghostDuel = null,
   hasPass = false,
   onThemeChange,
   onOpenPaywall,
@@ -103,6 +111,7 @@ export function ActivePlayStage({
   const isEndless = playMode === "endless";
   const isRedeem = playMode === "redeem";
   const isCustomDuel = playMode === "custom_duel";
+  const isGhostDuel = playMode === "ghost_duel" && Boolean(ghostDuel);
 
   const seenHashesRef = useRef<Set<string>>(
     new Set(pairs.map((p) => pairHash(p.left, p.right)))
@@ -456,18 +465,31 @@ export function ActivePlayStage({
           : "connected";
 
   const revealTierCfg = currentReveal ? SIGNAL_TIERS[currentReveal.tier] : null;
+  const currentHostSpan =
+    isGhostDuel && ghostDuel ? ghostDuel.spans[roundIndex] ?? null : null;
+  const runningHostTotal =
+    isGhostDuel && ghostDuel
+      ? ghostDuel.spans
+          .slice(0, results.length)
+          .reduce((sum, sp) => sum + sp.hostScore, 0)
+      : 0;
+  const ghostLeadDiff = totalScore - runningHostTotal;
 
   const advanceLabel = isRedeem
     ? "APPLY REDEEMED SPAN →"
     : isCustomDuel
       ? "VIEW DUEL VERDICT →"
-      : isEndless
-        ? endlessBroken
-          ? "RUSH ENDED • VIEW SCORE →"
-          : `SURVIVED! NEXT (#${roundIndex + 2}) →`
-        : roundIndex + 1 >= livePairs.length
-          ? "VIEW RUN VERDICT →"
-          : "NEXT SPAN →";
+      : isGhostDuel
+        ? roundIndex + 1 >= livePairs.length
+          ? "VIEW 1v1 DUEL SCORECARD →"
+          : `NEXT DUEL SPAN (${roundIndex + 2}/${livePairs.length}) →`
+        : isEndless
+          ? endlessBroken
+            ? "RUSH ENDED • VIEW SCORE →"
+            : `SURVIVED! NEXT (#${roundIndex + 2}) →`
+          : roundIndex + 1 >= livePairs.length
+            ? "VIEW RUN VERDICT →"
+            : "NEXT SPAN →";
 
   return (
     <section
@@ -500,7 +522,9 @@ export function ActivePlayStage({
                   ? "🔄 REDEEM"
                   : isCustomDuel
                     ? "⚔️ 1v1 DUEL"
-                    : `SPAN ${roundIndex + 1}/${livePairs.length}`}
+                    : isGhostDuel
+                      ? `⚔️ DUEL ${roundIndex + 1}/${livePairs.length}`
+                      : `SPAN ${roundIndex + 1}/${livePairs.length}`}
             </span>
           </div>
 
@@ -721,6 +745,73 @@ export function ActivePlayStage({
               <p className="font-mono text-xs leading-snug font-bold text-[#F4F6FA] sm:text-sm">
                 {currentReveal.verdict}
               </p>
+
+              {/* SPAN-BY-SPAN GHOST REVEAL (1v1 Ghost-Race Mode) */}
+              {isGhostDuel && ghostDuel && currentHostSpan && (
+                <div className="space-y-2 border-2 border-[#00F0FF]/50 bg-[#07120F] p-2.5">
+                  <div className="flex items-center justify-between gap-2 font-pixel text-[8px] uppercase">
+                    <span className="text-[#00F0FF]">⚔️ GHOST COMPARISON</span>
+                    <span
+                      className="border px-1.5 py-0.5"
+                      style={{
+                        borderColor:
+                          ghostLeadDiff > 0
+                            ? "#00F59B"
+                            : ghostLeadDiff < 0
+                              ? "#FF4757"
+                              : "#F4C95D",
+                        color:
+                          ghostLeadDiff > 0
+                            ? "#00F59B"
+                            : ghostLeadDiff < 0
+                              ? "#FF4757"
+                              : "#F4C95D",
+                      }}
+                    >
+                      {ghostLeadDiff > 0
+                        ? `YOU LEAD +${ghostLeadDiff}`
+                        : ghostLeadDiff < 0
+                          ? `${ghostDuel.hostName} LEADS +${Math.abs(ghostLeadDiff)}`
+                          : "DEAD EVEN"}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2 font-mono text-[11px]">
+                    <div
+                      className="border-2 bg-[#0A1815] p-2"
+                      style={{ borderColor: revealTierCfg.color }}
+                    >
+                      <p className="text-[9px] text-[#9BB0A8]">YOU</p>
+                      <p
+                        className="truncate font-bold uppercase"
+                        style={{ color: revealTierCfg.color }}
+                      >
+                        {currentReveal.answer || "TIME OUT"} •{" "}
+                        {currentReveal.score}
+                      </p>
+                    </div>
+                    <div
+                      className="border-2 bg-[#0A1815] p-2"
+                      style={{
+                        borderColor: SIGNAL_TIERS[currentHostSpan.hostTier].color,
+                      }}
+                    >
+                      <p className="truncate text-[9px] text-[#9BB0A8]">
+                        {ghostDuel.hostName}
+                      </p>
+                      <p
+                        className="truncate font-bold uppercase"
+                        style={{
+                          color: SIGNAL_TIERS[currentHostSpan.hostTier].color,
+                        }}
+                      >
+                        {currentHostSpan.hostAnswer || "TIME OUT"} •{" "}
+                        {currentHostSpan.hostScore}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
 
               {/* Frosted 100-Pt Genius Link Pill (works on ALL 124K+ procedural pairs!) */}
               {currentReveal.idealGeniusBridge && (

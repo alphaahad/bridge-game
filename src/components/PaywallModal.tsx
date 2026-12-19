@@ -11,6 +11,8 @@ export type PaywallTrigger =
   | "deck"
   | "endless"
   | "custom_duel"
+  | "host_duel"
+  | "duel_rematch"
   | "header_badge"
   | "general";
 
@@ -21,6 +23,7 @@ interface PaywallModalProps {
   open: boolean;
   trigger: PaywallTrigger;
   deckName?: string;
+  hostName?: string;
   onClose: () => void;
   onUnlocked: (vaultKey: string) => void;
 }
@@ -71,7 +74,11 @@ const PRICING: Record<
   },
 };
 
-function getDynamicHeadline(trigger: PaywallTrigger, deckName?: string): string {
+function getDynamicHeadline(
+  trigger: PaywallTrigger,
+  deckName?: string,
+  hostName?: string
+): string {
   switch (trigger) {
     case "genius_answers":
       return "SEE EVERY 100-PT GENIUS CONNECTION";
@@ -85,6 +92,10 @@ function getDynamicHeadline(trigger: PaywallTrigger, deckName?: string): string 
       return "ENTER ENDLESS RUSH — INFINITE SURVIVAL";
     case "custom_duel":
       return "BUILD CUSTOM 1v1 FRIEND DUELS";
+    case "host_duel":
+      return "HOST UNLIMITED 1v1 DUELS — FRIENDS PLAY FREE";
+    case "duel_rematch":
+      return `YOU PLAYED ${(hostName || "YOUR FRIEND").toUpperCase()}'S DUEL FREE — UNLOCK PRO TO SEND REMATCHES`;
     case "header_badge":
       return "UPGRADE TO BRIDGE PRO — 124K+ PAIRS";
     default:
@@ -96,6 +107,7 @@ export function PaywallModal({
   open,
   trigger,
   deckName,
+  hostName,
   onClose,
   onUnlocked,
 }: PaywallModalProps) {
@@ -246,7 +258,7 @@ export function PaywallModal({
                 id="paywall-title"
                 className="font-sans text-lg font-bold leading-tight tracking-[0.02em] text-[#F4F6FA] uppercase"
               >
-                {getDynamicHeadline(trigger, deckName)}
+                {getDynamicHeadline(trigger, deckName, hostName)}
               </h2>
               <p className="mt-1 font-mono text-[11px] text-[#8892A8]">
                 ♾️ Endless Rush • 💡 100-Pt Answers • 🃏 4 Decks • 🔄 Retries •
