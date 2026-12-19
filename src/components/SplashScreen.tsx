@@ -19,7 +19,9 @@ import {
 } from "@/components/PaywallModal";
 import { CustomDuelModal } from "@/components/CustomDuelModal";
 import { TelemetryDrawer } from "@/components/TelemetryDrawer";
-import BridgeHeroScene from "@/components/hero/BridgeHeroScene";
+import BridgeHeroScene, {
+  DesktopStarfieldSky,
+} from "@/components/hero/BridgeHeroScene";
 import {
   HERO_THEMES,
   getSkySlotByHour,
@@ -117,14 +119,13 @@ export function SplashScreen() {
     [homePairId]
   );
   const activeHeroTheme = HERO_THEMES[skySlot];
-  const fullBleedSkyStyle = useMemo<React.CSSProperties>(() => {
-    const stops = activeHeroTheme.bgStops
-      .map(([offset, color]) => `${color} ${(offset * 100).toFixed(2)}%`)
-      .join(", ");
+  const desktopUpperSkyStyle = useMemo<React.CSSProperties>(() => {
+    const c0 = activeHeroTheme.bgStops[0]?.[1] ?? "#12081f";
+    const c1 = activeHeroTheme.bgStops[1]?.[1] ?? "#241152";
+    const c2 = activeHeroTheme.bgStops[2]?.[1] ?? "#421b6d";
+    const c3 = activeHeroTheme.bgStops[3]?.[1] ?? "#a03177";
     return {
-      backgroundImage: `radial-gradient(rgba(255, 255, 255, 0.065) 1px, transparent 1px), linear-gradient(180deg, ${stops})`,
-      backgroundSize: "16px 16px, 100% 100%",
-      backgroundColor: activeHeroTheme.bgStops[0]?.[1] ?? "#0e0620",
+      background: `linear-gradient(180deg, ${c0} 0%, ${c1} 52%, ${c2} 84%, ${c3} 100%)`,
     };
   }, [activeHeroTheme]);
   const dailyNumber = useMemo(
@@ -276,7 +277,10 @@ export function SplashScreen() {
     setActiveTab(tab);
     telemetry.track("home_mode_preview_clicked", { mode: tab, hasPass });
     window.setTimeout(() => {
-      drawerRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+      drawerRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",
+      });
     }, 140);
   };
 
@@ -720,77 +724,62 @@ export function SplashScreen() {
         /* =========================================================
            SCREEN 1: CALM ANIMATED PIXEL-ART HOME
            - Mobile (<1024px): crisp 440px portrait scene
-           - Desktop (>=1024px): full-bleed sky + dot-matrix + extended horizon deck + wide 680-720px center stage
+           - Desktop (>=1024px): ONE single continuous sky-to-water backdrop + dedicated Bridge Band + calm dark water CTA zone
            ========================================================= */
-        <main
-          className="relative flex w-full flex-1 flex-col overflow-x-hidden bg-[#0e0620] font-mono text-[#f3eaff]"
-          style={fullBleedSkyStyle}
-        >
+        <main className="relative flex w-full flex-1 flex-col overflow-x-hidden bg-[#090414] font-mono text-[#f3eaff]">
           {/* Above-the-fold Hero Viewport */}
-          <section className="relative flex min-h-dvh w-full flex-col overflow-hidden">
-            {/* Full-Bleed Desktop Backdrop + Centered Native-Aspect Pixel-Art Bridge */}
-            <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-              {/* Desktop Widescreen Horizontal Horizon & Deck Extension (matches y=470/844 = 55.69%) */}
-              <div className="hidden lg:block" aria-hidden="true">
+          <section className="relative flex min-h-dvh w-full flex-col overflow-hidden bg-[#0e0620] lg:bg-[#090414]">
+            {/* Mobile-Only (<1024px) Full Portrait Scene Backdrop */}
+            <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden lg:hidden">
+              <BridgeHeroScene
+                variant="full"
+                skySlot={skySlot}
+                pairId={homePair.id}
+                className="absolute inset-0"
+              />
+            </div>
+
+            {/* Subtle 16px Pixel Dot-Matrix Overlay across Desktop Hero */}
+            <div
+              className="pointer-events-none absolute inset-0 z-[2] hidden lg:block"
+              aria-hidden="true"
+              style={{
+                backgroundImage:
+                  "radial-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px)",
+                backgroundSize: "16px 16px",
+              }}
+            />
+
+            {/* UPPER SKY + DEDICATED ANIMATED BRIDGE BAND */}
+            <div className="relative z-10 flex w-full flex-col lg:shrink-0">
+              {/* Desktop-Only Unified Upper Sky + Twinkling Starfield + Bridge Deck */}
+              <div
+                className="pointer-events-none absolute inset-0 z-0 hidden overflow-hidden lg:block"
+                aria-hidden="true"
+              >
                 <div
-                  className="absolute inset-x-0"
-                  style={{
-                    top: "52.4%",
-                    height: "3.4%",
-                    backgroundColor: activeHeroTheme.hillFar,
-                    opacity: 0.78,
-                  }}
+                  className="absolute inset-x-0 top-0 bottom-[73.6px]"
+                  style={desktopUpperSkyStyle}
+                >
+                  <DesktopStarfieldSky skySlot={skySlot} />
+                </div>
+                <div
+                  className="absolute inset-x-0 bottom-0 h-[73.6px]"
+                  style={{ backgroundColor: "#0d0620" }}
                 />
                 <div
-                  className="absolute inset-x-0"
-                  style={{
-                    top: "54.2%",
-                    height: "1.6%",
-                    backgroundColor: activeHeroTheme.hillNear,
-                    opacity: 0.92,
-                  }}
-                />
-                <div
-                  className="absolute inset-x-0"
-                  style={{
-                    top: "55.687%",
-                    height: "10px",
-                    backgroundColor: activeHeroTheme.deckFill,
-                  }}
+                  className="absolute inset-x-0 bottom-[65.6px] h-[8px]"
+                  style={{ backgroundColor: activeHeroTheme.deckFill }}
                 >
                   <div
-                    className="h-[3px] w-full"
+                    className="h-[2.4px] w-full"
                     style={{ backgroundColor: activeHeroTheme.deckTop }}
                   />
                 </div>
-                <div
-                  className="absolute left-[10%] h-[3px] w-[96px] opacity-30"
-                  style={{
-                    top: "60.5%",
-                    backgroundColor: activeHeroTheme.stayColor,
-                  }}
-                />
-                <div
-                  className="absolute right-[12%] h-[3px] w-[112px] opacity-25"
-                  style={{
-                    top: "62.8%",
-                    backgroundColor: activeHeroTheme.stayColor,
-                  }}
-                />
               </div>
 
-              {/* Centered Native-Aspect Pixel-Art Bridge (never stretched) */}
-              <div className="relative h-full w-full lg:mx-auto lg:aspect-[390/844] lg:h-full lg:w-auto lg:[mask-image:linear-gradient(90deg,transparent_0%,black_12%,black_88%,transparent_100%)]">
-                <BridgeHeroScene
-                  skySlot={skySlot}
-                  pairId={homePair.id}
-                  className="absolute inset-0"
-                />
-              </div>
-            </div>
-
-            {/* Foreground Content Stage (440px mobile -> 680px/720px streamer stage on lg+/xl+) */}
-            <div className="relative z-10 mx-auto flex w-full max-w-[440px] flex-1 flex-col px-5 pt-3.5 pb-5 min-[390px]:px-6 min-[390px]:pt-4 min-[390px]:pb-7 lg:max-w-[680px] lg:px-8 lg:pt-6 lg:pb-8 xl:max-w-[720px]">
+              {/* Upper Foreground Column */}
+              <div className="relative z-10 mx-auto flex w-full max-w-[440px] flex-col px-5 pt-3.5 min-[390px]:px-6 min-[390px]:pt-4 lg:max-w-[680px] lg:px-8 lg:pt-4 xl:max-w-[720px] xl:pt-5">
               {/* Exact Single-Row Top Bar */}
               <header className="flex h-[44px] items-center justify-between gap-2">
                 <button
@@ -961,7 +950,7 @@ export function SplashScreen() {
 
                   {/* Center Headline & Calm Subhead */}
                   <h1
-                    className="mt-3 text-center text-[23px] leading-[1.2] font-bold tracking-[0.04em] text-[#f3eaff] uppercase min-[390px]:mt-4 min-[390px]:text-[26px] lg:mt-6 lg:text-4xl lg:leading-[1.16]"
+                    className="mt-3 text-center text-[23px] leading-[1.2] font-bold tracking-[0.04em] text-[#f3eaff] uppercase min-[390px]:mt-4 min-[390px]:text-[26px] lg:mt-2.5 lg:text-[32px] lg:leading-[1.15] xl:text-4xl xl:leading-[1.14]"
                     style={{
                       textShadow: `3px 3px 0 ${activeHeroTheme.titleShadow}`,
                     }}
@@ -970,21 +959,21 @@ export function SplashScreen() {
                     <br />
                     RANDOM IDEAS.
                   </h1>
-                  <p className="mx-auto mt-2 max-w-[280px] text-center text-[13px] leading-[1.5] text-[#cdbcf0] min-[390px]:mt-2.5 min-[390px]:text-[13.5px] lg:mt-3 lg:max-w-md lg:text-[15px]">
+                  <p className="mx-auto mt-2 max-w-[280px] text-center text-[13px] leading-[1.5] text-[#cdbcf0] min-[390px]:mt-2.5 min-[390px]:text-[13.5px] lg:mt-1.5 lg:max-w-lg lg:text-[14px]">
                     Link both in 1–3 words.
                     <br className="lg:hidden" />{" "}
                     Clever beats obvious.
                   </p>
 
                   {/* Read-Only Synced Example Pair & 2-Row Score Comparison */}
-                  <div className="mt-3 text-center text-[10px] tracking-[0.18em] text-[#9f8bc9] uppercase min-[390px]:mt-3.5 lg:mt-5">
+                  <div className="mt-3 text-center text-[10px] tracking-[0.18em] text-[#9f8bc9] uppercase min-[390px]:mt-3.5 lg:mt-2.5">
                     EXAMPLE · {activeHeroTheme.label}
                   </div>
                   <div
-                    className="mt-1.5 flex items-center justify-center gap-2.5 select-none lg:mt-2.5 lg:gap-4"
+                    className="mt-1.5 flex items-center justify-center gap-2.5 select-none lg:gap-4"
                     aria-label={`Example pair ${homePair.leftWord} and ${homePair.rightWord}`}
                   >
-                    <div className="border border-[#4a2f86] bg-[#0e0620]/75 px-3.5 py-1.5 text-[13px] font-bold tracking-[0.06em] text-[#f3eaff] min-[390px]:px-[15px] min-[390px]:py-[8px] min-[390px]:text-[13.5px] lg:px-5 lg:py-2.5 lg:text-base">
+                    <div className="border border-[#4a2f86] bg-[#0e0620]/80 px-3.5 py-1.5 text-[13px] font-bold tracking-[0.06em] text-[#f3eaff] min-[390px]:px-[15px] min-[390px]:py-[8px] min-[390px]:text-[13.5px] lg:px-5 lg:py-1.5 lg:text-[15px]">
                       {homePair.leftWord}
                     </div>
                     <div className="flex items-center" aria-hidden="true">
@@ -992,26 +981,43 @@ export function SplashScreen() {
                       <span className="block h-2 w-2 bg-[#ff2d8f] lg:h-2.5 lg:w-2.5" />
                       <span className="h-[2px] w-3.5 bg-[#6b4fa8] lg:w-6" />
                     </div>
-                    <div className="border border-[#4a2f86] bg-[#0e0620]/75 px-3.5 py-1.5 text-[13px] font-bold tracking-[0.06em] text-[#f3eaff] min-[390px]:px-[15px] min-[390px]:py-[8px] min-[390px]:text-[13.5px] lg:px-5 lg:py-2.5 lg:text-base">
+                    <div className="border border-[#4a2f86] bg-[#0e0620]/80 px-3.5 py-1.5 text-[13px] font-bold tracking-[0.06em] text-[#f3eaff] min-[390px]:px-[15px] min-[390px]:py-[8px] min-[390px]:text-[13.5px] lg:px-5 lg:py-1.5 lg:text-[15px]">
                       {homePair.rightWord}
                     </div>
                   </div>
 
-                  <div className="mx-auto mt-2.5 flex w-full max-w-[266px] flex-col gap-1 text-[13px] min-[390px]:mt-3 min-[390px]:gap-1.5 min-[390px]:text-[13.5px] lg:mt-3.5 lg:max-w-[320px] lg:text-sm">
-                    <div className="flex justify-between text-[#b9a6e0]">
+                  <div className="mx-auto mt-2.5 flex w-full max-w-[266px] flex-col gap-1 text-[13px] min-[390px]:mt-3 min-[390px]:gap-1.5 min-[390px]:text-[13.5px] lg:mt-2 lg:max-w-[330px] lg:gap-1 lg:text-[13.5px]">
+                    <div className="flex justify-between gap-3 text-[#b9a6e0]">
                       <span>“{homePair.lowWord}”</span>
                       <span className="tabular-nums">{homePair.lowScore}</span>
                     </div>
-                    <div className="flex justify-between font-bold text-[#3df0b0]">
+                    <div className="flex justify-between gap-3 font-bold text-[#3df0b0]">
                       <span>“{homePair.highWord}”</span>
                       <span className="tabular-nums">{homePair.highScore}</span>
                     </div>
                   </div>
                 </>
               )}
+              </div>
 
-              {/* Primary Action Stack (Anchored cleanly at bottom of Hero Fold) */}
-              <div className="mt-auto flex flex-col pt-3">
+              {/* Dedicated Desktop Animated Bridge Band (Zero overlapping text; native-aspect towers/sprites/moon/+100) */}
+              <div
+                className="relative z-10 mt-1 hidden h-[176px] w-full items-center justify-center lg:flex"
+                aria-hidden="true"
+              >
+                <div className="relative h-[176px] w-[312px]">
+                  <BridgeHeroScene
+                    variant="desktop_band"
+                    skySlot={skySlot}
+                    pairId={homePair.id}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Action Band (Deep calm dark water below bridge deck on desktop; mt-auto bottom stack on mobile) */}
+            <div className="relative z-10 flex flex-1 flex-col justify-end lg:justify-between lg:bg-gradient-to-b lg:from-[#0d0620] lg:to-[#090414]">
+              <div className="mx-auto flex w-full max-w-[440px] flex-col px-5 pt-3 pb-5 min-[390px]:px-6 min-[390px]:pb-7 lg:my-auto lg:max-w-[680px] lg:px-8 lg:py-4 xl:max-w-[720px]">
                 <button
                   type="button"
                   onClick={() => {
@@ -1070,9 +1076,9 @@ export function SplashScreen() {
                   </button>
                 </div>
 
-                {/* 3 Clean Thin-Bordered Bottom Tabs (NO padlocks on front row) */}
+                {/* 3 Clean Thin-Bordered Bottom Tabs (Uniform dark plum surface, select-none, NO stray white boxes) */}
                 <div
-                  className="mt-2.5 flex gap-2 min-[390px]:mt-4 lg:mx-auto lg:w-full lg:max-w-[540px]"
+                  className="mt-2.5 flex gap-2 min-[390px]:mt-4 lg:mx-auto lg:w-full lg:max-w-[680px]"
                   role="tablist"
                   aria-label="Explore BRIDGE modes"
                 >
@@ -1091,10 +1097,10 @@ export function SplashScreen() {
                         role="tab"
                         aria-selected={isActive}
                         onClick={() => handleTabClick(tab.id)}
-                        className={`h-[46px] flex-1 cursor-pointer border text-[10px] tracking-[0.06em] whitespace-nowrap transition-colors min-[390px]:text-[10.5px] min-[390px]:tracking-[0.07em] ${
+                        className={`h-[46px] flex-1 cursor-pointer appearance-none border text-[10px] tracking-[0.06em] whitespace-nowrap select-none transition-colors focus:outline-none focus-visible:border-[#ff2d8f] min-[390px]:text-[10.5px] min-[390px]:tracking-[0.07em] ${
                           isActive
-                            ? "border-[#ff2d8f] bg-[#421b6d]/85 font-bold text-white"
-                            : "border-[#4a2f86] bg-[#0e0620]/75 text-[#f3eaff] hover:border-[#6b4fa8]"
+                            ? "border-[#ff2d8f] bg-[#421b6d]/90 font-bold text-white"
+                            : "border-[#4a2f86] bg-[#0d0620]/85 text-[#f3eaff] hover:border-[#6b4fa8]"
                         }`}
                       >
                         {tab.label}
@@ -1109,12 +1115,12 @@ export function SplashScreen() {
           {/* Progressive-Disclosure Expandable Bottom Drawer */}
           <div
             ref={drawerRef}
-            className={`hero-drawer-wrap relative z-[2] w-full bg-[#0b0516] ${
+            className={`hero-drawer-wrap relative z-[2] w-full bg-[#090414] ${
               activeTab ? "open" : ""
             }`}
           >
             <div className="hero-drawer-inner">
-              <div className="mx-auto w-full max-w-[440px] px-5 pt-2 pb-8 min-[390px]:px-6 lg:max-w-[680px] lg:px-8 lg:pt-4 xl:max-w-[720px]">
+              <div className="mx-auto w-full max-w-[440px] px-5 pt-2 pb-12 min-[390px]:px-6 lg:max-w-[680px] lg:px-8 lg:pt-4 xl:max-w-[720px]">
                 {activeTab === "categories" && (
                   <div>
                     <div className="mb-3 flex items-center justify-between gap-2">
@@ -1189,7 +1195,7 @@ export function SplashScreen() {
                 )}
 
                 {activeTab === "endless" && (
-                  <div>
+                  <div className="lg:mx-auto lg:max-w-[540px]">
                     <div className="mb-3 flex items-center justify-between text-[11px] tracking-[0.1em] text-[#cdbcf0] uppercase">
                       <span>ENDLESS RUSH</span>
                       <button
@@ -1218,7 +1224,7 @@ export function SplashScreen() {
                             openPaywall({ trigger: "endless" });
                           }
                         }}
-                        className="h-[44px] w-full cursor-pointer border-b-[3px] border-[#b81466] bg-[#ff2d8f] text-[12px] font-bold tracking-[0.06em] text-[#1a0836] uppercase transition-colors hover:bg-[#ff4fa3]"
+                        className="block h-[44px] w-full cursor-pointer border-b-[3px] border-[#b81466] bg-[#ff2d8f] text-[12px] font-bold tracking-[0.06em] text-[#1a0836] uppercase transition-colors hover:bg-[#ff4fa3] lg:mx-auto lg:max-w-[420px]"
                       >
                         {hasPass
                           ? "LAUNCH ENDLESS RUSH >>"
@@ -1229,7 +1235,7 @@ export function SplashScreen() {
                 )}
 
                 {activeTab === "duels" && (
-                  <div>
+                  <div className="lg:mx-auto lg:max-w-[540px]">
                     <div className="mb-3 flex items-center justify-between text-[11px] tracking-[0.1em] text-[#cdbcf0] uppercase">
                       <span>1V1 GHOST DUELS</span>
                       <button
@@ -1262,7 +1268,7 @@ export function SplashScreen() {
                             openPaywall({ trigger: "host_duel" });
                           }
                         }}
-                        className="h-[44px] w-full cursor-pointer border-b-[3px] border-[#b81466] bg-[#ff2d8f] text-[12px] font-bold tracking-[0.06em] text-[#1a0836] uppercase transition-colors hover:bg-[#ff4fa3]"
+                        className="block h-[44px] w-full cursor-pointer border-b-[3px] border-[#b81466] bg-[#ff2d8f] text-[12px] font-bold tracking-[0.06em] text-[#1a0836] uppercase transition-colors hover:bg-[#ff4fa3] lg:mx-auto lg:max-w-[420px]"
                       >
                         {hasPass
                           ? "CREATE 1V1 DUEL LINK >>"
@@ -1277,7 +1283,7 @@ export function SplashScreen() {
                             openPaywall({ trigger: "custom_duel" });
                           }
                         }}
-                        className="mt-2 h-[44px] w-full cursor-pointer border border-b-2 border-[#5c3aa0] bg-[#231044] text-[12px] font-bold tracking-[0.06em] text-[#f3eaff] uppercase transition-colors hover:border-[#7d57c9] hover:bg-[#2d1656]"
+                        className="mt-2 block h-[44px] w-full cursor-pointer border border-b-2 border-[#5c3aa0] bg-[#231044] text-[12px] font-bold tracking-[0.06em] text-[#f3eaff] uppercase transition-colors hover:border-[#7d57c9] hover:bg-[#2d1656] lg:mx-auto lg:max-w-[420px]"
                       >
                         {hasPass
                           ? "BUILD CUSTOM PAIR DUEL >>"
