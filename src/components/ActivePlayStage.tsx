@@ -381,7 +381,7 @@ export function ActivePlayStage({
       if (Date.now() - revealTimestampRef.current < 260) return;
       e.preventDefault();
       e.stopPropagation();
-      handleAdvance();
+      window.setTimeout(() => handleAdvance(), 0);
     };
     window.addEventListener("keydown", onKeyDown, true);
     return () => window.removeEventListener("keydown", onKeyDown, true);
@@ -393,6 +393,8 @@ export function ActivePlayStage({
 
     const trimmed = inputValue.trim();
     if (!trimmed) {
+      // Ignore stray Enter keystrokes within 250ms of round mount
+      if (Date.now() - roundStartRef.current < 250) return;
       triggerValidationWarning("Type a 1–3 word bridge first.", "empty_input");
       return;
     }
