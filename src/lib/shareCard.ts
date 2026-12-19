@@ -17,7 +17,7 @@ export interface ShareCardPayload {
   streak: number;
 }
 
-const FALLBACK_ORIGIN = "https://bridge-game-psi.vercel.app";
+const FALLBACK_ORIGIN = "https://build-your-bridge.vercel.app";
 
 function getLiveOrigin(): { origin: string; hostname: string } {
   const origin =
@@ -121,8 +121,8 @@ export async function generateAndShareCard(
     }
   }
 
-  // Faint CRT scanlines
-  ctx.fillStyle = "rgba(0, 0, 0, 0.08)";
+  // Faint 2% CRT scanlines
+  ctx.fillStyle = "rgba(0, 0, 0, 0.02)";
   for (let y = 0; y < H; y += 6) {
     ctx.fillRect(0, y, W, 2);
   }

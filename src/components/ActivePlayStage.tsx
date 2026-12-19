@@ -48,7 +48,7 @@ interface ActivePlayStageProps {
 }
 
 const ROUND_DURATION_MS = 25_000;
-const URGENT_THRESHOLD_S = 6;
+const URGENT_THRESHOLD_S = 5;
 
 function normalizeForCheck(s: string): string {
   return s
@@ -616,7 +616,7 @@ export function ActivePlayStage({
           <div
             className={`relative h-2.5 flex-1 overflow-hidden border-2 bg-[#060E0C] transition-colors ${
               isUrgent
-                ? "animate-pulse border-[#FF4757] shadow-[0_0_14px_rgba(255,71,87,0.65)]"
+                ? "animate-pulse border-[#FF4757]/80 shadow-[0_0_10px_rgba(255,71,87,0.45)]"
                 : "border-[var(--theme-border)]"
             }`}
             role="progressbar"
@@ -736,6 +736,12 @@ export function ActivePlayStage({
                 ENTER TO SEND
               </span>
             </div>
+
+            {roundIndex === 0 && !validationError && (
+              <p className="px-0.5 font-mono text-[10px] text-[#9BB0A8]/85">
+                Obvious link = 15 pts • Deep leap = 90–100 pts
+              </p>
+            )}
           </form>
         ) : (
           currentReveal &&

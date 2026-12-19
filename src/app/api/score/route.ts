@@ -358,7 +358,8 @@ function evaluateFallback(
     return {
       score: 15,
       tier: "SURFACE",
-      verdict: "Technically connects the dots, but it's the safest link on the board.",
+      verdict:
+        "Valid connection — it works, just the most obvious link on the board. Go deeper for 90+.",
       clevernessPercentile: 21,
       ...ideal,
     };
@@ -425,7 +426,7 @@ Evaluate lateral thinking: idioms, science, pop culture, irony, double meanings,
 
 CALIBRATED GRADING RUBRIC (use ONLY these exact scores and tiers):
 - 0 (BROKEN): Nonsense, unrelated, only relates to ONE side, anchor-word cheats, or vague cop-outs ("thing", "stuff", "world", "life", "both exist").
-- 15 (SURFACE): Technically connects both, but is a lazy literal restatement or the dullest obvious link possible.
+- 15 (SURFACE): Valid connection that genuinely links both sides, just the most obvious/literal link possible. Your verdict MUST clearly acknowledge the link is valid while nudging them to dig deeper for 90+.
 - 40 (SOLID): Clear, logical, or playful everyday connection that genuinely bridges both sides. Be generous with 40 for real effort!
 - 70 (SHARP): Genuinely clever or witty lateral attempt, double meaning, pop-culture wink, or crisp metaphor. Reward creative leaps consistently with 70!
 - 90 (DEEP_CUT): Earned for an impressive niche scientific, historical, or delightfully ironic bridge.

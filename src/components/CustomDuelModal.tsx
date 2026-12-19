@@ -36,7 +36,7 @@ export function CustomDuelModal({
     const origin =
       typeof window !== "undefined"
         ? window.location.origin
-        : "https://bridge-game-psi.vercel.app";
+        : "https://build-your-bridge.vercel.app";
     const params = new URLSearchParams({
       customLeft: left,
       customRight: right,

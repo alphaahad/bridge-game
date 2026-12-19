@@ -41,7 +41,7 @@ export function HostDuelModal({
     const origin =
       typeof window !== "undefined"
         ? window.location.origin
-        : "https://bridge-game-psi.vercel.app";
+        : "https://build-your-bridge.vercel.app";
     return `${origin}/?duel=${encoded}`;
   }, [duelPayload]);
 
