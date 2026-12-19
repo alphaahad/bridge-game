@@ -11,6 +11,7 @@ import { SIGNAL_TIERS } from "@/lib/signals";
 import { ARCADE_THEMES, type ThemeCategoryId } from "@/lib/themes";
 import { generateAndShareCard } from "@/lib/shareCard";
 import { telemetry } from "@/lib/telemetry";
+import { RoundFlashcardDeck } from "@/components/RoundFlashcardDeck";
 import type { RoundResult } from "@/components/ActivePlayStage";
 import type { PendingPaywallAction } from "@/components/PaywallModal";
 
@@ -138,7 +139,7 @@ export function RunVerdictScreen({
   };
 
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4 px-3 pt-4 pb-10 sm:px-4">
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4 overflow-x-hidden px-3 pt-4 pb-10 font-mono sm:px-4">
       {/* 1. HERO SUMMARY CARD (ABOVE THE FOLD) */}
       <section
         aria-label="Run Verdict Summary"
@@ -249,143 +250,46 @@ export function RunVerdictScreen({
         </button>
       </section>
 
-      {/* 2. ROUND BREAKDOWN + INLINE FREE-USER TEASERS */}
-      <section aria-label="Round Breakdown" className="space-y-2.5">
-        <div className="flex items-center justify-between px-0.5 font-pixel text-[8px] text-[#C4B5DC] uppercase">
-          <span>{results.length}-ROUND BREAKDOWN</span>
-          <span className={hasPass ? "text-[#FF2E93]" : "text-[#C4B5DC]"}>
-            {hasPass ? "★ PRO ACTIVE" : "🔒 TAP TO UNLOCK"}
-          </span>
-        </div>
+      {/* 2. SWIPEABLE / CLICKABLE 5-ROUND FLASHCARD DECK */}
+      <RoundFlashcardDeck
+        results={results}
+        hasPass={hasPass}
+        onOpenPaywall={onOpenPaywall}
+        onRedeemSpan={onRedeemSpan}
+      />
 
-        {results.map((r, idx) => {
-          const cfg = SIGNAL_TIERS[r.tier];
-          const isRedeemable = r.score === 0 || r.score === 15;
-          const geniusBridge =
-            r.idealGeniusBridge || r.pair.sampleGeniusAnswer;
-          const geniusWhy = r.idealGeniusWhy || r.pair.sampleGeniusWhy;
-          const showGeniusHook = r.score < 100 && Boolean(geniusBridge);
-
-          return (
-            <div key={`${r.pair.id}-${idx}`} className="pixel-card p-3 sm:p-3.5">
-              {/* Top Row: Pair + Submitted Bridge + Score */}
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-1.5 font-mono text-xs">
-                    <span
-                      className="inline-block h-2 w-2 shrink-0"
-                      style={{
-                        backgroundColor: cfg.color,
-                      }}
-                    />
-                    <span className="font-bold text-[#F8F5FF]">
-                      {r.pair.left}
-                    </span>
-                    <span className="text-[#9B87BC]">──[</span>
-                    <span className="font-bold" style={{ color: cfg.color }}>
-                      {r.answer || "TIME OUT"}
-                    </span>
-                    <span className="text-[#9B87BC]">]──</span>
-                    <span className="font-bold text-[#F8F5FF]">
-                      {r.pair.right}
-                    </span>
-                  </div>
-                  <p className="mt-1 font-mono text-xs leading-snug text-[#C4B5DC]">
-                    {r.verdict}
-                  </p>
-                </div>
-
-                <div className="flex shrink-0 flex-col items-end gap-1.5">
-                  <span
-                    className="border px-2 py-0.5 font-pixel text-[8px]"
-                    style={{
-                      color: cfg.badgeTextColor,
-                      borderColor: cfg.badgeBorderColor,
-                      backgroundColor: cfg.bgTint,
-                    }}
-                  >
-                    {r.score} PTS
-                  </span>
-
-                  {/* INLINE TEASER B: RETRY ROUND (0 or 15 PTS) */}
-                  {isRedeemable && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (hasPass) {
-                          onRedeemSpan(idx);
-                        } else {
-                          onOpenPaywall({ trigger: "redeem", spanIndex: idx });
-                        }
-                      }}
-                      className="btn-stone px-2 py-0.5 font-mono text-[10px] font-bold uppercase"
-                    >
-                      🔄 RETRY ROUND {hasPass ? "" : "🔒"}
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              {/* INLINE TEASER A: BLURRED 100-PT GENIUS LINK */}
-              {showGeniusHook && (
-                <div className="mt-2.5 border-t border-[#3D1A69] pt-2">
-                  {hasPass ? (
-                    <div className="border border-[#3D1A69] bg-[#130722] px-2.5 py-1.5">
-                      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 font-mono text-[11px]">
-                        <span className="text-[#C4B5DC]">
-                          💡 100-PT GENIUS LINK:
-                        </span>
-                        <span className="font-bold text-[#00F59B] uppercase">
-                          {geniusBridge}
-                        </span>
-                      </div>
-                      {geniusWhy && (
-                        <p className="mt-0.5 font-mono text-[11px] text-[#F8F5FF]/90">
-                          {geniusWhy}
-                        </p>
-                      )}
-                    </div>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => onOpenPaywall({ trigger: "genius_answers" })}
-                      className="group flex w-full items-center justify-between gap-2 border border-[#3D1A69] bg-[#130722] px-2.5 py-1.5 text-left font-mono text-[11px] transition-colors hover:border-[#6A32AD]"
-                    >
-                      <span className="text-[#C4B5DC] group-hover:text-[#F8F5FF]">
-                        💡 100-PT GENIUS LINK:
-                      </span>
-                      <span className="flex items-center gap-1.5">
-                        <span
-                          className="bg-[#36175E] px-2 py-0.5 text-[#F8F5FF] blur-[4px] select-none"
-                          aria-hidden="true"
-                        >
-                          ██████████
-                        </span>
-                        <span className="text-[#C4B5DC]">🔒</span>
-                      </span>
-                    </button>
-                  )}
-                </div>
-              )}
-            </div>
-          );
-        })}
-      </section>
-
-      {/* 3. 6 VISUAL 16-BIT CATEGORY CARTRIDGES + CUSTOM 1v1 DUEL */}
+      {/* 3. REPHRASED PLAYABLE 6 CATEGORY CARTRIDGES + CUSTOM 1v1 DUEL */}
       <section
-        aria-label="16-Bit Category Cartridges"
+        aria-label="Category Cartridges"
         className="pixel-card space-y-3 p-4"
       >
-        <div className="flex items-center justify-between font-pixel text-[8px] uppercase">
-          <span className="text-[#F8F5FF]">6 CATEGORY CARTRIDGES</span>
-          <span className="text-[#C4B5DC]">126K+ PAIRS</span>
+        <div className="space-y-1">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-pixel text-[9px] leading-relaxed text-[#f3eaff] uppercase sm:text-[10px]">
+              {hasPass ? "PLAY 5 FRESH ROUNDS" : "WANT 5 MORE? PICK A VIBE."}
+            </h2>
+            <span className="shrink-0 font-mono text-[10px] font-bold text-[#cdbcf0]">
+              6 DECKS
+            </span>
+          </div>
+          <p className="font-mono text-[11px] text-[#cdbcf0]">
+            {hasPass
+              ? "126K+ curated pairs · Fresh mix every run"
+              : "126K+ curated pairs · Unlock themed decks with Pro"}
+          </p>
         </div>
 
         <div className="grid grid-cols-2 gap-2.5">
           {BRIDGE_PACKS.map((cart) => {
             const theme = ARCADE_THEMES[cart.id];
             const isLocked = cart.locked && !hasPass;
+            const isCompletedDaily = cart.id === "daily" && pack.id === "daily";
+            const rightBadgeText = isCompletedDaily
+              ? "DONE ✓"
+              : isLocked
+                ? "PRO 🔒"
+                : "PLAY >>";
+
             return (
               <button
                 key={cart.id}
@@ -397,11 +301,13 @@ export function RunVerdictScreen({
                       deckId: cart.id,
                       deckName: cart.name,
                     });
+                  } else if (isCompletedDaily) {
+                    onPlayAgain();
                   } else {
                     onStartDeck(cart.id);
                   }
                 }}
-                className="group relative flex flex-col justify-between overflow-hidden border border-[#3D1A69] bg-[#130722] p-2.5 text-left transition-colors hover:border-[#6A32AD] hover:bg-[#36175E]"
+                className="group relative flex cursor-pointer flex-col justify-between overflow-hidden border border-[#4a2f86] bg-[#0b0516] p-2.5 text-left transition-colors hover:border-[#6b4fa8] hover:bg-[#1a0b3c]"
               >
                 {/* Cohesive 3px Cartridge Color Stripe */}
                 <span
@@ -409,17 +315,27 @@ export function RunVerdictScreen({
                   style={{ backgroundColor: theme.accent }}
                 />
 
-                <div className="mt-1.5 flex w-full items-center justify-between gap-2 font-mono text-[10px] text-[#C4B5DC]">
-                  <span className="shrink-0 font-bold">{cart.code}</span>
-                  <span className="shrink-0 font-bold text-[#F8F5FF]">
-                    {isLocked ? "🔒" : "PLAY >>"}
+                <div className="mt-1.5 flex w-full items-center justify-between gap-2 font-mono text-[10px]">
+                  <span className="shrink-0 font-bold text-[#9f8bc9]">
+                    {cart.code}
+                  </span>
+                  <span
+                    className={`shrink-0 font-bold ${
+                      isCompletedDaily
+                        ? "text-[#3df0b0]"
+                        : isLocked
+                          ? "text-[#ffc857]"
+                          : "text-[#f3eaff]"
+                    }`}
+                  >
+                    {rightBadgeText}
                   </span>
                 </div>
-                <div className="mt-1.5 font-pixel text-[8px] leading-relaxed text-[#F8F5FF] uppercase">
+                <div className="mt-1.5 font-pixel text-[8px] leading-relaxed text-[#f3eaff] uppercase">
                   {cart.name}
                 </div>
-                <div className="mt-1 font-mono text-[10px] text-[#9B87BC]">
-                  {cart.comboLabel}
+                <div className="mt-1 font-mono text-[10px] leading-snug text-[#cdbcf0]">
+                  {cart.tagline}
                 </div>
               </button>
             );

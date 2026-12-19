@@ -1042,12 +1042,23 @@ export function SplashScreen() {
               <div className="px-5 pt-2 pb-8 min-[390px]:px-6">
                 {activeTab === "categories" && (
                   <div>
-                    <div className="mb-3 flex items-center justify-between text-[11px] tracking-[0.1em] text-[#cdbcf0] uppercase">
-                      <span>6 CATEGORY CARTRIDGES</span>
+                    <div className="mb-3 flex items-center justify-between gap-2">
+                      <div>
+                        <div className="text-[11px] font-bold tracking-[0.08em] text-[#f3eaff] uppercase">
+                          {hasPass
+                            ? "PLAY 5 FRESH ROUNDS"
+                            : "WANT 5 MORE? PICK A VIBE."}
+                        </div>
+                        <div className="mt-0.5 text-[10px] text-[#cdbcf0]">
+                          {hasPass
+                            ? "126K+ curated pairs · Fresh mix every run"
+                            : "126K+ curated pairs · Unlock themed decks with Pro"}
+                        </div>
+                      </div>
                       <button
                         type="button"
                         onClick={closeDrawer}
-                        className="cursor-pointer border border-[#4a2f86] bg-transparent px-2 py-1 text-[10px] text-[#cdbcf0] hover:border-[#6b4fa8] hover:text-[#f3eaff]"
+                        className="shrink-0 cursor-pointer border border-[#4a2f86] bg-transparent px-2 py-1 text-[10px] text-[#cdbcf0] hover:border-[#6b4fa8] hover:text-[#f3eaff]"
                       >
                         ↑ Hide
                       </button>
@@ -1084,16 +1095,16 @@ export function SplashScreen() {
                                   isLocked ? "text-[#ffc857]" : "text-[#3df0b0]"
                                 }`}
                               >
-                                {isLocked ? "LOCKED 🔒" : "PLAY >>"}
+                                {isLocked ? "PRO 🔒" : "PLAY >>"}
                               </span>
                             </div>
                             <div className="text-[12px] leading-snug font-bold text-[#f3eaff] uppercase">
                               {cart.name}
                             </div>
-                            <div className="mt-1 text-[10px] text-[#9c86c4]">
+                            <div className="mt-1 text-[10px] leading-snug text-[#9c86c4]">
                               {cart.id === "daily"
-                                ? `Daily #${dailyNumber}`
-                                : cart.comboLabel}
+                                ? `Today's global board · #${dailyNumber}`
+                                : cart.tagline}
                             </div>
                           </button>
                         );

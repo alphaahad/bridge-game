@@ -408,6 +408,16 @@ input:not([type]) {
   overflow: hidden;
 }
 
+/* Hide native horizontal scrollbars inside Flashcard Deck while keeping touch swipe */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-cta-glow,
   .hero-play-blink {

@@ -34,6 +34,7 @@ const EVENT_COLORS: Record<string, string> = {
   span_submitted: "#94A3B8",
   span_scored: "#3df0b0",
   guardrail_triggered: "#FF4757",
+  result_card_viewed: "#A855F7",
   share_card_exported: "#3df0b0",
   challenge_link_copied: "#38BDF8",
   duel_link_created: "#00F0FF",

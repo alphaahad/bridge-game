@@ -4,7 +4,7 @@ import React, { useMemo, useState } from "react";
 import type { DuelPayload } from "@/lib/duel";
 import type { RoundResult } from "@/components/ActivePlayStage";
 import type { PendingPaywallAction } from "@/components/PaywallModal";
-import { SIGNAL_TIERS } from "@/lib/signals";
+import { RoundFlashcardDeck } from "@/components/RoundFlashcardDeck";
 import { ARCADE_THEMES } from "@/lib/themes";
 import { calculateTopPercent } from "@/data/percentiles";
 import { generateAndShareCard } from "@/lib/shareCard";
@@ -82,7 +82,7 @@ export function DuelVerdictScreen({
   };
 
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4 px-3 pt-4 pb-10 sm:px-4">
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4 overflow-x-hidden px-3 pt-4 pb-10 font-mono sm:px-4">
       {/* 1. HERO 1v1 DUEL SCORECARD */}
       <section
         aria-label="1v1 Duel Scorecard"
@@ -170,98 +170,30 @@ export function DuelVerdictScreen({
         </div>
       </section>
 
-      {/* 2. FULL SIDE-BY-SIDE BREAKDOWN */}
-      <section aria-label="Head-to-Head Breakdown" className="space-y-2.5">
-        <div className="flex items-center justify-between px-0.5 font-pixel text-[8px] text-[#C4B5DC] uppercase">
-          <span>
-            {duel.spans.length}-ROUND HEAD-TO-HEAD
-          </span>
-          <span>YOU VS {duel.hostName}</span>
-        </div>
-
-        {guestResults.map((r, idx) => {
-          const hostSpan = duel.spans[idx];
-          const guestCfg = SIGNAL_TIERS[r.tier];
-          const hostCfg = hostSpan
-            ? SIGNAL_TIERS[hostSpan.hostTier]
-            : SIGNAL_TIERS.BROKEN;
-
-          return (
-            <div key={`${r.pair.id}-${idx}`} className="pixel-card p-3">
-              <div className="flex items-center justify-between font-mono text-xs font-bold text-[#F4F6FA]">
-                <span>
-                  {idx + 1}. {r.pair.left} ↔ {r.pair.right}
-                </span>
-                <span
-                  className="text-[10px]"
-                  style={{
-                    color:
-                      r.score > (hostSpan?.hostScore ?? 0)
-                        ? "#00F59B"
-                        : r.score < (hostSpan?.hostScore ?? 0)
-                          ? "#FF4757"
-                          : "#F4C95D",
-                  }}
-                >
-                  {r.score > (hostSpan?.hostScore ?? 0)
-                    ? "YOU WON"
-                    : r.score < (hostSpan?.hostScore ?? 0)
-                      ? `${duel.hostName} WON`
-                      : "TIE"}
-                </span>
-              </div>
-
-              <div className="mt-2 grid grid-cols-2 gap-2 font-mono text-[11px]">
-                <div
-                  className="border-2 bg-[#07120F] p-2"
-                  style={{ borderColor: guestCfg.color }}
-                >
-                  <p className="text-[9px] text-[#9BB0A8]">YOU</p>
-                  <p
-                    className="truncate font-bold uppercase"
-                    style={{ color: guestCfg.color }}
-                  >
-                    {r.answer || "TIME OUT"} • {r.score}
-                  </p>
-                </div>
-                <div
-                  className="border-2 bg-[#07120F] p-2"
-                  style={{ borderColor: hostCfg.color }}
-                >
-                  <p className="truncate text-[9px] text-[#9BB0A8]">
-                    {duel.hostName}
-                  </p>
-                  <p
-                    className="truncate font-bold uppercase"
-                    style={{ color: hostCfg.color }}
-                  >
-                    {hostSpan?.hostAnswer || "TIME OUT"} •{" "}
-                    {hostSpan?.hostScore ?? 0}
-                  </p>
-                </div>
-              </div>
-
-              <p className="mt-1.5 font-mono text-[11px] leading-snug text-[#9BB0A8]">
-                {r.verdict}
-              </p>
-            </div>
-          );
-        })}
-      </section>
+      {/* 2. COMPACT SWIPEABLE / CLICKABLE HEAD-TO-HEAD FLASHCARDS */}
+      <RoundFlashcardDeck
+        results={guestResults}
+        hasPass={hasPass}
+        onOpenPaywall={onOpenPaywall}
+        duelMeta={{
+          hostName: duel.hostName,
+          spans: duel.spans,
+        }}
+      />
 
       {/* Footer */}
-      <footer className="flex flex-wrap items-center justify-center gap-4 border-t-2 border-[var(--theme-border)]/70 pt-4 font-mono text-[11px] text-[#9BB0A8]">
+      <footer className="flex flex-wrap items-center justify-center gap-4 border-t border-[#4a2f86] pt-4 font-mono text-[11px] text-[#cdbcf0]">
         <button
           type="button"
           onClick={onPlayDaily}
-          className="font-bold uppercase text-[#F4C95D] hover:underline"
+          className="font-bold uppercase text-[#ff2d8f] hover:underline"
         >
           [ PLAY TODAY&apos;S DAILY RUN ]
         </button>
         <button
           type="button"
           onClick={onResetDemo}
-          className="font-bold uppercase text-[#FF4757]/90 hover:text-[#FF4757]"
+          className="font-bold uppercase text-[#9f8bc9] hover:text-[#FF4757]"
         >
           [ Switch to Free / Reset Demo ]
         </button>

@@ -15,6 +15,7 @@ export type TelemetryEventName =
   | "span_submitted"
   | "span_scored"
   | "guardrail_triggered"
+  | "result_card_viewed"
   | "share_card_exported"
   | "challenge_link_copied"
   | "duel_link_created"
