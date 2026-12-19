@@ -582,7 +582,9 @@ export function ActivePlayStage({
           {/* Running Total Score */}
           <div className="font-pixel text-[9px] tabular-nums text-[#9C968C]">
             <strong className="text-[#F2EDE4]">{totalScore}</strong>
-            {!isEndless && !isRedeem && !isCustomDuel ? "/500" : ""}
+            {!isEndless && !isRedeem && !isCustomDuel
+              ? `/${livePairs.length * 100}`
+              : ""}
           </div>
         </div>
 
@@ -664,7 +666,7 @@ export function ActivePlayStage({
                   setInputValue(next);
                   if (validationError) setValidationError(null);
                 }}
-                placeholder="1–3 word bridge..."
+                placeholder="1–3 words..."
                 aria-label="Enter 1 to 3 word bridge connection"
                 className={`min-w-0 flex-1 border bg-[#191715] px-3.5 py-2.5 font-mono text-base font-bold tracking-[0.04em] text-[#F2EDE4] uppercase placeholder:normal-case placeholder:font-normal placeholder:text-[#6E6961] focus:outline-none disabled:opacity-60 ${
                   validationError
@@ -809,8 +811,8 @@ export function ActivePlayStage({
                 </div>
               )}
 
-              {/* Frosted 100-Pt Genius Link Pill (Quiet Recessed Well) */}
-              {currentReveal.idealGeniusBridge && (
+              {/* Frosted 100-Pt Genius Link Pill (only shown when score < 100) */}
+              {currentReveal.score < 100 && currentReveal.idealGeniusBridge && (
                 hasPass ? (
                   <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border border-[#302C28] bg-[#191715] px-3 py-2 font-mono text-[11px]">
                     <span className="shrink-0 text-[#9C968C] uppercase">

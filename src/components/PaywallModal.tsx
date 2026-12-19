@@ -250,16 +250,16 @@ export function PaywallModal({
         className="pixel-card relative max-h-[90dvh] w-full max-w-md overflow-y-auto p-5"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Top Eyebrow + Context-Aware Dismiss Button */}
+        {/* Top Eyebrow + Context-Aware Dismiss Button (single-line at 360px) */}
         <div className="flex items-center justify-between gap-2 border-b border-[#36322D] pb-3">
-          <span className="flex items-center gap-2 font-pixel text-[8px] text-[#F2EDE4] uppercase sm:text-[9px]">
-            <span className="h-2 w-2 bg-[#E0AF4B]" />
-            BRIDGE PRO • ZERO-ACCOUNT
+          <span className="flex items-center gap-1.5 whitespace-nowrap font-pixel text-[8px] text-[#F2EDE4] uppercase sm:text-[9px]">
+            <span className="h-2 w-2 shrink-0 bg-[#E0AF4B]" />
+            BRIDGE PRO
           </span>
           <button
             type="button"
             onClick={handleClose}
-            className="btn-stone px-2 py-1 font-mono text-[10px] font-bold"
+            className="btn-stone shrink-0 whitespace-nowrap px-2 py-1 font-mono text-[10px] font-bold"
             aria-label={dismissLabel}
           >
             ✕ {dismissLabel}
@@ -366,30 +366,30 @@ export function PaywallModal({
                     key={planId}
                     type="button"
                     onClick={() => setSelectedPlan(planId)}
-                    className={`relative flex w-full items-center justify-between border px-3.5 py-3 text-left transition-colors ${
+                    className={`relative flex w-full items-center justify-between gap-3 border px-3 py-3 text-left transition-colors ${
                       isSelected
                         ? "border-[#E0AF4B] bg-[#282521]"
                         : "border-[#302C28] bg-[#191715] hover:border-[#4E4840]"
                     }`}
                   >
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs font-bold tracking-[0.08em] text-[#F2EDE4]">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="font-mono text-xs font-bold tracking-[0.06em] text-[#F2EDE4]">
                           {plan.label}
                         </span>
                         {isBest && (
-                          <span className="bg-[#E0AF4B] px-1.5 py-0.5 font-pixel text-[7px] text-[#161513]">
+                          <span className="whitespace-nowrap bg-[#E0AF4B] px-1.5 py-0.5 font-pixel text-[7px] text-[#161513]">
                             BEST VALUE
                           </span>
                         )}
                       </div>
-                      <p className="mt-0.5 font-mono text-[10px] text-[#9C968C]">
+                      <p className="mt-0.5 font-mono text-[10px] leading-snug text-[#9C968C]">
                         {plan.sub}
                       </p>
                     </div>
 
-                    <div className="text-right font-mono">
-                      <span className="text-base font-bold text-[#F2EDE4]">
+                    <div className="shrink-0 whitespace-nowrap text-right font-mono">
+                      <span className="text-sm font-bold text-[#F2EDE4] sm:text-base">
                         {plan.price}
                       </span>
                       <span className="ml-1 text-[10px] text-[#9C968C]">

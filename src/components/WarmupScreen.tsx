@@ -212,7 +212,7 @@ export function WarmupScreen({ onComplete, onSkip }: WarmupScreenProps) {
             leftWord="BATMAN"
             rightWord="VAMPIRE"
             state={result ? "connected" : "idle"}
-            idlePrompt="[ TYPE YOUR LINK ]"
+            idlePrompt="TYPE LINK"
             bridgeWord={result?.word}
             tier={result?.evalData.tier ?? "SOLID"}
             points={result?.evalData.score}
@@ -248,7 +248,7 @@ export function WarmupScreen({ onComplete, onSkip }: WarmupScreenProps) {
                   setInputValue(next);
                   if (validationError) setValidationError(null);
                 }}
-                placeholder="e.g. Bats, Night..."
+                placeholder="e.g. Bats, Night"
                 aria-label="Type 1 to 3 words connecting Batman and Vampire"
                 className={`min-w-0 flex-1 border bg-[#191715] px-3.5 py-2.5 font-mono text-base font-bold tracking-[0.04em] text-[#F2EDE4] uppercase placeholder:normal-case placeholder:font-normal placeholder:text-[#6E6961] focus:outline-none ${
                   validationError

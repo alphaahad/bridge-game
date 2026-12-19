@@ -215,7 +215,7 @@ export function RunVerdictScreen({
             className="btn-brass flex flex-col items-center justify-center px-3 py-2.5 uppercase"
           >
             <span className="font-pixel text-[8px] leading-relaxed">
-              ♾️ PLAY ENDLESS (126K+ PAIRS) {hasPass ? "" : "🔒"}
+              ∞ PLAY ENDLESS • 126K+ {hasPass ? "" : "🔒"}
             </span>
             <span className="mt-0.5 font-mono text-[9px] font-bold opacity-80">
               SUDDEN DEATH • 1 BROKEN ENDS RUN

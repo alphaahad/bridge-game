@@ -635,7 +635,8 @@ export function SplashScreen() {
                     GUEST PASS: FREE TO PLAY
                   </span>
                   <span className="font-mono text-[10px] font-bold text-[#9C968C]">
-                    {incomingDuel.spans.length} ROUNDS
+                    {incomingDuel.spans.length}{" "}
+                    {incomingDuel.spans.length === 1 ? "ROUND" : "ROUNDS"}
                   </span>
                 </div>
 
@@ -643,7 +644,8 @@ export function SplashScreen() {
                   ⚔️ {incomingDuel.hostName} CHALLENGED YOU TO A 1v1 DUEL
                 </h1>
                 <p className="mt-1.5 font-mono text-xs text-[#9C968C]">
-                  Play the exact same {incomingDuel.spans.length} rounds blind —
+                  Play the exact same {incomingDuel.spans.length}{" "}
+                  {incomingDuel.spans.length === 1 ? "round" : "rounds"} blind —
                   each reveal flips open {incomingDuel.hostName}&apos;s hidden
                   ghost bridge!
                 </p>
@@ -654,7 +656,8 @@ export function SplashScreen() {
                   className="btn-brass mt-3.5 flex w-full items-center justify-between px-4 py-3 font-pixel text-[9px] uppercase sm:text-[10px]"
                 >
                   <span>
-                    ▶ ACCEPT DUEL ({incomingDuel.spans.length} ROUNDS)
+                    ▶ ACCEPT DUEL ({incomingDuel.spans.length}{" "}
+                    {incomingDuel.spans.length === 1 ? "ROUND" : "ROUNDS"})
                   </span>
                   <span>&gt;&gt;</span>
                 </button>
@@ -786,7 +789,7 @@ export function SplashScreen() {
                 type="button"
                 onClick={() => launchDeck("daily")}
                 className={
-                  incomingDuel
+                  incomingDuel || hasCustomDuelUrl
                     ? "btn-stone flex w-full items-center justify-between px-4 py-3.5 font-pixel text-[10px] uppercase sm:text-xs"
                     : "btn-brass flex w-full items-center justify-between px-4 py-3.5 font-pixel text-[10px] uppercase sm:text-xs"
                 }

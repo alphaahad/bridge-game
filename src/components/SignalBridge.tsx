@@ -229,7 +229,7 @@ export function SignalBridge({
                 width="160%"
                 height="220%"
               >
-                <feGaussianBlur stdDeviation="2.5" result="blur" />
+                <feGaussianBlur stdDeviation="1.5" result="blur" />
                 <feMerge>
                   <feMergeNode in="blur" />
                   <feMergeNode in="SourceGraphic" />
@@ -504,25 +504,24 @@ export function SignalBridge({
             </div>
           )}
 
-          {/* CENTER 16-BIT IDLE PROMPT (e.g. [ TYPE YOUR LINK ] on Warm-Up) */}
+          {/* CENTER 16-BIT IDLE PROMPT (single-line, zero wrap at 360px) */}
           {state === "idle" && idlePrompt && (
-            <div className="animate-bridge-idle pointer-events-none absolute z-20 border border-[#4E4840] bg-[#161513] px-2 py-1 font-pixel text-[7px] text-[#E0AF4B] uppercase sm:text-[8px]">
+            <div className="animate-bridge-idle pointer-events-none absolute z-30 whitespace-nowrap border border-[#4E4840] bg-[#161513] px-2 py-1 font-pixel text-[7px] text-[#E0AF4B] uppercase sm:text-[8px]">
               {idlePrompt}
             </div>
           )}
 
-          {/* CENTER 16-BIT STAMPED BRIDGE WORD PILL */}
+          {/* CENTER 16-BIT STAMPED BRIDGE WORD PILL (crisp z-30 above cables) */}
           {state === "connected" && bridgeWord && (
             <div
               key={`pill-${bridgeWord}-${tier}`}
-              className="animate-pill-stamp pointer-events-none absolute z-20 max-w-[144px] sm:max-w-[184px]"
+              className="animate-pill-stamp pointer-events-none absolute z-30 max-w-[144px] sm:max-w-[184px]"
             >
               <div
-                className="flex flex-col items-center border px-2.5 py-1 text-center"
+                className="flex flex-col items-center border bg-[#161513] px-2.5 py-1 text-center"
                 style={{
-                  backgroundColor: "#161513",
                   borderColor: tierConfig.color,
-                  boxShadow: `0 0 18px -4px ${tierConfig.glow}, 0 2px 0 rgba(0,0,0,0.75)`,
+                  boxShadow: "0 2px 6px rgba(0,0,0,0.85)",
                 }}
               >
                 <span

@@ -170,10 +170,12 @@ export function DuelVerdictScreen({
         </div>
       </section>
 
-      {/* 2. FULL 5-ROUND SIDE-BY-SIDE BREAKDOWN */}
-      <section aria-label="5-Round Side-by-Side Breakdown" className="space-y-2.5">
-        <div className="flex items-center justify-between px-0.5 font-pixel text-[8px] text-[#9BB0A8] uppercase">
-          <span>5-ROUND HEAD-TO-HEAD</span>
+      {/* 2. FULL SIDE-BY-SIDE BREAKDOWN */}
+      <section aria-label="Head-to-Head Breakdown" className="space-y-2.5">
+        <div className="flex items-center justify-between px-0.5 font-pixel text-[8px] text-[#9C968C] uppercase">
+          <span>
+            {duel.spans.length}-ROUND HEAD-TO-HEAD
+          </span>
           <span>YOU VS {duel.hostName}</span>
         </div>
 
