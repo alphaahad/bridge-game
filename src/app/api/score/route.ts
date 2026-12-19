@@ -463,8 +463,9 @@ PLAYER BRIDGE: "${answer}"
 
 Score the PLAYER BRIDGE strictly per the rubric and return JSON.`;
 
+    const modelId = "gemini-3.5-flash-lite";
     const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(apiKey)}`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -482,7 +483,10 @@ Score the PLAYER BRIDGE strictly per the rubric and return JSON.`;
           generationConfig: {
             responseMimeType: "application/json",
             temperature: 0.35,
-            maxOutputTokens: 240,
+            maxOutputTokens: 180,
+            ...(modelId.startsWith("gemini-2.5")
+              ? { thinkingConfig: { thinkingBudget: 0 } }
+              : {}),
           },
         }),
       }

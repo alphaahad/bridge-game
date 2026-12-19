@@ -244,7 +244,7 @@ export function RunVerdictScreen({
           className="pixel-btn mt-2.5 flex w-full items-center justify-center border-[#00F0FF] bg-[#00F0FF]/15 px-3 py-2.5 font-pixel text-[8px] text-[#00F0FF] uppercase sm:text-[9px]"
         >
           <span>
-            ⚔️ HOST 1v1 GHOST DUEL {hasPass ? "→" : "🔒"}
+            ⚔️ HOST 1v1 GHOST DUEL {hasPass ? ">>" : "🔒"}
           </span>
         </button>
       </section>
@@ -308,7 +308,7 @@ export function RunVerdictScreen({
                     {r.score} PTS
                   </span>
 
-                  {/* INLINE TEASER B: RETRY BROKEN SPAN */}
+                  {/* INLINE TEASER B: RETRY SPAN (0 or 15 PTS) */}
                   {isRedeemable && (
                     <button
                       type="button"
@@ -321,7 +321,7 @@ export function RunVerdictScreen({
                       }}
                       className="border-2 border-[#FF4757] bg-[#FF4757]/15 px-2 py-0.5 font-mono text-[10px] font-bold text-[#FF4757] uppercase transition-colors hover:bg-[#FF4757]/25"
                     >
-                      🔄 RETRY BROKEN SPAN {hasPass ? "" : "🔒"}
+                      🔄 RETRY SPAN {hasPass ? "" : "🔒"}
                     </button>
                   )}
                 </div>

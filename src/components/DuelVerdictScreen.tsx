@@ -159,7 +159,7 @@ export function DuelVerdictScreen({
             className="pixel-btn flex w-full items-center justify-center border-[#F4C95D] bg-[#F4C95D] px-4 py-3.5 font-pixel text-[9px] text-[#081210] uppercase sm:text-[10px]"
           >
             <span>
-              ⚔️ SEND REMATCH DUEL {hasPass ? "→" : "🔒"}
+              ⚔️ SEND REMATCH DUEL {hasPass ? ">>" : "🔒"}
             </span>
           </button>
 

@@ -600,7 +600,7 @@ export function SplashScreen() {
                   <span>
                     ▶ ACCEPT DUEL ({incomingDuel.spans.length} SPANS)
                   </span>
-                  <span>→</span>
+                  <span>&gt;&gt;</span>
                 </button>
               </section>
             )}
@@ -629,7 +629,7 @@ export function SplashScreen() {
                     }
                     className="pixel-btn shrink-0 border-[#00F0FF] bg-[#00F0FF] px-3 py-2 font-pixel text-[8px] text-[#081210] uppercase"
                   >
-                    PLAY →
+                    PLAY &gt;&gt;
                   </button>
                 </div>
               </div>
@@ -754,7 +754,7 @@ export function SplashScreen() {
                 className="pixel-btn flex w-full items-center justify-between border-[#F4C95D] bg-[#F4C95D] px-4 py-3.5 font-pixel text-[10px] text-[#081210] uppercase sm:text-xs"
               >
                 <span>▶ START TODAY&apos;S 5 SPANS</span>
-                <span>→</span>
+                <span>&gt;&gt;</span>
               </button>
 
               <div className="flex flex-wrap items-center justify-center gap-4">

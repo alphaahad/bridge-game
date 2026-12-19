@@ -493,20 +493,20 @@ export function ActivePlayStage({
   const ghostLeadDiff = totalScore - runningHostTotal;
 
   const advanceLabel = isRedeem
-    ? "APPLY REDEEMED SPAN →"
+    ? "APPLY REDEEMED SPAN >>"
     : isCustomDuel
-      ? "VIEW DUEL VERDICT →"
+      ? "VIEW DUEL VERDICT >>"
       : isGhostDuel
         ? roundIndex + 1 >= livePairs.length
-          ? "VIEW 1v1 DUEL SCORECARD →"
-          : `NEXT DUEL SPAN (${roundIndex + 2}/${livePairs.length}) →`
+          ? "VIEW 1v1 DUEL SCORECARD >>"
+          : `NEXT DUEL SPAN (${roundIndex + 2}/${livePairs.length}) >>`
         : isEndless
           ? endlessBroken
-            ? "RUSH ENDED • VIEW SCORE →"
-            : `SURVIVED! NEXT (#${roundIndex + 2}) →`
+            ? "RUSH ENDED • VIEW SCORE >>"
+            : `SURVIVED! NEXT (#${roundIndex + 2}) >>`
           : roundIndex + 1 >= livePairs.length
-            ? "VIEW RUN VERDICT →"
-            : "NEXT SPAN →";
+            ? "VIEW RUN VERDICT >>"
+            : "NEXT SPAN >>";
 
   return (
     <section
@@ -843,14 +843,14 @@ export function ActivePlayStage({
                 </div>
               )}
 
-              {/* Frosted 100-Pt Genius Link Pill (works on ALL 124K+ procedural pairs!) */}
+              {/* Frosted 100-Pt Genius Link Pill (works on ALL 126K+ procedural pairs!) */}
               {currentReveal.idealGeniusBridge && (
                 hasPass ? (
-                  <div className="flex items-center justify-between gap-2 border-2 border-[#00F59B]/50 bg-[#07120F] px-3 py-2 font-mono text-[11px]">
+                  <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-2 border-[#00F59B]/50 bg-[#07120F] px-3 py-2 font-mono text-[11px]">
                     <span className="shrink-0 text-[#9BB0A8] uppercase">
                       💡 100-PT GENIUS LINK:
                     </span>
-                    <span className="truncate font-bold text-[#00F59B] uppercase">
+                    <span className="break-normal text-right font-bold text-[#00F59B] uppercase">
                       {currentReveal.idealGeniusBridge}
                     </span>
                   </div>

@@ -130,24 +130,24 @@ function getPostCheckoutCtaLabel(
   switch (action.trigger) {
     case "header_free":
       return originScreen === "playing"
-        ? "RESUME GAME AS PRO →"
-        : "START PLAYING AS PRO →";
+        ? "RESUME GAME AS PRO >>"
+        : "START PLAYING AS PRO >>";
     case "endless":
-      return "LAUNCH ENDLESS RUSH →";
+      return "LAUNCH ENDLESS RUSH >>";
     case "deck":
-      return `PLAY ${(action.deckName || "CARTRIDGE").toUpperCase()} →`;
+      return `PLAY ${(action.deckName || "CARTRIDGE").toUpperCase()} >>`;
     case "host_duel":
-      return "CREATE 1v1 DUEL LINK →";
+      return "CREATE 1v1 DUEL LINK >>";
     case "duel_rematch":
-      return "START REMATCH DUEL →";
+      return "START REMATCH DUEL >>";
     case "redeem":
-      return "RETRY THAT SPAN →";
+      return "RETRY THAT SPAN >>";
     case "genius_answers":
-      return "SEE UNLOCKED ANSWERS →";
+      return "SEE UNLOCKED ANSWERS >>";
     case "custom_duel":
-      return "BUILD CUSTOM DUEL →";
+      return "BUILD CUSTOM DUEL >>";
     default:
-      return "START PLAYING AS PRO →";
+      return "START PLAYING AS PRO >>";
   }
 }
 
