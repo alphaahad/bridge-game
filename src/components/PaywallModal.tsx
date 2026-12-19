@@ -11,6 +11,7 @@ export type PaywallTrigger =
   | "deck"
   | "endless"
   | "custom_duel"
+  | "header_badge"
   | "general";
 
 export type PppRegion = "US" | "IN";
@@ -84,8 +85,10 @@ function getDynamicHeadline(trigger: PaywallTrigger, deckName?: string): string 
       return "ENTER ENDLESS RUSH — INFINITE SURVIVAL";
     case "custom_duel":
       return "BUILD CUSTOM 1v1 FRIEND DUELS";
+    case "header_badge":
+      return "UPGRADE TO BRIDGE PRO — 124K+ PAIRS";
     default:
-      return "UNLOCK THE FULL BRIDGE SIGNAL PASS";
+      return "UNLOCK THE FULL BRIDGE PRO PASS";
   }
 }
 
@@ -169,14 +172,14 @@ export function PaywallModal({
       onClick={handleClose}
     >
       <div
-        className="hardware-card relative max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-sm p-5"
+        className="pixel-card relative max-h-[92dvh] w-full max-w-md overflow-y-auto p-5"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Eyebrow + Close */}
-        <div className="flex items-center justify-between border-b border-[#252B3B] pb-3">
-          <span className="flex items-center gap-2 font-mono text-[10px] font-bold tracking-[0.16em] text-[#00F59B] uppercase">
-            <span className="h-2 w-2 rounded-full bg-[#00F59B] shadow-[0_0_8px_#00F59B]" />
-            BRIDGE PASS {"//"} ZERO-ACCOUNT
+        <div className="flex items-center justify-between border-b-2 border-[var(--theme-border)] pb-3">
+          <span className="flex items-center gap-2 font-pixel text-[8px] text-[#00F59B] uppercase sm:text-[9px]">
+            <span className="h-2 w-2 bg-[#00F59B] shadow-[0_0_8px_#00F59B]" />
+            BRIDGE PRO • ZERO-ACCOUNT
           </span>
           <button
             type="button"
@@ -330,10 +333,10 @@ export function PaywallModal({
                 onClick={() =>
                   handleExpressCheckout(region === "IN" ? "UPI_EXPRESS" : "STRIPE_EXPRESS")
                 }
-                className="flex w-full items-center justify-center gap-2 rounded-sm bg-[#00F59B] py-3 font-mono text-xs font-bold tracking-[0.15em] text-[#0B0D12] uppercase shadow-[0_0_24px_-6px_rgba(0,245,155,0.6)] transition-all hover:brightness-110 active:scale-[0.99]"
+                className="pixel-btn flex w-full items-center justify-center gap-2 border-[#00F59B] bg-[#00F59B] py-3 font-pixel text-[10px] text-[#0B0D12] uppercase"
               >
                 <span>
-                  UNLOCK NOW • {activePlans[selectedPlan].price}
+                  UNLOCK PRO • {activePlans[selectedPlan].price}
                 </span>
               </button>
 

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { AppHeader } from "@/components/AppHeader";
 import {
@@ -18,15 +18,24 @@ import { TelemetryDrawer } from "@/components/TelemetryDrawer";
 import { SignalBridge, type BridgeState } from "@/components/SignalBridge";
 import {
   BRIDGE_PACKS,
-  BRIDGE_PAIRS,
+  getDailyPairs,
   getPackById,
-  getPairsByPack,
   type BridgePack,
   type BridgePair,
-  type PackId,
 } from "@/data/pairs";
+import {
+  drawCartridgeRun,
+  drawRandomPair,
+  TOTAL_CONCEPT_COUNT,
+  TOTAL_POSSIBLE_PAIRS,
+} from "@/data/conceptBank";
 import { recordSessionScore } from "@/data/percentiles";
 import { SIGNAL_TIERS, SIGNAL_TIER_ORDER } from "@/lib/signals";
+import {
+  ARCADE_THEMES,
+  getThemeCssVars,
+  type ThemeCategoryId,
+} from "@/lib/themes";
 import { soundEngine } from "@/lib/sound";
 import {
   DEMO_REVIEWER_KEY,
@@ -37,15 +46,6 @@ import {
 import { telemetry } from "@/lib/telemetry";
 
 type ScreenMode = "splash" | "play" | "verdict";
-
-function shufflePairs(list: BridgePair[]): BridgePair[] {
-  const copy = [...list];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-}
 
 export function SplashScreen() {
   const searchParams = useSearchParams();
@@ -74,7 +74,10 @@ export function SplashScreen() {
   );
   const hasChallenge = Boolean(challengeName && challengeScore !== null);
 
-  // App state
+  // Dynamic 16-bit category theme state (defaults to Emerald Vault / "daily")
+  const [activeTheme, setActiveTheme] = useState<ThemeCategoryId>("daily");
+
+  // App state — fresh visitors ALWAYS start in Locked Free Tier
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [streak, setStreak] = useState(0);
   const [hasPass, setHasPass] = useState(false);
@@ -83,9 +86,10 @@ export function SplashScreen() {
   const [playMode, setPlayMode] = useState<PlayMode>("standard");
   const [activePack, setActivePack] = useState<BridgePack>(BRIDGE_PACKS[0]);
   const [activePairs, setActivePairs] = useState<BridgePair[]>(() =>
-    getPairsByPack("daily")
+    getDailyPairs()
   );
   const [runSessionKey, setRunSessionKey] = useState(0);
+  const sessionSeenHashesRef = useRef<Set<string>>(new Set());
 
   // Completed run results for Screen 3
   const [verdictResults, setVerdictResults] = useState<RoundResult[]>([]);
@@ -144,7 +148,7 @@ export function SplashScreen() {
     });
   };
 
-  // Live animated hero preview cycle
+  // Live animated hero preview cycle on Splash
   const [heroState, setHeroState] = useState<BridgeState>("connected");
   const [autoCycle, setAutoCycle] = useState(true);
 
@@ -182,12 +186,18 @@ export function SplashScreen() {
     setPaywallOpen(true);
   };
 
-  const launchStandardPack = (packId: PackId) => {
+  const launchDeck = (packId: ThemeCategoryId) => {
     soundEngine.unlock();
     soundEngine.setMuted(!soundEnabled);
     const pack = getPackById(packId);
+    const pairs =
+      packId === "daily"
+        ? getDailyPairs()
+        : drawCartridgeRun(packId, 5, sessionSeenHashesRef.current);
+
     setActivePack(pack);
-    setActivePairs(getPairsByPack(pack.id));
+    setActivePairs(pairs);
+    setActiveTheme(pairs[0]?.category ?? packId);
     setPlayMode("standard");
     setRedeemIndex(null);
     setRunSessionKey((k) => k + 1);
@@ -197,15 +207,18 @@ export function SplashScreen() {
   const launchEndlessRush = () => {
     soundEngine.unlock();
     soundEngine.setMuted(!soundEnabled);
+    const firstPair = drawRandomPair("mix", sessionSeenHashesRef.current);
     setActivePack({
       id: "daily",
       code: "INF-00",
       name: "ENDLESS RUSH",
-      tagline: "Survive as many lateral spans as possible",
+      tagline: "Infinite procedural survival across 124K+ pairs",
       locked: false,
-      accentColor: "#A855F7",
+      accentColor: "#F4C95D",
+      comboLabel: "124K+ Combos",
     });
-    setActivePairs(shufflePairs(BRIDGE_PAIRS));
+    setActivePairs([firstPair]);
+    setActiveTheme(firstPair.category);
     setPlayMode("endless");
     setRedeemIndex(null);
     setRunSessionKey((k) => k + 1);
@@ -220,19 +233,22 @@ export function SplashScreen() {
       left: left.toUpperCase(),
       right: right.toUpperCase(),
       packId: "daily",
+      category: "tech",
       difficulty: 3,
       sampleGeniusAnswer: "",
       sampleGeniusWhy: "",
     };
     setActivePack({
-      id: "daily",
+      id: "tech",
       code: "1V1",
       name: `DUEL FROM ${fromName.toUpperCase()}`,
       tagline: "Custom head-to-head lateral duel",
       locked: false,
-      accentColor: "#38BDF8",
+      accentColor: "#00F0FF",
+      comboLabel: "Custom 1v1",
     });
     setActivePairs([duelPair]);
+    setActiveTheme("tech");
     setPlayMode("custom_duel");
     setRedeemIndex(null);
     setRunSessionKey((k) => k + 1);
@@ -246,6 +262,7 @@ export function SplashScreen() {
     soundEngine.setMuted(!soundEnabled);
     setRedeemIndex(roundIdx);
     setActivePairs([target.pair]);
+    setActiveTheme(target.pair.category);
     setPlayMode("redeem");
     setRunSessionKey((k) => k + 1);
     setScreen("play");
@@ -272,6 +289,7 @@ export function SplashScreen() {
       // ignore
     }
 
+    setActiveTheme(activePack.id);
     setScreen("verdict");
   };
 
@@ -283,6 +301,7 @@ export function SplashScreen() {
     }
     setRedeemIndex(null);
     setPlayMode("standard");
+    setActiveTheme(activePack.id);
     setScreen("verdict");
   };
 
@@ -299,7 +318,7 @@ export function SplashScreen() {
       });
       setRestoreMessage({
         ok: true,
-        text: `Vault Key ${normalizedKey} verified! All Pass features are now unlocked.`,
+        text: `Vault Key ${normalizedKey} verified! PRO unlocked.`,
       });
       window.setTimeout(() => {
         setRestoreOpen(false);
@@ -310,7 +329,7 @@ export function SplashScreen() {
       soundEngine.playValidationError();
       setRestoreMessage({
         ok: false,
-        text: `Invalid key. Enter a minted BRDG-XXXX key or demo key ${DEMO_REVIEWER_KEY}.`,
+        text: `Invalid key. Use a minted BRDG-XXXX key or demo key ${DEMO_REVIEWER_KEY}.`,
       });
     }
   };
@@ -319,26 +338,37 @@ export function SplashScreen() {
     soundEngine.stopRoundBeat();
     resetAllDemoStorage();
     telemetry.clear();
+    sessionSeenHashesRef.current.clear();
     setHasPass(false);
     setStreak(0);
     setSoundEnabled(true);
     soundEngine.setMuted(false);
     setVerdictResults([]);
     setRedeemIndex(null);
+    setActiveTheme("daily");
     setScreen("splash");
   };
 
   return (
-    <div className="bg-signal-grid flex min-h-dvh flex-col">
+    <div
+      className="bg-arcade-board flex min-h-dvh flex-col"
+      style={getThemeCssVars(activeTheme)}
+      data-arcade-theme={activeTheme}
+    >
+      {/* Very faint 3% CRT scanline overlay */}
+      <div className="crt-scanlines" aria-hidden="true" />
+
       <AppHeader
         streak={streak}
         soundEnabled={soundEnabled}
+        hasPass={hasPass}
         onToggleSound={handleToggleSound}
+        onOpenPaywall={() => openPaywall("header_badge")}
         onLogoClick={() => {
           soundEngine.stopRoundBeat();
+          setActiveTheme("daily");
           setScreen("splash");
         }}
-        activePackCode={screen === "play" ? activePack.code : "DAY-01"}
       />
 
       {/* Desktop Live PostHog Telemetry Drawer */}
@@ -351,8 +381,11 @@ export function SplashScreen() {
           pairs={activePairs}
           playMode={playMode}
           hasPass={hasPass}
+          onThemeChange={setActiveTheme}
+          onOpenPaywall={() => openPaywall("genius_answers")}
           onExit={() => {
             soundEngine.stopRoundBeat();
+            setActiveTheme("daily");
             setScreen(redeemIndex !== null ? "verdict" : "splash");
           }}
           onRunComplete={handleRunComplete}
@@ -367,21 +400,21 @@ export function SplashScreen() {
           onOpenPaywall={openPaywall}
           onRedeemSpan={handleRedeemSpan}
           onStartEndless={launchEndlessRush}
-          onStartDeck={(packId) => launchStandardPack(packId)}
+          onStartDeck={launchDeck}
           onOpenCustomDuel={() => setCustomDuelOpen(true)}
-          onPlayAgain={() => launchStandardPack("daily")}
+          onPlayAgain={() => launchDeck("daily")}
           onResetDemo={handleResetDemo}
         />
       ) : (
-        <main className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-between px-4 pt-4 pb-8 sm:pt-7">
-          <div className="flex flex-col gap-4 sm:gap-5">
+        <main className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-between px-3 pt-4 pb-8 sm:px-4 sm:pt-6">
+          <div className="flex flex-col gap-4">
             {/* Custom 1v1 Duel Incoming URL Banner */}
             {hasCustomDuelUrl && customLeftParam && customRightParam && (
-              <div className="rounded-sm border border-[#38BDF8]/70 bg-[#38BDF8]/12 p-3.5 shadow-[0_0_24px_-8px_rgba(56,189,248,0.45)]">
+              <div className="border-2 border-[#00F0FF] bg-[#00F0FF]/15 p-3.5 shadow-[0_4px_0_rgba(0,0,0,0.65)]">
                 <div className="flex items-center justify-between gap-2 font-mono">
                   <div>
-                    <p className="text-[10px] font-bold tracking-[0.14em] text-[#38BDF8] uppercase">
-                      ⚔️ CUSTOM 1v1 DUEL FROM {customFromParam.toUpperCase()}
+                    <p className="font-pixel text-[8px] text-[#00F0FF] uppercase">
+                      ⚔️ 1v1 DUEL FROM {customFromParam.toUpperCase()}
                     </p>
                     <p className="mt-1 text-xs font-bold text-[#F4F6FA]">
                       {customLeftParam.toUpperCase()} ↔{" "}
@@ -397,9 +430,9 @@ export function SplashScreen() {
                         customFromParam
                       )
                     }
-                    className="shrink-0 rounded-sm bg-[#38BDF8] px-3 py-2 font-mono text-[11px] font-bold tracking-[0.12em] text-[#0B0D12] uppercase"
+                    className="pixel-btn shrink-0 border-[#00F0FF] bg-[#00F0FF] px-3 py-2 font-pixel text-[8px] text-[#081210] uppercase"
                   >
-                    ACCEPT →
+                    PLAY →
                   </button>
                 </div>
               </div>
@@ -409,35 +442,36 @@ export function SplashScreen() {
             {hasChallenge && (
               <div
                 role="status"
-                className="relative overflow-hidden rounded-sm border border-[#FFB800]/70 bg-[#FFB800]/12 px-3.5 py-2.5 shadow-[0_0_24px_-8px_rgba(255,184,0,0.45)]"
+                className="border-2 border-[#F4C95D] bg-[#F4C95D]/15 px-3.5 py-2.5 shadow-[0_4px_0_rgba(0,0,0,0.65)]"
               >
-                <div className="flex items-center justify-between gap-2 font-mono">
+                <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="inline-block h-2 w-2 rounded-full bg-[#FFB800] shadow-[0_0_8px_#FFB800]" />
-                    <span className="text-xs font-bold tracking-[0.12em] text-[#FFB800] uppercase sm:text-[13px]">
+                    <span className="inline-block h-2 w-2 bg-[#F4C95D]" />
+                    <span className="font-pixel text-[8px] text-[#F4C95D] uppercase sm:text-[9px]">
                       BEAT {challengeName?.toUpperCase()}&apos;S{" "}
                       {challengeScore}/500 RUN
                     </span>
                   </div>
-                  <span className="shrink-0 rounded-sm border border-[#FFB800]/40 bg-[#0B0D12]/60 px-1.5 py-0.5 text-[10px] font-semibold tracking-[0.1em] text-[#FFB800] uppercase">
+                  <span className="shrink-0 border border-[#F4C95D]/50 bg-[#081210] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#F4C95D]">
                     {challengePack.code}
                   </span>
                 </div>
               </div>
             )}
 
-            {/* Top Signal Eyebrow */}
-            <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.16em] text-[#8892A8] uppercase">
-              <span>DAILY LATERAL SIGNAL // 5 SPANS</span>
-              <span className="text-[#00F59B]">
-                {hasPass ? "PASS UNLOCKED ✦" : "ZERO-LOGIN"}
+            {/* Top 16-Bit Arcade Eyebrow */}
+            <div className="flex items-center justify-between font-pixel text-[8px] text-[#9BB0A8] uppercase">
+              <span>16-BIT LATERAL ARCADE</span>
+              <span className="text-[#F4C95D]">
+                {TOTAL_CONCEPT_COUNT} CONCEPTS •{" "}
+                {Math.floor(TOTAL_POSSIBLE_PAIRS / 1000)}K+ PAIRS
               </span>
             </div>
 
-            {/* Live Animated Hero Card */}
+            {/* Live Animated 16-Bit Hero Card */}
             <section
               aria-label="Live Bridge Gameplay Preview"
-              className="hardware-card relative rounded-sm px-3.5 pt-4 pb-3.5 sm:px-5 sm:pt-5 sm:pb-4"
+              className="pixel-card relative px-3.5 pt-4 pb-3.5 sm:px-5 sm:pt-5 sm:pb-4"
             >
               <SignalBridge
                 leftWord="BANANA"
@@ -449,7 +483,7 @@ export function SplashScreen() {
               />
 
               {/* Compact 6-Tier Signal Spectrum + State Preview Controls */}
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#252B3B] pt-3">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t-2 border-[var(--theme-border)] pt-3">
                 <div
                   className="flex items-center gap-1"
                   aria-label="Signal tier scale"
@@ -463,7 +497,7 @@ export function SplashScreen() {
                       <span
                         key={t}
                         title={`${cfg.label} (${cfg.points} pts)`}
-                        className="h-1.5 w-4 rounded-[1px] transition-all sm:w-5"
+                        className="h-2 w-4 transition-all sm:w-5"
                         style={{
                           backgroundColor: cfg.color,
                           opacity: isHighlighted ? 1 : 0.35,
@@ -474,12 +508,12 @@ export function SplashScreen() {
                       />
                     );
                   })}
-                  <span className="ml-1.5 font-mono text-[10px] tracking-[0.1em] text-[#8892A8]">
+                  <span className="ml-1.5 font-mono text-[10px] font-bold text-[#9BB0A8]">
                     0→100 PTS
                   </span>
                 </div>
 
-                <div className="flex items-center gap-1 font-mono text-[9px] tracking-[0.12em]">
+                <div className="flex items-center gap-1 font-pixel text-[7px]">
                   {(
                     [
                       { id: "idle", label: "WAIT" },
@@ -495,10 +529,10 @@ export function SplashScreen() {
                         setAutoCycle(false);
                         setHeroState(item.id);
                       }}
-                      className={`rounded-sm border px-1.5 py-0.5 uppercase transition-colors ${
+                      className={`border px-1.5 py-1 uppercase transition-colors ${
                         heroState === item.id
-                          ? "border-[#343D54] bg-[#1A202E] text-[#F4F6FA]"
-                          : "border-transparent text-[#8892A8] hover:text-[#F4F6FA]"
+                          ? "border-[#F4C95D] bg-[#081210] text-[#F4C95D]"
+                          : "border-transparent text-[#9BB0A8] hover:text-[#F4F6FA]"
                       }`}
                     >
                       {item.label}
@@ -509,27 +543,37 @@ export function SplashScreen() {
             </section>
 
             {/* One-Line Hook */}
-            <p className="text-center font-sans text-[15px] font-medium leading-snug text-[#F4F6FA] sm:text-base">
+            <p className="text-center font-mono text-sm font-bold leading-snug text-[#F4F6FA]">
               Connect two unrelated ideas in{" "}
-              <span className="font-mono text-[#00F59B]">1–3 words</span>.
-              Deeper links score higher.
+              <span className="text-[#F4C95D]">1–3 words</span>. Deeper links
+              score higher.
             </p>
 
-            {/* Primary CTA + Restore Pass */}
-            <div className="flex flex-col items-center gap-2.5 pt-0.5">
+            {/* Primary 3D Pixel CTA + Restore Pass / Endless */}
+            <div className="flex flex-col items-center gap-2.5">
               <button
                 type="button"
-                onClick={() => launchStandardPack("daily")}
-                className="group relative flex w-full items-center justify-between rounded-sm border border-[#00F59B] bg-[#00F59B] px-4 py-3.5 font-mono text-xs font-bold tracking-[0.16em] text-[#0B0D12] uppercase shadow-[0_0_28px_-8px_rgba(0,245,155,0.6)] transition-all hover:brightness-110 active:scale-[0.99] sm:text-sm"
+                onClick={() => launchDeck("daily")}
+                className="pixel-btn flex w-full items-center justify-between border-[#F4C95D] bg-[#F4C95D] px-4 py-3.5 font-pixel text-[10px] text-[#081210] uppercase sm:text-xs"
               >
-                <span className="opacity-70">[</span>
-                <span>START TODAY&apos;S 5 SPANS</span>
-                <span className="transition-transform group-hover:translate-x-0.5">
-                  → ]
-                </span>
+                <span>▶ START TODAY&apos;S 5 SPANS</span>
+                <span>→</span>
               </button>
 
-              <div className="flex items-center gap-4">
+              <div className="flex flex-wrap items-center justify-center gap-4">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (hasPass) {
+                      launchEndlessRush();
+                    } else {
+                      openPaywall("endless");
+                    }
+                  }}
+                  className="font-mono text-xs font-bold text-[#00F59B] uppercase hover:underline"
+                >
+                  [ ♾️ Endless Rush {hasPass ? "" : "🔒"} ]
+                </button>
                 {!hasPass ? (
                   <button
                     type="button"
@@ -537,87 +581,88 @@ export function SplashScreen() {
                       setRestoreOpen(true);
                       setRestoreMessage(null);
                     }}
-                    className="font-mono text-[11px] font-semibold tracking-[0.14em] text-[#8892A8] uppercase underline decoration-[#252B3B] underline-offset-4 transition-colors hover:text-[#F4F6FA] hover:decoration-[#8892A8]"
+                    className="font-mono text-xs font-bold text-[#9BB0A8] uppercase hover:text-[#F4F6FA]"
                   >
                     [ Restore Pass ]
                   </button>
                 ) : (
-                  <>
-                    <button
-                      type="button"
-                      onClick={launchEndlessRush}
-                      className="font-mono text-[11px] font-semibold tracking-[0.14em] text-[#A855F7] uppercase hover:underline"
-                    >
-                      [ ♾️ Endless Rush ]
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setCustomDuelOpen(true)}
-                      className="font-mono text-[11px] font-semibold tracking-[0.14em] text-[#38BDF8] uppercase hover:underline"
-                    >
-                      [ ⚔️ Custom Duel ]
-                    </button>
-                  </>
+                  <button
+                    type="button"
+                    onClick={() => setCustomDuelOpen(true)}
+                    className="font-mono text-xs font-bold text-[#00F0FF] uppercase hover:underline"
+                  >
+                    [ ⚔️ Custom 1v1 Duel ]
+                  </button>
                 )}
               </div>
             </div>
 
-            {/* Archive Decks Shelf */}
+            {/* 6 Visual 16-Bit Category Cartridges Shelf */}
             <section
-              aria-label="Archive Decks"
-              className="mt-2 border-t border-[#252B3B] pt-4"
+              aria-label="Category Cartridges"
+              className="mt-1 border-t-2 border-[var(--theme-border)] pt-4"
             >
-              <div className="mb-2.5 flex items-center justify-between font-mono text-[10px] tracking-[0.14em] text-[#8892A8] uppercase">
-                <span>ARCHIVE DECKS • 20 PAIRS</span>
-                <span>
-                  {hasPass ? "ALL 4 DECKS UNLOCKED" : "4 PACKS LOCKED"}
-                </span>
+              <div className="mb-2.5 flex items-center justify-between font-pixel text-[8px] text-[#9BB0A8] uppercase">
+                <span>6 CATEGORY CARTRIDGES</span>
+                <span className="text-[#F4C95D]">124K+ COMBOS</span>
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
-                {BRIDGE_PACKS.filter((p) => p.locked).map((pack) => (
-                  <button
-                    key={pack.id}
-                    type="button"
-                    onClick={() => {
-                      if (hasPass) {
-                        launchStandardPack(pack.id);
-                      } else {
-                        openPaywall("deck", pack.name);
-                      }
-                    }}
-                    className="group flex flex-col justify-between rounded-sm border border-[#252B3B] bg-[#141822]/80 p-2.5 text-left transition-colors hover:border-[#343D54] hover:bg-[#141822]"
-                  >
-                    <div className="flex items-center justify-between font-mono text-[9px] tracking-[0.14em] text-[#8892A8]">
-                      <span>{pack.code}</span>
+              <div className="grid grid-cols-2 gap-2.5">
+                {BRIDGE_PACKS.map((cart) => {
+                  const theme = ARCADE_THEMES[cart.id];
+                  const isLocked = cart.locked && !hasPass;
+                  return (
+                    <button
+                      key={cart.id}
+                      type="button"
+                      onClick={() => {
+                        if (isLocked) {
+                          openPaywall("deck", cart.name);
+                        } else {
+                          launchDeck(cart.id);
+                        }
+                      }}
+                      onMouseEnter={() => setActiveTheme(cart.id)}
+                      onMouseLeave={() => setActiveTheme("daily")}
+                      className="pixel-btn relative flex flex-col justify-between overflow-hidden bg-[#081210]/90 p-2.5 text-left"
+                      style={{
+                        borderColor: isLocked
+                          ? "var(--theme-border)"
+                          : theme.accent,
+                      }}
+                    >
                       <span
-                        className="inline-flex items-center gap-1"
-                        style={{ color: pack.accentColor }}
-                      >
-                        {hasPass ? "PLAY →" : "🔒 LOCKED"}
-                      </span>
-                    </div>
-                    <div className="mt-1.5 font-sans text-xs font-bold tracking-[0.04em] text-[#F4F6FA] uppercase">
-                      {pack.name}
-                    </div>
-                    <div className="mt-0.5 line-clamp-1 font-mono text-[10px] text-[#8892A8]">
-                      5 SPANS • 500 PTS
-                    </div>
-                  </button>
-                ))}
+                        className="absolute top-0 right-0 left-0 h-1.5"
+                        style={{ backgroundColor: theme.accent }}
+                      />
+                      <div className="mt-1 flex items-center justify-between font-mono text-[9px] text-[#9BB0A8]">
+                        <span>{cart.code}</span>
+                        <span style={{ color: theme.accent }}>
+                          {isLocked ? "🔒" : "PLAY →"}
+                        </span>
+                      </div>
+                      <div className="mt-1 font-pixel text-[8px] leading-relaxed text-[#F4F6FA] uppercase">
+                        {cart.name}
+                      </div>
+                      <div className="mt-0.5 font-mono text-[10px] text-[#9BB0A8]">
+                        {cart.comboLabel}
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             </section>
           </div>
 
-          {/* Minimal Hardware Footer Telemetry + Reset Demo */}
-          <footer className="mt-6 flex items-center justify-between border-t border-[#252B3B]/70 pt-3 font-mono text-[10px] tracking-[0.12em] text-[#8892A8]">
-            <span>SWISS SIGNAL BOARD // V1.0</span>
+          {/* Minimal Arcade Footer + Switch to Free / Reset Demo */}
+          <footer className="mt-6 flex items-center justify-between border-t-2 border-[var(--theme-border)]/70 pt-3 font-mono text-[10px] text-[#9BB0A8]">
+            <span>BRIDGE 16-BIT // V2.0</span>
             <button
               type="button"
               onClick={handleResetDemo}
-              className="uppercase transition-colors hover:text-[#FF4757]"
+              className="font-bold uppercase transition-colors hover:text-[#FF4757]"
             >
-              [ Reset Demo ]
+              [ Switch to Free / Reset Demo ]
             </button>
           </footer>
         </main>
@@ -645,38 +690,38 @@ export function SplashScreen() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="restore-pass-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B0D12]/80 px-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 px-4 backdrop-blur-sm"
           onClick={() => setRestoreOpen(false)}
         >
           <div
-            className="hardware-card w-full max-w-sm rounded-sm p-5"
+            className="pixel-card w-full max-w-sm p-5"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-[#252B3B] pb-3">
+            <div className="flex items-center justify-between border-b-2 border-[var(--theme-border)] pb-3">
               <h2
                 id="restore-pass-title"
-                className="font-mono text-xs font-bold tracking-[0.16em] text-[#F4F6FA] uppercase"
+                className="font-pixel text-[9px] text-[#F4C95D] uppercase"
               >
                 RESTORE VAULT KEY
               </h2>
               <button
                 type="button"
                 onClick={() => setRestoreOpen(false)}
-                className="font-mono text-xs text-[#8892A8] hover:text-[#F4F6FA]"
+                className="font-mono text-xs text-[#9BB0A8] hover:text-[#F4F6FA]"
                 aria-label="Close modal"
               >
                 ✕
               </button>
             </div>
 
-            <p className="mt-3 text-xs leading-relaxed text-[#8892A8]">
+            <p className="mt-3 font-mono text-xs leading-relaxed text-[#9BB0A8]">
               Enter your minted Vault Key (e.g.{" "}
-              <span className="font-mono text-[#F4F6FA]">BRDG-7K92</span>) or
-              reviewer demo key{" "}
-              <span className="font-mono text-[#00F59B]">
+              <span className="font-bold text-[#F4F6FA]">BRDG-7K92</span>) or
+              demo key{" "}
+              <span className="font-bold text-[#00F59B]">
                 {DEMO_REVIEWER_KEY}
               </span>{" "}
-              to unlock instantly with zero login.
+              to unlock PRO instantly.
             </p>
 
             <form onSubmit={handleRestoreSubmit} className="mt-3.5 space-y-2.5">
@@ -688,11 +733,11 @@ export function SplashScreen() {
                   if (restoreMessage) setRestoreMessage(null);
                 }}
                 placeholder="BRDG-XXXX or BRIDGE-8XPM"
-                className="w-full rounded-sm border border-[#252B3B] bg-[#0B0D12] px-3 py-2.5 font-mono text-base text-[#F4F6FA] uppercase placeholder:normal-case placeholder:text-[#8892A8]/60 focus:border-[#00F59B] focus:outline-none"
+                className="w-full border-2 border-[var(--theme-border)] bg-[#081210] px-3 py-2.5 font-mono text-base font-bold text-[#F4F6FA] uppercase placeholder:normal-case placeholder:font-normal placeholder:text-[#9BB0A8]/60 focus:border-[#00F59B] focus:outline-none"
               />
               <button
                 type="submit"
-                className="w-full rounded-sm bg-[#00F59B] py-2.5 font-mono text-xs font-bold tracking-[0.14em] text-[#0B0D12] uppercase transition-all hover:brightness-110"
+                className="pixel-btn w-full border-[#00F59B] bg-[#00F59B] py-2.5 font-pixel text-[9px] text-[#081210] uppercase"
               >
                 UNLOCK VAULT KEY
               </button>
@@ -700,10 +745,10 @@ export function SplashScreen() {
 
             {restoreMessage && (
               <p
-                className={`mt-3 rounded-sm border px-3 py-2 font-mono text-[11px] leading-snug ${
+                className={`mt-3 border-2 px-3 py-2 font-mono text-[11px] leading-snug ${
                   restoreMessage.ok
-                    ? "border-[#00F59B]/50 bg-[#00F59B]/10 text-[#00F59B]"
-                    : "border-[#FF4757]/50 bg-[#FF4757]/10 text-[#FF4757]"
+                    ? "border-[#00F59B] bg-[#00F59B]/10 text-[#00F59B]"
+                    : "border-[#FF4757] bg-[#FF4757]/10 text-[#FF4757]"
                 }`}
               >
                 {restoreMessage.text}

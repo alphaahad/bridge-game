@@ -1,14 +1,17 @@
 @import "tailwindcss";
 
 :root {
-  /* Core Swiss Signal Board Surfaces */
-  --bg-obsidian: #0B0D12;
-  --bg-carbon: #141822;
-  --bg-carbon-elevated: #1A202E;
-  --border-hardware: #252B3B;
-  --border-hardware-bright: #343D54;
+  /* Dynamic 16-Bit Category Theme Defaults (Emerald Vault) */
+  --theme-bg: #0A221B;
+  --theme-panel: #13382C;
+  --theme-border: #255C49;
+  --theme-accent: #F4C95D;
+  --theme-accent-alt: #00F59B;
+  --theme-glow: rgba(244, 201, 93, 0.35);
+
+  /* Text Surfaces */
   --text-chalk: #F4F6FA;
-  --text-steel: #8892A8;
+  --text-steel: #9BB0A8;
 
   /* 6 Signal Tier Colors */
   --signal-broken: #FF4757;
@@ -20,10 +23,9 @@
 }
 
 @theme inline {
-  --color-obsidian: var(--bg-obsidian);
-  --color-carbon: var(--bg-carbon);
-  --color-carbon-elevated: var(--bg-carbon-elevated);
-  --color-hardware-border: var(--border-hardware);
+  --color-obsidian: var(--theme-bg);
+  --color-carbon: var(--theme-panel);
+  --color-hardware-border: var(--theme-border);
   --color-chalk: var(--text-chalk);
   --color-steel: var(--text-steel);
 
@@ -34,48 +36,91 @@
   --color-signal-deep-cut: var(--signal-deep-cut);
   --color-signal-genius: var(--signal-genius);
 
-  --font-sans: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-pixel: var(--font-press-start), monospace;
+  --font-sans: var(--font-space-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-mono: var(--font-space-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
-/* Subtle dot-matrix hardware grid overlay */
-.bg-signal-grid {
-  background-color: var(--bg-obsidian);
+/* Pixel Display Font Helper */
+.font-pixel {
+  font-family: var(--font-press-start), monospace;
+}
+
+/* Dynamic 16-Bit Arcade Board Background with smooth 300ms theme transitions */
+.bg-arcade-board {
+  background-color: var(--theme-bg);
   background-image:
-    radial-gradient(rgba(136, 146, 168, 0.16) 1px, transparent 1px),
-    radial-gradient(circle at 50% 0%, rgba(0, 245, 155, 0.05) 0%, transparent 52%);
-  background-size: 20px 20px, 100% 100%;
-  background-position: 0 0, 0 0;
+    radial-gradient(rgba(244, 246, 250, 0.08) 1px, transparent 1px),
+    radial-gradient(circle at 50% 0%, var(--theme-glow) 0%, transparent 58%);
+  background-size: 16px 16px, 100% 100%;
+  transition: background-color 300ms ease, color 300ms ease;
 }
 
-/* Sharp Carbon Hardware Card */
-.hardware-card {
-  background-color: var(--bg-carbon);
-  border: 1px solid var(--border-hardware);
-  box-shadow:
-    inset 0 1px 0 rgba(244, 246, 250, 0.04),
-    0 12px 32px rgba(0, 0, 0, 0.45);
-}
-
-/* Split-flap mechanical chamfer / groove accent */
-.split-flap-line {
-  position: relative;
-}
-.split-flap-line::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(11, 13, 18, 0.65) 12%,
-    rgba(11, 13, 18, 0.65) 88%,
-    transparent 100%
-  );
+/* Very Faint 3% CRT Scanline Overlay */
+.crt-scanlines {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
   pointer-events: none;
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.03) 0px,
+    rgba(0, 0, 0, 0.03) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+/* Crisp Stepped 16-Bit Pixel Card */
+.pixel-card {
+  background-color: var(--theme-panel);
+  border: 2px solid var(--theme-border);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.08),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.35),
+    0 4px 0 rgba(0, 0, 0, 0.55);
+  transition:
+    background-color 300ms ease,
+    border-color 300ms ease,
+    box-shadow 300ms ease;
+}
+
+/* Tactile 3D Pixel Button — depresses physically on press */
+.pixel-btn {
+  border-width: 2px;
+  border-style: solid;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.22),
+    0 4px 0 rgba(0, 0, 0, 0.65);
+  transition:
+    transform 80ms ease,
+    box-shadow 80ms ease,
+    filter 150ms ease,
+    background-color 200ms ease,
+    border-color 200ms ease;
+}
+
+.pixel-btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.pixel-btn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 1px 0 rgba(0, 0, 0, 0.65);
+}
+
+/* Legacy alias kept for compatibility */
+.hardware-card {
+  background-color: var(--theme-panel);
+  border: 2px solid var(--theme-border);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.07),
+    0 4px 0 rgba(0, 0, 0, 0.55);
+  transition:
+    background-color 300ms ease,
+    border-color 300ms ease;
 }
 
 /* iOS Safari focus zoom safeguard: enforce >= 16px on all text inputs */
@@ -86,15 +131,15 @@ input:not([type]) {
 }
 
 /* =========================================================
-   SignalBridge Animations
+   16-Bit SignalBridge Animations
    ========================================================= */
 
 @keyframes bridge-idle-pulse {
   0%, 100% {
-    opacity: 0.42;
+    opacity: 0.45;
   }
   50% {
-    opacity: 0.9;
+    opacity: 0.95;
   }
 }
 
@@ -103,91 +148,81 @@ input:not([type]) {
     stroke-dashoffset: 0;
   }
   to {
-    stroke-dashoffset: -36;
+    stroke-dashoffset: -32;
   }
 }
 
 @keyframes bridge-packet-zip {
   0% {
-    transform: translateX(-110px);
-    opacity: 0;
+    transform: translateX(-104px);
+    opacity: 0.2;
   }
-  12% {
-    opacity: 1;
-  }
-  45% {
-    transform: translateX(110px);
+  15% {
     opacity: 1;
   }
   50% {
-    transform: translateX(110px);
-    opacity: 0.4;
-  }
-  55% {
+    transform: translateX(104px);
     opacity: 1;
   }
-  88% {
+  85% {
     opacity: 1;
   }
   100% {
-    transform: translateX(-110px);
-    opacity: 0;
+    transform: translateX(-104px);
+    opacity: 0.2;
   }
 }
 
 @keyframes bridge-shake-180 {
+  0% { transform: translateX(0); }
+  20% { transform: translateX(-7px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(3px); }
+  100% { transform: translateX(0); }
+}
+
+@keyframes pixel-shatter-left {
   0% {
-    transform: translateX(0);
-  }
-  20% {
-    transform: translateX(-7px);
-  }
-  40% {
-    transform: translateX(6px);
-  }
-  60% {
-    transform: translateX(-4px);
-  }
-  80% {
-    transform: translateX(3px);
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 1;
   }
   100% {
-    transform: translateX(0);
+    transform: translate(-6px, 20px) rotate(14deg);
+    opacity: 0.9;
   }
 }
 
-@keyframes bridge-crack-left {
+@keyframes pixel-shatter-right {
   0% {
     transform: translate(0, 0) rotate(0deg);
-  }
-  35% {
-    transform: translate(-2px, 3px) rotate(4deg);
+    opacity: 1;
   }
   100% {
-    transform: translate(-3px, 13px) rotate(13deg);
+    transform: translate(6px, 20px) rotate(-14deg);
+    opacity: 0.9;
   }
 }
 
-@keyframes bridge-crack-right {
+@keyframes pixel-debris-fall {
   0% {
-    transform: translate(0, 0) rotate(0deg);
-  }
-  35% {
-    transform: translate(2px, 3px) rotate(-4deg);
+    transform: translate(0, 0);
+    opacity: 1;
   }
   100% {
-    transform: translate(3px, 13px) rotate(-13deg);
+    transform: translate(var(--dx), var(--dy));
+    opacity: 0;
   }
 }
 
 @keyframes bridge-pill-stamp {
   0% {
     opacity: 0;
-    transform: scale(0.84) translateY(-4px);
+    transform: scale(0.82) translateY(-4px);
   }
-  65% {
+  70% {
     opacity: 1;
-    transform: scale(1.04) translateY(0);
+    transform: scale(1.05) translateY(0);
   }
   100% {
     opacity: 1;
@@ -200,78 +235,64 @@ input:not([type]) {
     opacity: 1;
     transform: translate(0, 0) scale(1);
   }
-  70% {
-    opacity: 0.9;
+  75% {
+    opacity: 0.95;
   }
   100% {
     opacity: 0;
-    transform: translate(var(--tx), var(--ty)) scale(0.2);
-  }
-}
-
-@keyframes bridge-beam-draw {
-  from {
-    stroke-dashoffset: 320;
-    opacity: 0.4;
-  }
-  to {
-    stroke-dashoffset: 0;
-    opacity: 1;
+    transform: translate(var(--tx), var(--ty)) scale(0.35);
   }
 }
 
 @keyframes signal-led-blink {
   0%, 100% {
     opacity: 1;
-    box-shadow: 0 0 8px rgba(0, 245, 155, 0.85);
   }
   50% {
-    opacity: 0.35;
-    box-shadow: 0 0 2px rgba(0, 245, 155, 0.3);
+    opacity: 0.3;
   }
 }
 
 .animate-bridge-idle {
-  animation: bridge-idle-pulse 2.4s ease-in-out infinite;
+  animation: bridge-idle-pulse 2s steps(4, end) infinite;
 }
 
 .animate-bridge-dash {
-  animation: bridge-dash-flow 1.8s linear infinite;
+  animation: bridge-dash-flow 1.4s linear infinite;
 }
 
 .animate-bridge-packet {
-  animation: bridge-packet-zip 1.15s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  animation: bridge-packet-zip 1.05s ease-in-out infinite;
 }
 
 .animate-bridge-shake {
-  animation: bridge-shake-180 180ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+  animation: bridge-shake-180 180ms steps(5, end) both;
 }
 
 .animate-crack-left {
   transform-box: fill-box;
   transform-origin: left center;
-  animation: bridge-crack-left 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: pixel-shatter-left 300ms steps(6, end) forwards;
 }
 
 .animate-crack-right {
   transform-box: fill-box;
   transform-origin: right center;
-  animation: bridge-crack-right 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: pixel-shatter-right 300ms steps(6, end) forwards;
+}
+
+.animate-pixel-debris {
+  animation: pixel-debris-fall 650ms steps(8, end) forwards;
 }
 
 .animate-pill-stamp {
-  animation: bridge-pill-stamp 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.animate-bridge-beam {
-  stroke-dasharray: 320;
-  animation: bridge-beam-draw 340ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: bridge-pill-stamp 240ms steps(5, end) both;
 }
 
 .animate-particle-burst {
-  animation: bridge-particle-burst 720ms cubic-bezier(0.12, 0.85, 0.25, 1) forwards;
+  animation: bridge-particle-burst 700ms steps(8, end) forwards;
 }
 
 .animate-signal-led {
-  animation: signal-led-blink 2.2s ease-in-out infinite;
+  animation: signal-led-blink 1.6s steps(2, end) infinite;
 }

@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { BRIDGE_PACKS, type BridgePack, type PackId } from "@/data/pairs";
+import { BRIDGE_PACKS, type BridgePack } from "@/data/pairs";
 import { calculateTopPercent, getRankTitle } from "@/data/percentiles";
 import { SIGNAL_TIERS } from "@/lib/signals";
+import { ARCADE_THEMES, type ThemeCategoryId } from "@/lib/themes";
 import { generateAndShareCard } from "@/lib/shareCard";
 import { telemetry } from "@/lib/telemetry";
 import type { RoundResult } from "@/components/ActivePlayStage";
@@ -17,7 +18,7 @@ interface RunVerdictScreenProps {
   onOpenPaywall: (trigger: PaywallTrigger, deckName?: string) => void;
   onRedeemSpan: (roundIndex: number) => void;
   onStartEndless: () => void;
-  onStartDeck: (packId: PackId) => void;
+  onStartDeck: (packId: ThemeCategoryId) => void;
   onOpenCustomDuel: () => void;
   onPlayAgain: () => void;
   onResetDemo: () => void;
@@ -27,7 +28,10 @@ function getTimeUntilMidnight(): string {
   const now = new Date();
   const midnight = new Date(now);
   midnight.setHours(24, 0, 0, 0);
-  const diffSec = Math.max(0, Math.floor((midnight.getTime() - now.getTime()) / 1000));
+  const diffSec = Math.max(
+    0,
+    Math.floor((midnight.getTime() - now.getTime()) / 1000)
+  );
   const h = String(Math.floor(diffSec / 3600)).padStart(2, "0");
   const m = String(Math.floor((diffSec % 3600) / 60)).padStart(2, "0");
   const s = String(diffSec % 60).padStart(2, "0");
@@ -129,7 +133,9 @@ export function RunVerdictScreen({
 
   const handleChallengeFriend = async () => {
     const origin =
-      typeof window !== "undefined" ? window.location.origin : "https://bridge.play";
+      typeof window !== "undefined"
+        ? window.location.origin
+        : "https://bridge.play";
     const params = new URLSearchParams({
       challenge: "Player",
       score: String(totalScore),
@@ -151,42 +157,44 @@ export function RunVerdictScreen({
   };
 
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4 px-4 pt-4 pb-10">
-      {/* 1. HERO SUMMARY CARD */}
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4 px-3 pt-4 pb-10 sm:px-4">
+      {/* 1. HERO SUMMARY CARD (ABOVE THE FOLD) */}
       <section
         aria-label="Run Verdict Summary"
-        className="hardware-card rounded-sm p-4 sm:p-5"
+        className="pixel-card p-4 sm:p-5"
       >
-        <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.16em] text-[#8892A8] uppercase">
+        <div className="flex items-center justify-between font-pixel text-[8px] text-[#9BB0A8] uppercase">
           <span>
-            {pack.code} {"//"} {pack.name} VERDICT
+            {pack.code} • {pack.name}
           </span>
-          <span className="rounded-sm border border-[#FFB800]/40 bg-[#FFB800]/10 px-2 py-0.5 font-bold text-[#FFB800]">
-            🔥 {Math.max(1, streak)}-DAY STREAK
+          <span className="border border-[#F4C95D] bg-[#F4C95D]/15 px-2 py-0.5 text-[#F4C95D]">
+            🔥 {Math.max(1, streak)}D STREAK
           </span>
         </div>
 
-        <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
+        <div className="mt-3.5 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="font-mono text-[10px] tracking-[0.14em] text-[#8892A8] uppercase">
+            <p className="font-mono text-[10px] tracking-[0.12em] text-[#9BB0A8] uppercase">
               TOTAL SIGNAL SCORE
             </p>
-            <div className="mt-0.5 flex items-baseline gap-1.5 font-mono">
-              <span className="text-5xl font-bold tracking-tight text-[#F4F6FA] tabular-nums">
+            <div className="mt-1 flex items-baseline gap-1.5">
+              <span className="font-pixel text-3xl text-[#F4F6FA] tabular-nums sm:text-4xl">
                 {displayScore}
               </span>
-              <span className="text-lg text-[#8892A8]">/ {maxPossible}</span>
+              <span className="font-mono text-sm text-[#9BB0A8]">
+                /{maxPossible}
+              </span>
             </div>
           </div>
 
           <div className="text-right">
             <p
-              className="font-sans text-base font-bold tracking-[0.04em] uppercase sm:text-lg"
+              className="font-pixel text-[10px] uppercase sm:text-xs"
               style={{ color: rank.color }}
             >
               {rank.title}
             </p>
-            <p className="mt-0.5 font-mono text-xs font-semibold text-[#00F59B]">
+            <p className="mt-1 font-mono text-xs font-bold text-[#00F59B]">
               Top {topPercent}% of today&apos;s minds
             </p>
           </div>
@@ -199,9 +207,9 @@ export function RunVerdictScreen({
             return (
               <div
                 key={`${r.pair.id}-${i}`}
-                className="flex flex-1 flex-col items-center rounded-[2px] border py-1.5 font-mono text-[10px] font-bold"
+                className="flex flex-1 flex-col items-center border-2 py-1.5 font-pixel text-[9px]"
                 style={{
-                  borderColor: cfg.borderTint,
+                  borderColor: cfg.color,
                   backgroundColor: cfg.bgTint,
                   color: cfg.color,
                 }}
@@ -212,53 +220,72 @@ export function RunVerdictScreen({
           })}
         </div>
 
-        {/* PRIMARY VIRAL ACTIONS */}
-        <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
+        {/* ABOVE-THE-FOLD PRIMARY CTAS: SHARE + UNMISSABLE ENDLESS (124K+ PAIRS) */}
+        <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           <button
             type="button"
             onClick={handleShareCard}
-            className="flex items-center justify-center gap-2 rounded-sm bg-[#00F59B] px-3 py-3 font-mono text-xs font-bold tracking-[0.14em] text-[#0B0D12] uppercase shadow-[0_0_24px_-8px_rgba(0,245,155,0.65)] transition-all hover:brightness-110 active:scale-[0.99]"
+            className="pixel-btn flex items-center justify-center border-[#00F59B] bg-[#00F59B] px-3 py-3 font-pixel text-[9px] text-[#081210] uppercase"
           >
-            <span>{shareStatus ?? "[ SHARE RESULT CARD ]"}</span>
+            <span>{shareStatus ?? "SHARE RESULT CARD"}</span>
           </button>
 
           <button
             type="button"
-            onClick={handleChallengeFriend}
-            className="flex items-center justify-center gap-2 rounded-sm border border-[#343D54] bg-[#1A202E] px-3 py-3 font-mono text-xs font-bold tracking-[0.14em] text-[#F4F6FA] uppercase transition-colors hover:border-[#FFB800] hover:text-[#FFB800] active:scale-[0.99]"
+            onClick={() => {
+              if (hasPass) {
+                onStartEndless();
+              } else {
+                onOpenPaywall("endless");
+              }
+            }}
+            className="pixel-btn flex items-center justify-center border-[#F4C95D] bg-[#F4C95D] px-3 py-3 font-pixel text-[8px] leading-relaxed text-[#081210] uppercase"
           >
             <span>
-              {challengeToast
-                ? "CHALLENGE LINK COPIED ✓"
-                : "[ CHALLENGE A FRIEND ]"}
+              ♾️ PLAY ENDLESS (124K+ PAIRS) {hasPass ? "" : "🔒"}
             </span>
           </button>
         </div>
+
+        {/* Secondary Viral Action: 1v1 Challenge Link */}
+        <button
+          type="button"
+          onClick={handleChallengeFriend}
+          className="pixel-btn mt-2.5 flex w-full items-center justify-center border-[var(--theme-border)] bg-[#081210] px-3 py-2.5 font-mono text-xs font-bold tracking-[0.1em] text-[#F4F6FA] uppercase hover:border-[#F4C95D] hover:text-[#F4C95D]"
+        >
+          <span>
+            {challengeToast
+              ? "CHALLENGE LINK COPIED ✓"
+              : "[ CHALLENGE A FRIEND TO BEAT THIS RUN ]"}
+          </span>
+        </button>
       </section>
 
-      {/* 2. 5-SPAN VISUAL STRIP + HOOK A (GENIUS ANSWERS) + HOOK B (REDEEM) */}
+      {/* 2. SPAN BREAKDOWN + INLINE FREE-USER TEASERS */}
       <section aria-label="Span Breakdown" className="space-y-2.5">
-        <div className="flex items-center justify-between px-0.5 font-mono text-[10px] tracking-[0.16em] text-[#8892A8] uppercase">
-          <span>{results.length}-SPAN TELEMETRY BREAKDOWN</span>
-          <span>{hasPass ? "PASS ACTIVE ✦" : "TAP LOCKED TO UNLOCK"}</span>
+        <div className="flex items-center justify-between px-0.5 font-pixel text-[8px] text-[#9BB0A8] uppercase">
+          <span>{results.length}-SPAN BREAKDOWN</span>
+          <span className={hasPass ? "text-[#00F59B]" : "text-[#F4C95D]"}>
+            {hasPass ? "★ PRO ACTIVE" : "🔒 TAP TO UNLOCK"}
+          </span>
         </div>
 
         {results.map((r, idx) => {
           const cfg = SIGNAL_TIERS[r.tier];
           const isRedeemable = r.score === 0 || r.score === 15;
-          const showGeniusHook = r.score < 100 && Boolean(r.pair.sampleGeniusAnswer);
+          const geniusBridge =
+            r.idealGeniusBridge || r.pair.sampleGeniusAnswer;
+          const geniusWhy = r.idealGeniusWhy || r.pair.sampleGeniusWhy;
+          const showGeniusHook = r.score < 100 && Boolean(geniusBridge);
 
           return (
-            <div
-              key={`${r.pair.id}-${idx}`}
-              className="hardware-card rounded-sm p-3 sm:p-3.5"
-            >
+            <div key={`${r.pair.id}-${idx}`} className="pixel-card p-3 sm:p-3.5">
               {/* Top Row: Pair + Submitted Bridge + Score */}
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-1.5 font-mono text-xs">
                     <span
-                      className="inline-block h-2 w-2 shrink-0 rounded-full"
+                      className="inline-block h-2.5 w-2.5 shrink-0"
                       style={{
                         backgroundColor: cfg.color,
                         boxShadow: `0 0 8px ${cfg.glow}`,
@@ -267,33 +294,33 @@ export function RunVerdictScreen({
                     <span className="font-bold text-[#F4F6FA]">
                       {r.pair.left}
                     </span>
-                    <span className="text-[#8892A8]">──[</span>
+                    <span className="text-[#9BB0A8]">──[</span>
                     <span className="font-bold" style={{ color: cfg.color }}>
                       {r.answer || "TIME OUT"}
                     </span>
-                    <span className="text-[#8892A8]">]──</span>
+                    <span className="text-[#9BB0A8]">]──</span>
                     <span className="font-bold text-[#F4F6FA]">
                       {r.pair.right}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs leading-snug text-[#8892A8]">
+                  <p className="mt-1 font-mono text-xs leading-snug text-[#9BB0A8]">
                     {r.verdict}
                   </p>
                 </div>
 
-                <div className="flex shrink-0 flex-col items-end gap-1.5 font-mono">
+                <div className="flex shrink-0 flex-col items-end gap-1.5">
                   <span
-                    className="rounded-sm border px-2 py-0.5 text-[11px] font-bold"
+                    className="border-2 px-2 py-0.5 font-pixel text-[8px]"
                     style={{
                       color: cfg.color,
-                      borderColor: cfg.borderTint,
+                      borderColor: cfg.color,
                       backgroundColor: cfg.bgTint,
                     }}
                   >
                     {r.score} PTS
                   </span>
 
-                  {/* HOOK B: EGO / REDEMPTION — RETRY BROKEN OR SURFACE SPANS */}
+                  {/* INLINE TEASER B: RETRY BROKEN SPAN */}
                   {isRedeemable && (
                     <button
                       type="button"
@@ -304,30 +331,30 @@ export function RunVerdictScreen({
                           onOpenPaywall("redeem");
                         }
                       }}
-                      className="rounded-sm border border-[#FF4757]/50 bg-[#FF4757]/12 px-2 py-0.5 text-[10px] font-bold tracking-[0.08em] text-[#FF4757] uppercase transition-colors hover:bg-[#FF4757]/20"
+                      className="border-2 border-[#FF4757] bg-[#FF4757]/15 px-2 py-0.5 font-mono text-[10px] font-bold text-[#FF4757] uppercase transition-colors hover:bg-[#FF4757]/25"
                     >
-                      🔄 REDEEM SPAN
+                      🔄 RETRY BROKEN SPAN {hasPass ? "" : "🔒"}
                     </button>
                   )}
                 </div>
               </div>
 
-              {/* HOOK A: CURIOSITY GAP — BLURRED 100-PT GENIUS ANSWER */}
+              {/* INLINE TEASER A: BLURRED 100-PT GENIUS LINK */}
               {showGeniusHook && (
-                <div className="mt-2.5 border-t border-[#252B3B]/80 pt-2">
+                <div className="mt-2.5 border-t-2 border-[var(--theme-border)]/70 pt-2">
                   {hasPass ? (
-                    <div className="rounded-sm border border-[#00F59B]/35 bg-[#00F59B]/8 px-2.5 py-1.5">
+                    <div className="border-2 border-[#00F59B]/50 bg-[#07120F] px-2.5 py-1.5">
                       <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
-                        <span className="text-[#8892A8]">
-                          💡 100-PT GENIUS SPAN:
+                        <span className="text-[#9BB0A8]">
+                          💡 100-PT GENIUS LINK:
                         </span>
-                        <span className="font-bold tracking-[0.06em] text-[#00F59B] uppercase">
-                          {r.pair.sampleGeniusAnswer}
+                        <span className="font-bold text-[#00F59B] uppercase">
+                          {geniusBridge}
                         </span>
                       </div>
-                      {r.pair.sampleGeniusWhy && (
-                        <p className="mt-0.5 text-[11px] text-[#F4F6FA]/90">
-                          {r.pair.sampleGeniusWhy}
+                      {geniusWhy && (
+                        <p className="mt-0.5 font-mono text-[11px] text-[#F4F6FA]/90">
+                          {geniusWhy}
                         </p>
                       )}
                     </div>
@@ -335,19 +362,19 @@ export function RunVerdictScreen({
                     <button
                       type="button"
                       onClick={() => onOpenPaywall("genius_answers")}
-                      className="group flex w-full items-center justify-between gap-2 rounded-sm border border-[#252B3B] bg-[#0B0D12]/90 px-2.5 py-1.5 text-left font-mono text-[11px] transition-colors hover:border-[#00F59B]/60"
+                      className="group flex w-full items-center justify-between gap-2 border-2 border-[var(--theme-border)] bg-[#07120F] px-2.5 py-1.5 text-left font-mono text-[11px] transition-colors hover:border-[#F4C95D]"
                     >
-                      <span className="text-[#8892A8] group-hover:text-[#F4F6FA]">
-                        💡 100-PT GENIUS SPAN:
+                      <span className="text-[#9BB0A8] group-hover:text-[#F4F6FA]">
+                        💡 100-PT GENIUS LINK:
                       </span>
                       <span className="flex items-center gap-1.5">
                         <span
-                          className="rounded-sm bg-[#1A202E] px-2 py-0.5 text-[#F4F6FA] blur-[4px] select-none"
+                          className="bg-[#1A2825] px-2 py-0.5 text-[#F4F6FA] blur-[4px] select-none"
                           aria-hidden="true"
                         >
                           ██████████
                         </span>
-                        <span className="text-[10px] text-[#00F59B]">🔒</span>
+                        <span className="text-[#F4C95D]">🔒</span>
                       </span>
                     </button>
                   )}
@@ -358,67 +385,60 @@ export function RunVerdictScreen({
         })}
       </section>
 
-      {/* 3. HOOK C & D: ENDLESS IMPULSE, 4 BRAIN DECKS & CUSTOM 1v1 DUEL */}
+      {/* 3. 6 VISUAL 16-BIT CATEGORY CARTRIDGES + CUSTOM 1v1 DUEL */}
       <section
-        aria-label="Pass Modes and Brain Decks"
-        className="hardware-card space-y-3 rounded-sm p-4"
+        aria-label="16-Bit Category Cartridges"
+        className="pixel-card space-y-3 p-4"
       >
-        {/* 1-line Pass Perks Strip */}
-        <p className="text-center font-mono text-[10px] tracking-[0.08em] text-[#8892A8]">
-          ♾️ Endless Mode • 💡 All 100-Pt Answers • 🃏 4 Brain Decks • ⚔️ Custom
-          1v1 Duels
-        </p>
-
-        {/* Endless Rush CTA */}
-        <button
-          type="button"
-          onClick={() => {
-            if (hasPass) {
-              onStartEndless();
-            } else {
-              onOpenPaywall("endless");
-            }
-          }}
-          className="flex w-full items-center justify-between rounded-sm border border-[#A855F7]/60 bg-[#A855F7]/15 px-4 py-3 font-mono text-xs font-bold tracking-[0.14em] text-[#F4F6FA] uppercase transition-all hover:bg-[#A855F7]/25"
-        >
-          <span>♾️ PLAY ENDLESS RUSH</span>
-          <span className="text-[10px] text-[#A855F7]">
-            {hasPass ? "SURVIVAL →" : "🔒 PASS"}
-          </span>
-        </button>
-
-        {/* 2x2 Visual Brain Decks Grid */}
-        <div className="grid grid-cols-2 gap-2">
-          {BRIDGE_PACKS.filter((p) => p.locked).map((deck) => (
-            <button
-              key={deck.id}
-              type="button"
-              onClick={() => {
-                if (hasPass) {
-                  onStartDeck(deck.id);
-                } else {
-                  onOpenPaywall("deck", deck.name);
-                }
-              }}
-              className="group flex flex-col justify-between rounded-sm border border-[#252B3B] bg-[#0B0D12]/80 p-3 text-left transition-colors hover:border-[#343D54] hover:bg-[#141822]"
-            >
-              <div className="flex items-center justify-between font-mono text-[9px] tracking-[0.14em] text-[#8892A8]">
-                <span>{deck.code}</span>
-                <span style={{ color: deck.accentColor }}>
-                  {hasPass ? "PLAY →" : "🔒"}
-                </span>
-              </div>
-              <div className="mt-1.5 font-sans text-xs font-bold tracking-[0.04em] text-[#F4F6FA] uppercase">
-                {deck.name}
-              </div>
-              <div className="mt-0.5 font-mono text-[10px] text-[#8892A8]">
-                5 SPANS • 500 PTS
-              </div>
-            </button>
-          ))}
+        <div className="flex items-center justify-between font-pixel text-[8px] uppercase">
+          <span className="text-[#F4F6FA]">6 CATEGORY CARTRIDGES</span>
+          <span className="text-[#F4C95D]">124K+ COMBOS</span>
         </div>
 
-        {/* HOOK D: CUSTOM 1v1 DUEL BUILDER */}
+        <div className="grid grid-cols-2 gap-2.5">
+          {BRIDGE_PACKS.map((cart) => {
+            const theme = ARCADE_THEMES[cart.id];
+            const isLocked = cart.locked && !hasPass;
+            return (
+              <button
+                key={cart.id}
+                type="button"
+                onClick={() => {
+                  if (isLocked) {
+                    onOpenPaywall("deck", cart.name);
+                  } else {
+                    onStartDeck(cart.id);
+                  }
+                }}
+                className="pixel-btn group relative flex flex-col justify-between overflow-hidden bg-[#081210] p-2.5 text-left"
+                style={{
+                  borderColor: isLocked ? "var(--theme-border)" : theme.accent,
+                }}
+              >
+                {/* Custom 16-Bit Cartridge Color Stripe */}
+                <span
+                  className="absolute top-0 right-0 left-0 h-1.5"
+                  style={{ backgroundColor: theme.accent }}
+                />
+
+                <div className="mt-1 flex items-center justify-between font-mono text-[9px] text-[#9BB0A8]">
+                  <span>{cart.code}</span>
+                  <span style={{ color: theme.accent }}>
+                    {isLocked ? "🔒" : "PLAY →"}
+                  </span>
+                </div>
+                <div className="mt-1 font-pixel text-[8px] leading-relaxed text-[#F4F6FA] uppercase">
+                  {cart.name}
+                </div>
+                <div className="mt-1 font-mono text-[10px] text-[#9BB0A8]">
+                  {cart.comboLabel}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* CUSTOM 1v1 DUEL BUILDER CTA */}
         <button
           type="button"
           onClick={() => {
@@ -428,35 +448,35 @@ export function RunVerdictScreen({
               onOpenPaywall("custom_duel");
             }
           }}
-          className="flex w-full items-center justify-between rounded-sm border border-[#38BDF8]/50 bg-[#38BDF8]/10 px-4 py-2.5 font-mono text-xs font-bold tracking-[0.13em] text-[#38BDF8] uppercase transition-colors hover:bg-[#38BDF8]/20"
+          className="pixel-btn flex w-full items-center justify-between border-[#00F0FF] bg-[#00F0FF]/15 px-4 py-2.5 font-pixel text-[8px] text-[#00F0FF] uppercase sm:text-[9px]"
         >
-          <span>⚔️ CREATE CUSTOM 1v1 DUEL</span>
-          <span className="text-[10px]">{hasPass ? "BUILD →" : "🔒 PASS"}</span>
+          <span>⚔️ BUILD CUSTOM 1v1 DUEL {hasPass ? "" : "🔒"}</span>
+          <span>{hasPass ? "GO →" : "PRO"}</span>
         </button>
       </section>
 
-      {/* 4. TOMORROW'S MIDNIGHT COUNTDOWN + FOOTER */}
-      <footer className="flex flex-col items-center gap-2 border-t border-[#252B3B]/80 pt-4 font-mono">
-        <div className="flex items-center gap-2 text-xs text-[#8892A8]">
+      {/* 4. TOMORROW'S MIDNIGHT COUNTDOWN + MOBILE RESET DEMO */}
+      <footer className="flex flex-col items-center gap-2.5 border-t-2 border-[var(--theme-border)]/70 pt-4 font-mono">
+        <div className="flex items-center gap-2 text-xs text-[#9BB0A8]">
           <span>NEXT DAILY RUN IN</span>
-          <span className="rounded-sm border border-[#252B3B] bg-[#141822] px-2 py-0.5 font-bold text-[#F4F6FA] tabular-nums">
+          <span className="border-2 border-[var(--theme-border)] bg-[#081210] px-2 py-0.5 font-pixel text-[9px] text-[#F4F6FA] tabular-nums">
             {countdown}
           </span>
         </div>
-        <div className="flex items-center gap-4 text-[10px] tracking-[0.14em] text-[#8892A8] uppercase">
+        <div className="flex flex-wrap items-center justify-center gap-4 text-[11px] text-[#9BB0A8]">
           <button
             type="button"
             onClick={onPlayAgain}
-            className="hover:text-[#F4F6FA]"
+            className="font-bold uppercase hover:text-[#F4F6FA]"
           >
             [ REPLAY DAILY ]
           </button>
           <button
             type="button"
             onClick={onResetDemo}
-            className="hover:text-[#FF4757]"
+            className="font-bold uppercase text-[#FF4757]/90 hover:text-[#FF4757]"
           >
-            [ Reset Demo ]
+            [ Switch to Free / Reset Demo ]
           </button>
         </div>
       </footer>

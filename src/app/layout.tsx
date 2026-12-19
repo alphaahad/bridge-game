@@ -1,25 +1,25 @@
 import type { Metadata, Viewport } from "next";
-import { Space_Grotesk, JetBrains_Mono } from "next/font/google";
+import { Press_Start_2P, Space_Mono } from "next/font/google";
 import "./globals.css";
 
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
+const pressStart2P = Press_Start_2P({
+  variable: "--font-press-start",
   subsets: ["latin"],
-  weight: ["500", "700"],
+  weight: ["400"],
   display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-jetbrains-mono",
+const spaceMono = Space_Mono({
+  variable: "--font-space-mono",
   subsets: ["latin"],
-  weight: ["400", "600", "700"],
+  weight: ["400", "700"],
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "BRIDGE — Daily Lateral-Thinking Signal Game",
+  title: "BRIDGE — 16-Bit Daily Lateral-Thinking Arcade",
   description:
-    "Connect two unrelated ideas in 1–3 words. Deeper links score higher. 5 escalating spans every day.",
+    "Connect two unrelated ideas in 1–3 words. Deeper links score higher. 5 daily spans + 124,750+ endless procedural pairs.",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
@@ -32,7 +32,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
-  themeColor: "#0B0D12",
+  themeColor: "#0A221B",
 };
 
 export default function RootLayout({
@@ -43,9 +43,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${spaceGrotesk.variable} ${jetbrainsMono.variable} dark h-full antialiased`}
+      className={`${pressStart2P.variable} ${spaceMono.variable} dark h-full antialiased`}
     >
-      <body className="min-h-dvh flex flex-col bg-[#0B0D12] text-[#F4F6FA] font-sans selection:bg-[#00F59B]/25 selection:text-[#F4F6FA] overflow-x-hidden">
+      <body className="min-h-dvh flex flex-col bg-[#0A221B] text-[#F4F6FA] font-mono selection:bg-[#F4C95D]/30 selection:text-[#F4F6FA] overflow-x-hidden">
         {children}
       </body>
     </html>

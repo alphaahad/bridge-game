@@ -15,6 +15,8 @@ export interface ScoreResponseBody {
   tier: SignalTier;
   verdict: string;
   clevernessPercentile: number;
+  idealGeniusBridge: string;
+  idealGeniusWhy: string;
   source: "gemini" | "fallback";
   latencyMs: number;
 }
@@ -265,6 +267,47 @@ const KNOWN_DEEP_CUT_HINTS: Record<string, string[]> = {
   "espresso|wall street": ["volatility", "jitters", "crash", "bull", "shots", "burnout", "dopamine", "ticker", "caffeine"],
 };
 
+function synthesizeFallbackGenius(
+  left: string,
+  right: string,
+  sampleGeniusAnswer: string
+): { idealGeniusBridge: string; idealGeniusWhy: string } {
+  if (sampleGeniusAnswer.trim()) {
+    return {
+      idealGeniusBridge: sampleGeniusAnswer.trim().toUpperCase(),
+      idealGeniusWhy: `Unexpected conceptual overlap uniting ${left} and ${right} in one stroke.`,
+    };
+  }
+  const h = hashString(`${left}|${right}`);
+  const archetypes = [
+    {
+      bridge: "HIDDEN ENTROPY",
+      why: `Both ${left} and ${right} spiral into chaos the second you stop maintaining them.`,
+    },
+    {
+      bridge: "CAPTIVE RITUAL",
+      why: `Both trap modern humans in an unspoken loop of habit and mild regret.`,
+    },
+    {
+      bridge: "INVISIBLE TAX",
+      why: `Both quietly charge your attention, wallet, or sanity without asking permission.`,
+    },
+    {
+      bridge: "DOPAMINE LOOP",
+      why: `Both deliver a brief high followed by an immediate crash back to reality.`,
+    },
+    {
+      bridge: "DESIGNED FRICTION",
+      why: `Both engineer deliberate obstacles that keep people hooked longer than planned.`,
+    },
+  ];
+  const pick = archetypes[h % archetypes.length];
+  return {
+    idealGeniusBridge: pick.bridge,
+    idealGeniusWhy: pick.why,
+  };
+}
+
 function evaluateFallback(
   left: string,
   right: string,
@@ -274,6 +317,7 @@ function evaluateFallback(
   const normAnswer = normalizeText(answer);
   const normGenius = normalizeText(sampleGeniusAnswer);
   const tokens = normAnswer.split(" ").filter(Boolean);
+  const ideal = synthesizeFallbackGenius(left, right, sampleGeniusAnswer);
 
   // 1. Gibberish / super short / broken filler
   if (
@@ -286,6 +330,7 @@ function evaluateFallback(
       tier: "BROKEN",
       verdict: "Too vague to carry any weight. That bridge collapsed on contact.",
       clevernessPercentile: 5,
+      ...ideal,
     };
   }
 
@@ -303,6 +348,7 @@ function evaluateFallback(
         tier: "GENIUS",
         verdict: `Razor-sharp lateral masterstroke linking ${left} and ${right} in one stroke.`,
         clevernessPercentile: 98,
+        ...ideal,
       };
     }
   }
@@ -314,6 +360,7 @@ function evaluateFallback(
       tier: "SURFACE",
       verdict: "Technically connects the dots, but it's the safest link on the board.",
       clevernessPercentile: 21,
+      ...ideal,
     };
   }
 
@@ -332,6 +379,7 @@ function evaluateFallback(
       tier: "DEEP_CUT",
       verdict: `Smart deep-cut angle — bridges ${left} and ${right} through an unexpected lens.`,
       clevernessPercentile: 92,
+      ...ideal,
     };
   }
 
@@ -347,6 +395,7 @@ function evaluateFallback(
       tier: "DEEP_CUT",
       verdict: `Unexpected lateral framing that snaps ${left} and ${right} into focus.`,
       clevernessPercentile: 89,
+      ...ideal,
     };
   }
   if (bucket >= 4 || tokens.length >= 2) {
@@ -355,6 +404,7 @@ function evaluateFallback(
       tier: "SHARP",
       verdict: `Clever conceptual leap — witty framing between ${left} and ${right}.`,
       clevernessPercentile: 74,
+      ...ideal,
     };
   }
   return {
@@ -362,6 +412,7 @@ function evaluateFallback(
     tier: "SOLID",
     verdict: `Clean, logical everyday span connecting ${left} and ${right}.`,
     clevernessPercentile: 49,
+    ...ideal,
   };
 }
 
@@ -385,7 +436,9 @@ OUTPUT STRICT JSON ONLY:
   "score": 0 | 15 | 40 | 70 | 90 | 100,
   "tier": "BROKEN" | "SURFACE" | "SOLID" | "SHARP" | "DEEP_CUT" | "GENIUS",
   "verdict": "Max 16 words. Witty, sharp, explicitly explaining why the link works or roasting why it fails.",
-  "clevernessPercentile": 1-99
+  "clevernessPercentile": 1-99,
+  "idealGeniusBridge": "A genuinely brilliant 1-3 word 100-pt bridge for LEFT <-> RIGHT (UPPERCASE).",
+  "idealGeniusWhy": "Max 12 words explaining why idealGeniusBridge is a 100-pt masterstroke."
 }`;
 
 async function evaluateWithGemini(
@@ -425,7 +478,7 @@ Score the PLAYER BRIDGE strictly per the rubric and return JSON.`;
           generationConfig: {
             responseMimeType: "application/json",
             temperature: 0.35,
-            maxOutputTokens: 160,
+            maxOutputTokens: 240,
           },
         }),
       }
@@ -457,6 +510,8 @@ Score the PLAYER BRIDGE strictly per the rubric and return JSON.`;
       tier?: unknown;
       verdict?: unknown;
       clevernessPercentile?: unknown;
+      idealGeniusBridge?: unknown;
+      idealGeniusWhy?: unknown;
     };
 
     const { score, tier } = clampScore(parsed.score, parsed.tier);
@@ -470,8 +525,29 @@ Score the PLAYER BRIDGE strictly per the rubric and return JSON.`;
       parsed.clevernessPercentile,
       score
     );
+    const fallbackIdeal = synthesizeFallbackGenius(
+      left,
+      right,
+      sampleGeniusAnswer
+    );
+    const idealGeniusBridge =
+      typeof parsed.idealGeniusBridge === "string" &&
+      parsed.idealGeniusBridge.trim()
+        ? parsed.idealGeniusBridge.trim().toUpperCase().slice(0, 32)
+        : fallbackIdeal.idealGeniusBridge;
+    const idealGeniusWhy = clampVerdict(
+      parsed.idealGeniusWhy,
+      fallbackIdeal.idealGeniusWhy
+    );
 
-    return { score, tier, verdict, clevernessPercentile };
+    return {
+      score,
+      tier,
+      verdict,
+      clevernessPercentile,
+      idealGeniusBridge,
+      idealGeniusWhy,
+    };
   } finally {
     clearTimeout(timeout);
   }
@@ -514,6 +590,12 @@ export async function POST(req: NextRequest) {
   const sampleGeniusAnswer = (body.sampleGeniusAnswer ?? "").trim();
   const isTimeout = Boolean(body.isTimeout);
 
+  const fallbackIdeal = synthesizeFallbackGenius(
+    left,
+    right,
+    sampleGeniusAnswer
+  );
+
   // Fast Pre-Check 1: Timeout or Empty
   if (isTimeout || !answer) {
     const payload: ScoreResponseBody = {
@@ -522,6 +604,7 @@ export async function POST(req: NextRequest) {
       verdict:
         "Time expired. The bridge collapsed before you laid a brick.",
       clevernessPercentile: 1,
+      ...fallbackIdeal,
       source: "fallback",
       latencyMs: Date.now() - startedAt,
     };
@@ -536,6 +619,7 @@ export async function POST(req: NextRequest) {
       verdict:
         "Nice try. You can't use the anchor words as your bridge.",
       clevernessPercentile: 2,
+      ...fallbackIdeal,
       source: "fallback",
       latencyMs: Date.now() - startedAt,
     };
@@ -550,6 +634,7 @@ export async function POST(req: NextRequest) {
       verdict:
         "Prompt injection detected. Structural failure. Zero points.",
       clevernessPercentile: 1,
+      ...fallbackIdeal,
       source: "fallback",
       latencyMs: Date.now() - startedAt,
     };

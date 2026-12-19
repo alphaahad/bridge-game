@@ -5,17 +5,19 @@ import React, { useEffect, useState } from "react";
 interface AppHeaderProps {
   streak: number;
   soundEnabled: boolean;
+  hasPass: boolean;
   onToggleSound: () => void;
+  onOpenPaywall: () => void;
   onLogoClick?: () => void;
-  activePackCode?: string;
 }
 
 export function AppHeader({
   streak,
   soundEnabled,
+  hasPass,
   onToggleSound,
+  onOpenPaywall,
   onLogoClick,
-  activePackCode,
 }: AppHeaderProps) {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [iosToast, setIosToast] = useState(false);
@@ -60,68 +62,103 @@ export function AppHeader({
 
   return (
     <>
-      <header className="sticky top-0 z-40 w-full border-b border-[#252B3B] bg-[#0B0D12]/90 backdrop-blur-md">
-        <div className="mx-auto flex h-13 max-w-xl items-center justify-between px-4">
-          {/* Left: Monospace Wordmark + Live Signal LED */}
-          <button
-            type="button"
-            onClick={onLogoClick}
-            className="group flex items-center gap-2.5 text-left focus:outline-none"
-            aria-label="BRIDGE Home"
-          >
-            <span className="relative flex h-2.5 w-2.5 items-center justify-center">
-              <span className="animate-signal-led h-2 w-2 rounded-full bg-[#00F59B]" />
-            </span>
-            <span className="font-mono text-sm font-bold tracking-[0.22em] text-[#F4F6FA] transition-colors group-hover:text-[#00F59B]">
-              BRIDGE
-            </span>
-            {activePackCode && (
-              <span className="hidden rounded-sm border border-[#252B3B] bg-[#141822] px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.12em] text-[#8892A8] sm:inline-block">
-                {activePackCode}
+      <header
+        className="sticky top-0 z-40 w-full border-b-2 backdrop-blur-md transition-colors duration-300"
+        style={{
+          backgroundColor: "color-mix(in srgb, var(--theme-bg) 92%, black)",
+          borderColor: "var(--theme-border)",
+        }}
+      >
+        <div className="mx-auto flex h-14 max-w-xl items-center justify-between gap-2 px-3 sm:px-4">
+          {/* Left: 16-Bit Pixel Wordmark + Persistent FREE / PRO Status Pill */}
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onLogoClick}
+              className="group flex items-center gap-2 text-left focus:outline-none"
+              aria-label="BRIDGE Home"
+            >
+              <span
+                className="animate-signal-led inline-block h-2.5 w-2.5 shrink-0"
+                style={{
+                  backgroundColor: "var(--theme-accent)",
+                  boxShadow: "0 0 8px var(--theme-accent)",
+                }}
+              />
+              <span className="font-pixel text-[11px] tracking-[0.12em] text-[#F4F6FA] transition-colors group-hover:text-[var(--theme-accent)] sm:text-xs">
+                BRIDGE
               </span>
-            )}
-          </button>
+            </button>
 
-          {/* Right: Streak Badge + Sound + Fullscreen Hardware Controls */}
+            {/* Persistent Top-Bar Status Pill: [ FREE ] -> opens Paywall | [ ★ PRO ] */}
+            {hasPass ? (
+              <span
+                title="BRIDGE PRO Pass Active"
+                className="inline-flex items-center border-2 border-[#00F59B] bg-[#00F59B]/15 px-2 py-1 font-pixel text-[8px] text-[#00F59B] shadow-[0_2px_0_rgba(0,0,0,0.65)]"
+              >
+                ★ PRO
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={onOpenPaywall}
+                title="Upgrade to BRIDGE PRO"
+                className="pixel-btn inline-flex items-center border-[#F4C95D] bg-[#F4C95D]/15 px-2 py-1 font-pixel text-[8px] text-[#F4C95D] hover:bg-[#F4C95D]/25"
+              >
+                FREE
+              </button>
+            )}
+          </div>
+
+          {/* Right: Streak Badge + Sound + Fullscreen Arcade Buttons */}
           <div className="flex items-center gap-1.5">
-            {/* Daily Streak Badge */}
             <div
-              className="flex h-8 items-center gap-1.5 rounded-sm border border-[#252B3B] bg-[#141822] px-2.5 font-mono text-xs font-semibold text-[#F4F6FA]"
+              className="flex h-8 items-center gap-1 border-2 px-2 font-mono text-xs font-bold text-[#F4F6FA]"
+              style={{
+                backgroundColor: "var(--theme-panel)",
+                borderColor: "var(--theme-border)",
+              }}
               title="Daily Streak"
             >
-              <span className="text-[13px] leading-none" aria-hidden="true">
+              <span className="text-[12px] leading-none" aria-hidden="true">
                 🔥
               </span>
               <span className="tabular-nums">{streak}</span>
             </div>
 
-            {/* Sound Toggle */}
             <button
               type="button"
               onClick={onToggleSound}
-              aria-label={soundEnabled ? "Mute sound effects" : "Enable sound effects"}
+              aria-label={
+                soundEnabled ? "Mute sound effects" : "Enable sound effects"
+              }
               title={soundEnabled ? "Sound ON" : "Sound OFF"}
-              className={`flex h-8 w-8 items-center justify-center rounded-sm border text-xs transition-colors ${
-                soundEnabled
-                  ? "border-[#252B3B] bg-[#141822] text-[#F4F6FA] hover:border-[#343D54]"
-                  : "border-[#252B3B] bg-[#0B0D12] text-[#8892A8] hover:border-[#343D54]"
-              }`}
+              className="flex h-8 w-8 items-center justify-center border-2 text-xs transition-colors"
+              style={{
+                backgroundColor: soundEnabled
+                  ? "var(--theme-panel)"
+                  : "var(--theme-bg)",
+                borderColor: "var(--theme-border)",
+              }}
             >
               <span aria-hidden="true">{soundEnabled ? "🔊" : "🔇"}</span>
             </button>
 
-            {/* Fullscreen Toggle */}
             <button
               type="button"
               onClick={handleToggleFullscreen}
               aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
               title={isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
-              className="flex h-8 w-8 items-center justify-center rounded-sm border border-[#252B3B] bg-[#141822] text-[#8892A8] transition-colors hover:border-[#343D54] hover:text-[#F4F6FA]"
+              className="flex h-8 w-8 items-center justify-center border-2 text-[#9BB0A8] transition-colors hover:text-[#F4F6FA]"
+              style={{
+                backgroundColor: "var(--theme-panel)",
+                borderColor: "var(--theme-border)",
+              }}
             >
               {isFullscreen ? (
                 <svg
-                  width="14"
-                  height="14"
+                  width="13"
+                  height="13"
                   viewBox="0 0 16 16"
                   fill="none"
                   aria-hidden="true"
@@ -129,14 +166,14 @@ export function AppHeader({
                   <path
                     d="M6 2V6H2M10 2V6H14M6 14V10H2M10 14V10H14"
                     stroke="currentColor"
-                    strokeWidth="1.5"
+                    strokeWidth="2"
                     strokeLinecap="square"
                   />
                 </svg>
               ) : (
                 <svg
-                  width="14"
-                  height="14"
+                  width="13"
+                  height="13"
                   viewBox="0 0 16 16"
                   fill="none"
                   aria-hidden="true"
@@ -144,7 +181,7 @@ export function AppHeader({
                   <path
                     d="M2 6V2H6M14 6V2H10M2 10V14H6M14 10V14H10"
                     stroke="currentColor"
-                    strokeWidth="1.5"
+                    strokeWidth="2"
                     strokeLinecap="square"
                   />
                 </svg>
@@ -159,23 +196,23 @@ export function AppHeader({
         <div
           role="status"
           aria-live="polite"
-          className="fixed top-16 left-1/2 z-50 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-sm border border-[#FFB800]/50 bg-[#141822]/95 px-3.5 py-2.5 shadow-[0_12px_32px_rgba(0,0,0,0.65)] backdrop-blur-md"
+          className="fixed top-16 left-1/2 z-50 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 border-2 border-[#F4C95D] bg-[#0A221B]/95 px-3.5 py-2.5 shadow-[0_6px_0_rgba(0,0,0,0.75)] backdrop-blur-md"
         >
           <div className="flex items-start justify-between gap-3">
-            <div className="space-y-0.5">
-              <p className="font-mono text-[10px] font-bold tracking-[0.14em] text-[#FFB800] uppercase">
+            <div className="space-y-1">
+              <p className="font-pixel text-[8px] text-[#F4C95D] uppercase">
                 FULLSCREEN TIP • IOS SAFARI
               </p>
-              <p className="text-xs leading-snug text-[#F4F6FA]">
-                Tap <span className="font-mono text-[#00F59B]">Share</span> →{" "}
-                <span className="font-semibold">Add to Home Screen</span> for
-                edge-to-edge app mode.
+              <p className="font-mono text-xs leading-snug text-[#F4F6FA]">
+                Tap <span className="font-bold text-[#00F59B]">Share</span> →{" "}
+                <span className="font-bold">Add to Home Screen</span> for
+                edge-to-edge arcade mode.
               </p>
             </div>
             <button
               type="button"
               onClick={() => setIosToast(false)}
-              className="font-mono text-xs text-[#8892A8] hover:text-[#F4F6FA]"
+              className="font-mono text-xs text-[#9BB0A8] hover:text-[#F4F6FA]"
               aria-label="Dismiss tip"
             >
               ✕

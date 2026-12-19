@@ -66,9 +66,9 @@ export function TelemetryDrawer({ onResetDemo }: TelemetryDrawerProps) {
               <button
                 type="button"
                 onClick={onResetDemo}
-                className="rounded-sm border border-[#FF4757]/50 bg-[#FF4757]/10 px-1.5 py-0.5 font-bold text-[#FF4757] hover:bg-[#FF4757]/20"
+                className="border border-[#FF4757]/60 bg-[#FF4757]/15 px-1.5 py-0.5 font-bold text-[#FF4757] hover:bg-[#FF4757]/25"
               >
-                [ Reset Demo ]
+                Switch to Free / Reset
               </button>
             </div>
           </div>
