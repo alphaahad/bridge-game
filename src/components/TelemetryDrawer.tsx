@@ -41,40 +41,40 @@ export function TelemetryDrawer({ onResetDemo }: TelemetryDrawerProps) {
       aria-label="Live PostHog Telemetry Drawer"
       className="fixed top-16 right-4 z-40 hidden flex-col items-end lg:flex"
     >
-      {/* Collapsed / Toggle Pill */}
+      {/* Collapsed / Toggle Pill (Quiet Stone) */}
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="flex items-center gap-2 rounded-sm border border-[#252B3B] bg-[#141822]/95 px-3 py-1.5 font-mono text-[10px] font-bold tracking-[0.14em] text-[#F4F6FA] uppercase shadow-[0_8px_24px_rgba(0,0,0,0.5)] backdrop-blur-md transition-colors hover:border-[#00F59B]/60"
+        className="btn-stone flex items-center gap-2 px-3 py-1.5 font-mono text-[10px] font-bold tracking-[0.12em] uppercase"
       >
-        <span className="h-1.5 w-1.5 rounded-full bg-[#00F59B] shadow-[0_0_6px_#00F59B]" />
+        <span className="h-1.5 w-1.5 bg-[#E0AF4B]" />
         <span>POSTHOG LIVE</span>
-        <span className="rounded-[2px] bg-[#0B0D12] px-1.5 py-0.5 text-[#00F59B] tabular-nums">
+        <span className="bg-[#191715] px-1.5 py-0.5 text-[#E0AF4B] tabular-nums">
           {events.length}
         </span>
-        <span className="text-[#8892A8]">{open ? "▾" : "▸"}</span>
+        <span className="text-[#9C968C]">{open ? "▾" : "▸"}</span>
       </button>
 
       {/* Expanded Drawer */}
       {open && (
-        <div className="hardware-card mt-2 flex max-h-[76dvh] w-[356px] flex-col overflow-hidden rounded-sm">
+        <div className="pixel-card mt-2 flex max-h-[76dvh] w-[320px] flex-col overflow-hidden">
           {/* Drawer Header */}
-          <div className="flex items-center justify-between border-b border-[#252B3B] bg-[#0B0D12]/90 px-3 py-2 font-mono text-[10px]">
-            <span className="font-bold tracking-[0.14em] text-[#8892A8] uppercase">
-              LIVE EVENT STREAM (JSON)
+          <div className="flex items-center justify-between border-b border-[#36322D] bg-[#191715] px-3 py-2 font-mono text-[10px]">
+            <span className="font-bold tracking-[0.12em] text-[#9C968C] uppercase">
+              LIVE EVENTS
             </span>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => telemetry.clear()}
-                className="text-[#8892A8] hover:text-[#F4F6FA]"
+                className="text-[#9C968C] hover:text-[#F2EDE4]"
               >
                 CLEAR
               </button>
               <button
                 type="button"
                 onClick={onResetDemo}
-                className="border border-[#FF4757]/60 bg-[#FF4757]/15 px-1.5 py-0.5 font-bold text-[#FF4757] hover:bg-[#FF4757]/25"
+                className="border border-[#3E3A34] bg-[#282521] px-1.5 py-0.5 font-bold text-[#F2EDE4] hover:border-[#FF4D5E] hover:text-[#FF4D5E]"
               >
                 Switch to Free / Reset
               </button>
@@ -84,7 +84,7 @@ export function TelemetryDrawer({ onResetDemo }: TelemetryDrawerProps) {
           {/* Event Feed */}
           <div className="flex-1 space-y-2 overflow-y-auto p-2.5 font-mono text-[10px]">
             {events.length === 0 ? (
-              <p className="py-8 text-center text-[#8892A8]">
+              <p className="py-8 text-center text-[#6E6961]">
                 Awaiting live events... Start a run to inspect telemetry.
               </p>
             ) : (
@@ -93,20 +93,20 @@ export function TelemetryDrawer({ onResetDemo }: TelemetryDrawerProps) {
                 return (
                   <div
                     key={ev.id}
-                    className="rounded-sm border border-[#252B3B] bg-[#0B0D12]/90 p-2"
+                    className="border border-[#302C28] bg-[#191715] p-2"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span
-                        className="font-bold tracking-[0.06em]"
+                        className="font-bold tracking-[0.04em]"
                         style={{ color }}
                       >
                         {ev.event}
                       </span>
-                      <span className="text-[9px] text-[#8892A8] tabular-nums">
+                      <span className="text-[9px] text-[#6E6961] tabular-nums">
                         {ev.timestamp.slice(11, 19)}
                       </span>
                     </div>
-                    <pre className="mt-1 overflow-x-auto text-[9.5px] leading-relaxed text-[#8892A8]">
+                    <pre className="mt-1 overflow-x-auto text-[9.5px] leading-relaxed text-[#9C968C]">
                       {JSON.stringify(ev.properties, null, 2)}
                     </pre>
                   </div>

@@ -44,10 +44,10 @@ export function DuelVerdictScreen({
 
   const outcomeBanner =
     margin > 0
-      ? { label: `🏆 VICTORY +${margin}`, color: "#00F59B" }
+      ? { label: `🏆 VICTORY +${margin}`, color: "#00E896" }
       : margin < 0
-        ? { label: `💀 DEFEATED ${margin}`, color: "#FF4757" }
-        : { label: "🤝 DEAD TIE", color: "#F4C95D" };
+        ? { label: `💀 DEFEATED ${margin}`, color: "#FF4D5E" }
+        : { label: "🤝 DEAD TIE", color: "#E0AF4B" };
 
   const [shareStatus, setShareStatus] = useState<string | null>(null);
 
@@ -88,20 +88,17 @@ export function DuelVerdictScreen({
         aria-label="1v1 Duel Scorecard"
         className="pixel-card p-4 sm:p-5"
       >
-        <div className="flex items-center justify-between font-pixel text-[8px] text-[#9BB0A8] uppercase">
-          <span>⚔️ 1v1 GHOST DUEL • {theme.label}</span>
-          <span className="border border-[#00F0FF] bg-[#00F0FF]/15 px-2 py-0.5 text-[#00F0FF]">
+        <div className="flex items-center justify-between gap-2 font-pixel text-[8px] text-[#9C968C] uppercase">
+          <span className="truncate">⚔️ 1v1 DUEL • {theme.label}</span>
+          <span className="shrink-0 border border-[#36322D] bg-[#191715] px-2 py-0.5 text-[#F2EDE4]">
             GUEST PASS
           </span>
         </div>
 
         {/* Winner Crown Banner */}
         <div
-          className="mt-3.5 border-2 bg-[#07120F] px-3 py-3 text-center"
-          style={{
-            borderColor: outcomeBanner.color,
-            boxShadow: `0 0 24px -8px ${outcomeBanner.color}`,
-          }}
+          className="mt-3.5 border bg-[#191715] px-3 py-3 text-center"
+          style={{ borderColor: outcomeBanner.color }}
         >
           <p
             className="font-pixel text-sm uppercase sm:text-base"
@@ -109,7 +106,7 @@ export function DuelVerdictScreen({
           >
             {outcomeBanner.label}
           </p>
-          <p className="mt-1 font-mono text-xs text-[#9BB0A8]">
+          <p className="mt-1 font-mono text-xs text-[#9C968C]">
             {margin > 0
               ? `You out-bridged ${duel.hostName} across ${duel.spans.length} rounds!`
               : margin < 0
@@ -120,30 +117,30 @@ export function DuelVerdictScreen({
 
         {/* Side-by-Side Total Scoreboard */}
         <div className="mt-3.5 grid grid-cols-2 gap-2.5 text-center">
-          <div className="border-2 border-[#00F59B]/60 bg-[#07120F] p-3">
-            <p className="font-pixel text-[8px] text-[#9BB0A8]">YOU</p>
-            <p className="mt-1 font-pixel text-2xl text-[#F4F6FA] tabular-nums">
+          <div className="border border-[#302C28] bg-[#191715] p-3">
+            <p className="font-pixel text-[8px] text-[#9C968C]">YOU</p>
+            <p className="mt-1 font-pixel text-2xl text-[#F2EDE4] tabular-nums">
               {guestTotal}
             </p>
-            <p className="mt-0.5 font-mono text-[10px] text-[#00F59B]">
+            <p className="mt-0.5 font-mono text-[10px] text-[#9C968C]">
               / {duel.spans.length * 100} PTS
             </p>
           </div>
-          <div className="border-2 border-[var(--theme-border)] bg-[#07120F] p-3">
-            <p className="truncate font-pixel text-[8px] text-[#9BB0A8]">
+          <div className="border border-[#302C28] bg-[#191715] p-3">
+            <p className="truncate font-pixel text-[8px] text-[#9C968C]">
               {duel.hostName}
             </p>
-            <p className="mt-1 font-pixel text-2xl text-[#F4F6FA] tabular-nums">
+            <p className="mt-1 font-pixel text-2xl text-[#F2EDE4] tabular-nums">
               {hostTotal}
             </p>
-            <p className="mt-0.5 font-mono text-[10px] text-[#F4C95D]">
+            <p className="mt-0.5 font-mono text-[10px] text-[#9C968C]">
               / {duel.spans.length * 100} PTS
             </p>
           </div>
         </div>
 
-        {/* PRIMARY CTA: PAY-TO-RETALIATE REMATCH DUEL */}
-        <div className="mt-4 space-y-2.5">
+        {/* ONE Dominant Matte Brass CTA + Quiet Stone Share */}
+        <div className="mt-4 space-y-2">
           <button
             type="button"
             onClick={() => {
@@ -156,7 +153,7 @@ export function DuelVerdictScreen({
                 });
               }
             }}
-            className="pixel-btn flex w-full items-center justify-center border-[#F4C95D] bg-[#F4C95D] px-4 py-3.5 font-pixel text-[9px] text-[#081210] uppercase sm:text-[10px]"
+            className="btn-brass flex w-full items-center justify-center px-4 py-3.5 font-pixel text-[9px] uppercase sm:text-[10px]"
           >
             <span>
               ⚔️ SEND REMATCH DUEL {hasPass ? ">>" : "🔒"}
@@ -166,7 +163,7 @@ export function DuelVerdictScreen({
           <button
             type="button"
             onClick={handleShareDuelCard}
-            className="pixel-btn flex w-full items-center justify-center border-[#00F59B] bg-[#00F59B]/15 px-4 py-2.5 font-pixel text-[8px] text-[#00F59B] uppercase sm:text-[9px]"
+            className="btn-stone flex w-full items-center justify-center px-4 py-2.5 font-pixel text-[8px] uppercase sm:text-[9px]"
           >
             <span>{shareStatus ?? "[ SHARE 1v1 RESULT CARD ]"}</span>
           </button>

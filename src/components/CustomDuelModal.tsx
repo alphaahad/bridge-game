@@ -70,27 +70,27 @@ export function CustomDuelModal({
       onClick={onClose}
     >
       <div
-        className="hardware-card w-full max-w-md rounded-sm p-5"
+        className="pixel-card max-h-[90dvh] w-full max-w-md overflow-y-auto p-5"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-[#252B3B] pb-3">
+        <div className="flex items-center justify-between border-b border-[#36322D] pb-3">
           <h2
             id="custom-duel-title"
-            className="font-mono text-xs font-bold tracking-[0.16em] text-[#00F59B] uppercase"
+            className="font-pixel text-[9px] text-[#F2EDE4] uppercase"
           >
             ⚔️ CUSTOM 1v1 DUEL BUILDER
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="font-mono text-xs text-[#8892A8] hover:text-[#F4F6FA]"
+            className="font-mono text-xs text-[#9C968C] hover:text-[#F2EDE4]"
             aria-label="Close custom duel builder"
           >
             ✕
           </button>
         </div>
 
-        <p className="mt-3 text-xs leading-relaxed text-[#8892A8]">
+        <p className="mt-3 text-xs leading-relaxed text-[#9C968C]">
           Pick two absurdly unrelated concepts and send a live playable duel
           link to stump your friend.
         </p>
@@ -100,7 +100,7 @@ export function CustomDuelModal({
             <div>
               <label
                 htmlFor="duel-left"
-                className="mb-1 block font-mono text-[10px] tracking-[0.12em] text-[#8892A8] uppercase"
+                className="mb-1 block font-mono text-[10px] tracking-[0.1em] text-[#9C968C] uppercase"
               >
                 NODE A (LEFT)
               </label>
@@ -114,14 +114,14 @@ export function CustomDuelModal({
                   setGeneratedUrl(null);
                 }}
                 placeholder="e.g. COSTCO"
-                className="w-full rounded-sm border border-[#252B3B] bg-[#0B0D12] px-3 py-2 font-mono text-base text-[#F4F6FA] uppercase placeholder:normal-case placeholder:text-[#8892A8]/60 focus:border-[#00F59B] focus:outline-none"
+                className="w-full border border-[#302C28] bg-[#191715] px-3 py-2 font-mono text-base text-[#F2EDE4] uppercase placeholder:normal-case placeholder:text-[#6E6961] focus:border-[#E0AF4B] focus:outline-none"
               />
             </div>
 
             <div>
               <label
                 htmlFor="duel-right"
-                className="mb-1 block font-mono text-[10px] tracking-[0.12em] text-[#8892A8] uppercase"
+                className="mb-1 block font-mono text-[10px] tracking-[0.1em] text-[#9C968C] uppercase"
               >
                 NODE B (RIGHT)
               </label>
@@ -135,7 +135,7 @@ export function CustomDuelModal({
                   setGeneratedUrl(null);
                 }}
                 placeholder="e.g. THERAPY"
-                className="w-full rounded-sm border border-[#252B3B] bg-[#0B0D12] px-3 py-2 font-mono text-base text-[#F4F6FA] uppercase placeholder:normal-case placeholder:text-[#8892A8]/60 focus:border-[#00F59B] focus:outline-none"
+                className="w-full border border-[#302C28] bg-[#191715] px-3 py-2 font-mono text-base text-[#F2EDE4] uppercase placeholder:normal-case placeholder:text-[#6E6961] focus:border-[#E0AF4B] focus:outline-none"
               />
             </div>
           </div>
@@ -143,7 +143,7 @@ export function CustomDuelModal({
           <div>
             <label
               htmlFor="duel-from"
-              className="mb-1 block font-mono text-[10px] tracking-[0.12em] text-[#8892A8] uppercase"
+              className="mb-1 block font-mono text-[10px] tracking-[0.1em] text-[#9C968C] uppercase"
             >
               YOUR CALLSIGN
             </label>
@@ -157,22 +157,22 @@ export function CustomDuelModal({
                 setGeneratedUrl(null);
               }}
               placeholder="YOUR NAME"
-              className="w-full rounded-sm border border-[#252B3B] bg-[#0B0D12] px-3 py-2 font-mono text-base text-[#F4F6FA] uppercase placeholder:normal-case placeholder:text-[#8892A8]/60 focus:border-[#00F59B] focus:outline-none"
+              className="w-full border border-[#302C28] bg-[#191715] px-3 py-2 font-mono text-base text-[#F2EDE4] uppercase placeholder:normal-case placeholder:text-[#6E6961] focus:border-[#E0AF4B] focus:outline-none"
             />
           </div>
 
           <button
             type="submit"
             disabled={!canGenerate}
-            className="w-full rounded-sm bg-[#00F59B] py-2.5 font-mono text-xs font-bold tracking-[0.14em] text-[#0B0D12] uppercase transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:bg-[#252B3B] disabled:text-[#8892A8]"
+            className="btn-brass w-full py-2.5 font-pixel text-[9px] uppercase disabled:cursor-not-allowed disabled:opacity-50"
           >
             {copied ? "DUEL LINK COPIED ✓" : "GENERATE & COPY DUEL LINK"}
           </button>
         </form>
 
         {generatedUrl && (
-          <div className="mt-3 space-y-2 rounded-sm border border-[#00F59B]/40 bg-[#0B0D12] p-3">
-            <p className="break-all font-mono text-[10px] text-[#00F59B]">
+          <div className="mt-3 space-y-2 border border-[#302C28] bg-[#191715] p-3">
+            <p className="break-all font-mono text-[10px] text-[#9C968C]">
               {generatedUrl}
             </p>
             {onPlayNow && (
@@ -186,9 +186,9 @@ export function CustomDuelModal({
                     (fromName.trim() || "PLAYER").toUpperCase()
                   );
                 }}
-                className="w-full rounded-sm border border-[#343D54] bg-[#141822] py-2 font-mono text-[11px] font-bold tracking-[0.12em] text-[#F4F6FA] uppercase hover:border-[#00F59B] hover:text-[#00F59B]"
+                className="btn-stone w-full py-2 font-mono text-[11px] font-bold uppercase"
               >
-                TEST PLAY THIS DUEL →
+                TEST PLAY THIS DUEL &gt;&gt;
               </button>
             )}
           </div>

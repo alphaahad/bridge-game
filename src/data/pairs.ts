@@ -38,9 +38,9 @@ export const BRIDGE_PACKS: BridgePack[] = [
     id: "daily",
     code: "C01",
     name: "DAILY MIX",
-    tagline: "5 deterministic global spans every day",
+    tagline: "5 deterministic global rounds every day",
     locked: false,
-    accentColor: "#F4C95D",
+    accentColor: "#E0AF4B",
     comboLabel: "126K+ Pairs",
   },
   {
@@ -49,7 +49,7 @@ export const BRIDGE_PACKS: BridgePack[] = [
     name: "TECH & AI",
     tagline: "Silicon Valley delusions, GPUs & cloud physics",
     locked: true,
-    accentColor: "#00F0FF",
+    accentColor: "#52C7D4",
     comboLabel: "126K+ Pairs",
   },
   {
@@ -58,7 +58,7 @@ export const BRIDGE_PACKS: BridgePack[] = [
     name: "POP CULTURE",
     tagline: "Internet lore, cinema collisions & brainrot",
     locked: true,
-    accentColor: "#FF2E93",
+    accentColor: "#D95F97",
     comboLabel: "126K+ Pairs",
   },
   {
@@ -67,7 +67,7 @@ export const BRIDGE_PACKS: BridgePack[] = [
     name: "SCIENCE & HISTORY",
     tagline: "Deep time, cosmic irony & accidental breakthroughs",
     locked: true,
-    accentColor: "#FFB800",
+    accentColor: "#E0AF4B",
     comboLabel: "126K+ Pairs",
   },
   {
@@ -76,7 +76,7 @@ export const BRIDGE_PACKS: BridgePack[] = [
     name: "FOOD & EVERYDAY",
     tagline: "Espresso crashes, kitchen rituals & daily errands",
     locked: true,
-    accentColor: "#FF7A2F",
+    accentColor: "#D98552",
     comboLabel: "126K+ Pairs",
   },
   {
@@ -85,7 +85,7 @@ export const BRIDGE_PACKS: BridgePack[] = [
     name: "UNHINGED CHAOS",
     tagline: "2 AM conspiracies & pure everyday absurdity",
     locked: true,
-    accentColor: "#A3FF12",
+    accentColor: "#99CC45",
     comboLabel: "126K+ Pairs",
   },
 ];

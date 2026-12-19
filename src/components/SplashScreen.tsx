@@ -628,21 +628,21 @@ export function SplashScreen() {
             {incomingDuel && (
               <section
                 aria-label="Incoming 1v1 Ghost Duel Challenge"
-                className="pixel-card border-[#00F0FF] p-4 shadow-[0_0_28px_-6px_rgba(0,240,255,0.45)]"
+                className="pixel-card p-4"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="border-2 border-[#00F59B] bg-[#00F59B]/15 px-2 py-0.5 font-pixel text-[7px] text-[#00F59B] uppercase sm:text-[8px]">
+                  <span className="border border-[#36322D] bg-[#191715] px-2 py-0.5 font-pixel text-[7px] text-[#00E896] uppercase sm:text-[8px]">
                     GUEST PASS: FREE TO PLAY
                   </span>
-                  <span className="font-mono text-[10px] font-bold text-[#00F0FF]">
+                  <span className="font-mono text-[10px] font-bold text-[#9C968C]">
                     {incomingDuel.spans.length} ROUNDS
                   </span>
                 </div>
 
-                <h1 className="mt-3 font-pixel text-[10px] leading-relaxed text-[#F4F6FA] uppercase sm:text-xs">
+                <h1 className="mt-3 font-pixel text-[10px] leading-relaxed text-[#F2EDE4] uppercase sm:text-xs">
                   ⚔️ {incomingDuel.hostName} CHALLENGED YOU TO A 1v1 DUEL
                 </h1>
-                <p className="mt-1.5 font-mono text-xs text-[#9BB0A8]">
+                <p className="mt-1.5 font-mono text-xs text-[#9C968C]">
                   Play the exact same {incomingDuel.spans.length} rounds blind —
                   each reveal flips open {incomingDuel.hostName}&apos;s hidden
                   ghost bridge!
@@ -651,7 +651,7 @@ export function SplashScreen() {
                 <button
                   type="button"
                   onClick={() => launchGhostDuel(incomingDuel)}
-                  className="pixel-btn mt-3.5 flex w-full items-center justify-between border-[#00F0FF] bg-[#00F0FF] px-4 py-3 font-pixel text-[9px] text-[#081210] uppercase sm:text-[10px]"
+                  className="btn-brass mt-3.5 flex w-full items-center justify-between px-4 py-3 font-pixel text-[9px] uppercase sm:text-[10px]"
                 >
                   <span>
                     ▶ ACCEPT DUEL ({incomingDuel.spans.length} ROUNDS)
@@ -663,13 +663,13 @@ export function SplashScreen() {
 
             {/* Custom 1v1 Duel Incoming URL Banner */}
             {hasCustomDuelUrl && customLeftParam && customRightParam && (
-              <div className="border-2 border-[#00F0FF] bg-[#00F0FF]/15 p-3.5 shadow-[0_4px_0_rgba(0,0,0,0.65)]">
+              <div className="pixel-card p-3.5">
                 <div className="flex items-center justify-between gap-2 font-mono">
                   <div>
-                    <p className="font-pixel text-[8px] text-[#00F0FF] uppercase">
+                    <p className="font-pixel text-[8px] text-[#9C968C] uppercase">
                       ⚔️ 1v1 DUEL FROM {customFromParam.toUpperCase()}
                     </p>
-                    <p className="mt-1 text-xs font-bold text-[#F4F6FA]">
+                    <p className="mt-1 text-xs font-bold text-[#F2EDE4]">
                       {customLeftParam.toUpperCase()} ↔{" "}
                       {customRightParam.toUpperCase()}
                     </p>
@@ -683,7 +683,7 @@ export function SplashScreen() {
                         customFromParam
                       )
                     }
-                    className="pixel-btn shrink-0 border-[#00F0FF] bg-[#00F0FF] px-3 py-2 font-pixel text-[8px] text-[#081210] uppercase"
+                    className="btn-brass shrink-0 px-3 py-2 font-pixel text-[8px] uppercase"
                   >
                     PLAY &gt;&gt;
                   </button>
@@ -695,33 +695,33 @@ export function SplashScreen() {
             {hasChallenge && (
               <div
                 role="status"
-                className="border-2 border-[#F4C95D] bg-[#F4C95D]/15 px-3.5 py-2.5 shadow-[0_4px_0_rgba(0,0,0,0.65)]"
+                className="pixel-card px-3.5 py-2.5"
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="inline-block h-2 w-2 bg-[#F4C95D]" />
-                    <span className="font-pixel text-[8px] text-[#F4C95D] uppercase sm:text-[9px]">
+                    <span className="inline-block h-2 w-2 bg-[#E0AF4B]" />
+                    <span className="font-pixel text-[8px] text-[#F2EDE4] uppercase sm:text-[9px]">
                       BEAT {challengeName?.toUpperCase()}&apos;S{" "}
                       {challengeScore}/500 RUN
                     </span>
                   </div>
-                  <span className="shrink-0 border border-[#F4C95D]/50 bg-[#081210] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#F4C95D]">
+                  <span className="shrink-0 border border-[#36322D] bg-[#191715] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#9C968C]">
                     {challengePack.code}
                   </span>
                 </div>
               </div>
             )}
 
-            {/* Top 16-Bit Arcade Eyebrow */}
-            <div className="flex items-center justify-between font-pixel text-[8px] text-[#9BB0A8] uppercase">
-              <span>16-BIT LATERAL ARCADE</span>
-              <span className="text-[#F4C95D]">
+            {/* Top Console Eyebrow */}
+            <div className="flex items-center justify-between font-pixel text-[8px] text-[#9C968C] uppercase">
+              <span>DAILY LATERAL GAME</span>
+              <span className="text-[#6E6961]">
                 {TOTAL_CONCEPT_COUNT} CONCEPTS •{" "}
                 {Math.floor(TOTAL_POSSIBLE_PAIRS / 1000)}K+ PAIRS
               </span>
             </div>
 
-            {/* Live Animated 16-Bit Hero Card — 100% Clickable (Zero Dead Clicks!) */}
+            {/* Live Animated Hero Card — 100% Clickable (Zero Dead Clicks!) */}
             <button
               type="button"
               onClick={() => {
@@ -729,7 +729,7 @@ export function SplashScreen() {
                 launchDeck("daily");
               }}
               aria-label="Tap preview bridge to play Today's 5 Rounds"
-              className="pixel-card group relative w-full cursor-pointer px-3.5 pt-4 pb-3.5 text-left transition-transform hover:border-[#F4C95D] active:translate-y-0.5 sm:px-5 sm:pt-5 sm:pb-4"
+              className="pixel-card group relative w-full cursor-pointer px-3.5 pt-4 pb-3.5 text-left transition-colors hover:border-[#4E4840] sm:px-5 sm:pt-5 sm:pb-4"
             >
               <SignalBridge
                 leftWord="BANANA"
@@ -741,7 +741,7 @@ export function SplashScreen() {
               />
 
               {/* Compact 6-Tier Signal Spectrum + TAP TO PLAY indicator */}
-              <div className="mt-4 flex items-center justify-between gap-2 border-t-2 border-[var(--theme-border)] pt-3">
+              <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#302C28] pt-3">
                 <div
                   className="flex items-center gap-1"
                   aria-label="Signal tier scale"
@@ -754,41 +754,42 @@ export function SplashScreen() {
                       <span
                         key={t}
                         title={`${cfg.label} (${cfg.points} pts)`}
-                        className="h-2 w-4 transition-all sm:w-5"
+                        className="h-1.5 w-4 transition-all sm:w-5"
                         style={{
                           backgroundColor: cfg.color,
                           opacity: isHighlighted ? 1 : 0.35,
-                          boxShadow: isHighlighted
-                            ? `0 0 8px ${cfg.color}`
-                            : "none",
                         }}
                       />
                     );
                   })}
-                  <span className="ml-1.5 font-mono text-[10px] font-bold text-[#9BB0A8]">
+                  <span className="ml-1.5 font-mono text-[10px] font-bold text-[#6E6961]">
                     0→100 PTS
                   </span>
                 </div>
 
-                <span className="font-pixel text-[7px] text-[#F4C95D] uppercase transition-transform group-hover:translate-x-0.5 sm:text-[8px]">
+                <span className="font-pixel text-[7px] text-[#9C968C] uppercase transition-colors group-hover:text-[#E0AF4B] sm:text-[8px]">
                   TAP TO PLAY &gt;&gt;
                 </span>
               </div>
             </button>
 
             {/* One-Line Hook */}
-            <p className="text-center font-mono text-sm font-bold leading-snug text-[#F4F6FA]">
+            <p className="text-center font-mono text-sm font-bold leading-snug text-[#F2EDE4]">
               Connect two unrelated ideas in{" "}
-              <span className="text-[#F4C95D]">1–3 words</span>. Deeper links
+              <span className="text-[#E0AF4B]">1–3 words</span>. Deeper links
               score higher.
             </p>
 
-            {/* ONE Dominant Gold Primary CTA */}
+            {/* ONE Dominant Matte Brass Primary CTA */}
             <div className="flex flex-col items-center gap-2.5">
               <button
                 type="button"
                 onClick={() => launchDeck("daily")}
-                className="pixel-btn flex w-full items-center justify-between border-[#F4C95D] bg-[#F4C95D] px-4 py-3.5 font-pixel text-[10px] text-[#081210] uppercase sm:text-xs"
+                className={
+                  incomingDuel
+                    ? "btn-stone flex w-full items-center justify-between px-4 py-3.5 font-pixel text-[10px] uppercase sm:text-xs"
+                    : "btn-brass flex w-full items-center justify-between px-4 py-3.5 font-pixel text-[10px] uppercase sm:text-xs"
+                }
               >
                 <span>▶ PLAY TODAY&apos;S 5 ROUNDS</span>
                 <span>&gt;&gt;</span>
@@ -799,14 +800,14 @@ export function SplashScreen() {
                   <button
                     type="button"
                     onClick={launchEndlessRush}
-                    className="font-mono text-xs font-bold text-[#00F59B] uppercase hover:underline"
+                    className="font-mono text-xs font-bold text-[#9C968C] uppercase hover:text-[#F2EDE4]"
                   >
                     [ ♾️ Endless Rush ]
                   </button>
                   <button
                     type="button"
                     onClick={() => setCustomDuelOpen(true)}
-                    className="font-mono text-xs font-bold text-[#00F0FF] uppercase hover:underline"
+                    className="font-mono text-xs font-bold text-[#9C968C] uppercase hover:text-[#F2EDE4]"
                   >
                     [ ⚔️ Custom 1v1 Duel ]
                   </button>
@@ -814,14 +815,14 @@ export function SplashScreen() {
               )}
             </div>
 
-            {/* 6 Visual 16-Bit Category Cartridges Shelf */}
+            {/* 6 Visual Category Cartridges Shelf (Quiet Stone + Cohesive 3px Stripe) */}
             <section
               aria-label="Category Cartridges"
-              className="mt-1 border-t-2 border-[var(--theme-border)] pt-4"
+              className="mt-1 border-t border-[#36322D] pt-4"
             >
-              <div className="mb-2.5 flex items-center justify-between font-pixel text-[8px] text-[#9BB0A8] uppercase">
+              <div className="mb-2.5 flex items-center justify-between font-pixel text-[8px] text-[#9C968C] uppercase">
                 <span>6 CATEGORY CARTRIDGES</span>
-                <span className="text-[#F4C95D]">126K+ PAIRS</span>
+                <span className="text-[#6E6961]">126K+ PAIRS</span>
               </div>
 
               <div className="grid grid-cols-2 gap-2.5">
@@ -845,30 +846,22 @@ export function SplashScreen() {
                       }}
                       onMouseEnter={() => setActiveTheme(cart.id)}
                       onMouseLeave={() => setActiveTheme("daily")}
-                      className="pixel-btn relative flex flex-col justify-between overflow-hidden bg-[#081210]/90 p-2.5 text-left"
-                      style={{
-                        borderColor: isLocked
-                          ? "var(--theme-border)"
-                          : theme.accent,
-                      }}
+                      className="relative flex flex-col justify-between overflow-hidden border border-[#302C28] bg-[#211F1C] p-2.5 text-left transition-colors hover:border-[#4E4840] hover:bg-[#282521]"
                     >
                       <span
-                        className="absolute top-0 right-0 left-0 h-1.5"
+                        className="absolute top-0 right-0 left-0 h-[3px]"
                         style={{ backgroundColor: theme.accent }}
                       />
-                      <div className="mt-1.5 flex w-full items-center justify-between gap-2 font-mono text-[10px] text-[#9BB0A8]">
+                      <div className="mt-1.5 flex w-full items-center justify-between gap-2 font-mono text-[10px] text-[#9C968C]">
                         <span className="shrink-0 font-bold">{cart.code}</span>
-                        <span
-                          className="shrink-0 font-bold"
-                          style={{ color: theme.accent }}
-                        >
+                        <span className="shrink-0 font-bold text-[#F2EDE4]">
                           {isLocked ? "🔒" : "PLAY >>"}
                         </span>
                       </div>
-                      <div className="mt-1.5 font-pixel text-[8px] leading-relaxed text-[#F4F6FA] uppercase">
+                      <div className="mt-1.5 font-pixel text-[8px] leading-relaxed text-[#F2EDE4] uppercase">
                         {cart.name}
                       </div>
-                      <div className="mt-0.5 font-mono text-[10px] text-[#9BB0A8]">
+                      <div className="mt-0.5 font-mono text-[10px] text-[#6E6961]">
                         {cart.comboLabel}
                       </div>
                     </button>
@@ -879,7 +872,7 @@ export function SplashScreen() {
           </div>
 
           {/* Quiet Bottom Footer Row: How to Play, Restore Pass, Fullscreen, Reset Demo */}
-          <footer className="mt-6 flex flex-col items-center gap-2 border-t-2 border-[var(--theme-border)]/70 pt-3.5 font-mono text-[11px] text-[#9BB0A8]">
+          <footer className="mt-6 flex flex-col items-center gap-2 border-t border-[#36322D] pt-3.5 font-mono text-[11px] text-[#9C968C]">
             <div className="flex flex-wrap items-center justify-center gap-3">
               <button
                 type="button"
@@ -887,7 +880,7 @@ export function SplashScreen() {
                   setActiveTheme("daily");
                   setScreen("warmup");
                 }}
-                className="font-bold hover:text-[#F4C95D]"
+                className="font-bold hover:text-[#F2EDE4]"
               >
                 [ How to Play ]
               </button>
@@ -897,14 +890,14 @@ export function SplashScreen() {
                   setRestoreOpen(true);
                   setRestoreMessage(null);
                 }}
-                className="font-bold hover:text-[#F4F6FA]"
+                className="font-bold hover:text-[#F2EDE4]"
               >
                 [ Restore Pass ]
               </button>
               <button
                 type="button"
                 onClick={handleToggleFullscreen}
-                className="font-bold hover:text-[#F4F6FA]"
+                className="font-bold hover:text-[#F2EDE4]"
               >
                 [ Fullscreen ]
               </button>
@@ -912,7 +905,7 @@ export function SplashScreen() {
             <button
               type="button"
               onClick={handleResetDemo}
-              className="text-[10px] font-bold uppercase opacity-75 transition-colors hover:text-[#FF4757] hover:opacity-100"
+              className="text-[10px] font-bold uppercase text-[#6E6961] transition-colors hover:text-[#FF4D5E]"
             >
               [ Switch to Free / Reset Demo ]
             </button>
@@ -925,15 +918,15 @@ export function SplashScreen() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed top-16 left-1/2 z-50 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 border-2 border-[#F4C95D] bg-[#0A221B]/95 px-3.5 py-2.5 shadow-[0_6px_0_rgba(0,0,0,0.75)] backdrop-blur-md"
+          className="fixed top-16 left-1/2 z-50 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 border border-[#4E4840] bg-[#211F1C]/95 px-3.5 py-2.5 shadow-[0_6px_18px_rgba(0,0,0,0.65)] backdrop-blur-md"
         >
           <div className="flex items-start justify-between gap-3">
             <div className="space-y-1">
-              <p className="font-pixel text-[8px] text-[#F4C95D] uppercase">
+              <p className="font-pixel text-[8px] text-[#E0AF4B] uppercase">
                 FULLSCREEN TIP • IOS SAFARI
               </p>
-              <p className="font-mono text-xs leading-snug text-[#F4F6FA]">
-                Tap <span className="font-bold text-[#00F59B]">Share</span> →{" "}
+              <p className="font-mono text-xs leading-snug text-[#F2EDE4]">
+                Tap <span className="font-bold text-[#E0AF4B]">Share</span> →{" "}
                 <span className="font-bold">Add to Home Screen</span> for
                 edge-to-edge arcade mode.
               </p>
@@ -941,7 +934,7 @@ export function SplashScreen() {
             <button
               type="button"
               onClick={() => setIosFullscreenToast(false)}
-              className="font-mono text-xs text-[#9BB0A8] hover:text-[#F4F6FA]"
+              className="font-mono text-xs text-[#9C968C] hover:text-[#F2EDE4]"
               aria-label="Dismiss tip"
             >
               ✕
@@ -990,31 +983,31 @@ export function SplashScreen() {
           onClick={() => setRestoreOpen(false)}
         >
           <div
-            className="pixel-card w-full max-w-sm p-5"
+            className="pixel-card max-h-[90dvh] w-full max-w-sm overflow-y-auto p-5"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b-2 border-[var(--theme-border)] pb-3">
+            <div className="flex items-center justify-between border-b border-[#36322D] pb-3">
               <h2
                 id="restore-pass-title"
-                className="font-pixel text-[9px] text-[#F4C95D] uppercase"
+                className="font-pixel text-[9px] text-[#F2EDE4] uppercase"
               >
                 RESTORE VAULT KEY
               </h2>
               <button
                 type="button"
                 onClick={() => setRestoreOpen(false)}
-                className="font-mono text-xs text-[#9BB0A8] hover:text-[#F4F6FA]"
+                className="font-mono text-xs text-[#9C968C] hover:text-[#F2EDE4]"
                 aria-label="Close modal"
               >
                 ✕
               </button>
             </div>
 
-            <p className="mt-3 font-mono text-xs leading-relaxed text-[#9BB0A8]">
+            <p className="mt-3 font-mono text-xs leading-relaxed text-[#9C968C]">
               Enter your minted Vault Key (e.g.{" "}
-              <span className="font-bold text-[#F4F6FA]">BRDG-7K92</span>) or
+              <span className="font-bold text-[#F2EDE4]">BRDG-7K92</span>) or
               demo key{" "}
-              <span className="font-bold text-[#00F59B]">
+              <span className="font-bold text-[#E0AF4B]">
                 {DEMO_REVIEWER_KEY}
               </span>{" "}
               to unlock PRO instantly.
@@ -1029,11 +1022,11 @@ export function SplashScreen() {
                   if (restoreMessage) setRestoreMessage(null);
                 }}
                 placeholder="BRDG-XXXX or BRIDGE-8XPM"
-                className="w-full border-2 border-[var(--theme-border)] bg-[#081210] px-3 py-2.5 font-mono text-base font-bold text-[#F4F6FA] uppercase placeholder:normal-case placeholder:font-normal placeholder:text-[#9BB0A8]/60 focus:border-[#00F59B] focus:outline-none"
+                className="w-full border border-[#302C28] bg-[#191715] px-3 py-2.5 font-mono text-base font-bold text-[#F2EDE4] uppercase placeholder:normal-case placeholder:font-normal placeholder:text-[#6E6961] focus:border-[#E0AF4B] focus:outline-none"
               />
               <button
                 type="submit"
-                className="pixel-btn w-full border-[#00F59B] bg-[#00F59B] py-2.5 font-pixel text-[9px] text-[#081210] uppercase"
+                className="btn-brass w-full py-2.5 font-pixel text-[9px] uppercase"
               >
                 UNLOCK VAULT KEY
               </button>
@@ -1041,10 +1034,10 @@ export function SplashScreen() {
 
             {restoreMessage && (
               <p
-                className={`mt-3 border-2 px-3 py-2 font-mono text-[11px] leading-snug ${
+                className={`mt-3 border px-3 py-2 font-mono text-[11px] leading-snug ${
                   restoreMessage.ok
-                    ? "border-[#00F59B] bg-[#00F59B]/10 text-[#00F59B]"
-                    : "border-[#FF4757] bg-[#FF4757]/10 text-[#FF4757]"
+                    ? "border-[#00E896] bg-[#00E896]/10 text-[#00E896]"
+                    : "border-[#FF4D5E] bg-[#FF4D5E]/10 text-[#FF4D5E]"
                 }`}
               >
                 {restoreMessage.text}

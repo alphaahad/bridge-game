@@ -186,9 +186,9 @@ export function WarmupScreen({ onComplete, onSkip }: WarmupScreenProps) {
       <div className="flex flex-col gap-3">
         {/* Top Plain-English Banner + Subtle Corner Skip */}
         <div className="flex items-start justify-between gap-2">
-          <div className="flex-1 border-2 border-[#F4C95D]/70 bg-[#F4C95D]/12 px-3 py-2">
-            <p className="font-mono text-xs font-bold leading-snug text-[#F4F6FA] sm:text-sm">
-              <span className="text-[#F4C95D]">HOW TO PLAY:</span> Type 1–3
+          <div className="flex-1 border border-[#36322D] bg-[#211F1C] px-3 py-2">
+            <p className="font-mono text-xs font-bold leading-snug text-[#F2EDE4] sm:text-sm">
+              <span className="text-[#E0AF4B]">HOW TO PLAY:</span> Type 1–3
               words that connect BOTH.
             </p>
           </div>
@@ -196,7 +196,7 @@ export function WarmupScreen({ onComplete, onSkip }: WarmupScreenProps) {
             <button
               type="button"
               onClick={handleSkipClick}
-              className="shrink-0 self-center px-2 py-1 font-mono text-xs font-bold text-[#9BB0A8] transition-colors hover:text-[#F4F6FA]"
+              className="shrink-0 self-center px-2 py-1 font-mono text-xs font-bold text-[#9C968C] transition-colors hover:text-[#F2EDE4]"
             >
               Skip &gt;&gt;
             </button>
@@ -250,36 +250,36 @@ export function WarmupScreen({ onComplete, onSkip }: WarmupScreenProps) {
                 }}
                 placeholder="e.g. Bats, Night..."
                 aria-label="Type 1 to 3 words connecting Batman and Vampire"
-                className={`min-w-0 flex-1 border-2 bg-[#07120F] px-3.5 py-2.5 font-mono text-base font-bold tracking-[0.04em] text-[#F4F6FA] uppercase placeholder:normal-case placeholder:font-normal placeholder:text-[#9BB0A8]/70 focus:outline-none ${
+                className={`min-w-0 flex-1 border bg-[#191715] px-3.5 py-2.5 font-mono text-base font-bold tracking-[0.04em] text-[#F2EDE4] uppercase placeholder:normal-case placeholder:font-normal placeholder:text-[#6E6961] focus:outline-none ${
                   validationError
-                    ? "border-[#FF4757] focus:border-[#FF4757]"
-                    : "border-[var(--theme-border)] focus:border-[#F4C95D]"
+                    ? "border-[#FF4D5E] focus:border-[#FF4D5E]"
+                    : "border-[#302C28] focus:border-[#E0AF4B]"
                 }`}
               />
               <button
                 type="submit"
-                className="pixel-btn shrink-0 border-[#F4C95D] bg-[#F4C95D] px-3.5 font-pixel text-[9px] text-[#081210] uppercase"
+                className="btn-brass shrink-0 px-3.5 font-pixel text-[9px] uppercase"
               >
                 CONNECT &gt;&gt;
               </button>
             </div>
 
             {validationError ? (
-              <p role="alert" className="px-0.5 font-mono text-xs font-bold text-[#FF4757]">
+              <p role="alert" className="px-0.5 font-mono text-xs font-bold text-[#FF4D5E]">
                 ⚠ {validationError}
               </p>
             ) : (
-              /* Zero-Stuck Hint Chips */
+              /* Zero-Stuck Hint Chips (Quiet Stone) */
               <div className="flex flex-wrap items-center gap-2 px-0.5 font-mono text-xs">
-                <span className="text-[#9BB0A8]">Stuck? Try:</span>
+                <span className="text-[#9C968C]">Stuck? Try:</span>
                 {["BATS", "NIGHT"].map((hint) => (
                   <button
                     key={hint}
                     type="button"
                     onClick={() => handleHintTap(hint)}
-                    className="border-2 border-[var(--theme-border)] bg-[#081210] px-2.5 py-1 text-[11px] font-bold text-[#F4C95D] transition-colors hover:border-[#F4C95D]"
+                    className="btn-stone px-2.5 py-1 text-[11px] font-bold"
                   >
-                    [ {hint} ]
+                    {hint}
                   </button>
                 ))}
               </div>
@@ -291,7 +291,7 @@ export function WarmupScreen({ onComplete, onSkip }: WarmupScreenProps) {
               {/* Awarded Tier Badge */}
               <div className="flex items-center justify-between gap-2">
                 <span
-                  className="inline-flex items-center gap-1.5 border-2 px-2.5 py-1 font-pixel text-[9px] uppercase"
+                  className="inline-flex items-center gap-1.5 border px-2.5 py-1 font-pixel text-[9px] uppercase"
                   style={{
                     color: tierCfg.color,
                     borderColor: tierCfg.color,
@@ -300,37 +300,37 @@ export function WarmupScreen({ onComplete, onSkip }: WarmupScreenProps) {
                 >
                   {result.evalData.score} PTS — {tierCfg.label}!
                 </span>
-                <span className="font-mono text-[10px] font-bold text-[#00F59B] uppercase">
+                <span className="font-mono text-[10px] font-bold text-[#9C968C] uppercase">
                   WARM-UP CLEARED ✓
                 </span>
               </div>
 
               {/* 2-Line Teaching Card */}
               <div className="space-y-1.5 font-mono text-xs leading-relaxed sm:text-sm">
-                <p className="font-bold text-[#F4F6FA]">
+                <p className="font-bold text-[#F2EDE4]">
                   {result.evalData.feedback}
                 </p>
-                <p className="text-[#9BB0A8]">
+                <p className="text-[#9C968C]">
                   Obvious links ={" "}
-                  <span className="font-bold text-[#F4F6FA]">15–40 pts</span>.
+                  <span className="font-bold text-[#F2EDE4]">15–40 pts</span>.
                   Clever leaps like{" "}
-                  <span className="font-bold text-[#FFB800]">
+                  <span className="font-bold text-[#F5B73B]">
                     &apos;NOCTURNAL&apos;
                   </span>{" "}
                   ={" "}
-                  <span className="font-bold text-[#00F59B]">90–100 pts</span>.
+                  <span className="font-bold text-[#00E896]">90–100 pts</span>.
                   Ready for the 25s clock?
                 </p>
               </div>
 
-              {/* Massive Gold Primary CTA */}
+              {/* ONE Dominant Matte Brass Primary CTA */}
               <button
                 type="button"
                 onClick={() => {
                   soundEngine.unlock();
                   onComplete();
                 }}
-                className="pixel-btn flex w-full items-center justify-between border-[#F4C95D] bg-[#F4C95D] px-4 py-3.5 font-pixel text-[10px] text-[#081210] uppercase sm:text-xs"
+                className="btn-brass flex w-full items-center justify-between px-4 py-3.5 font-pixel text-[10px] uppercase sm:text-xs"
               >
                 <span>▶ PLAY TODAY&apos;S 5 ROUNDS</span>
                 <span>&gt;&gt;</span>

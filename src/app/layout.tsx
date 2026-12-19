@@ -17,9 +17,9 @@ const spaceMono = Space_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "BRIDGE — 16-Bit Daily Lateral-Thinking Arcade",
+  title: "BRIDGE — Daily Lateral-Thinking Game",
   description:
-    "Connect two unrelated ideas in 1–3 words. Deeper links score higher. 5 daily spans + 124,750+ endless procedural pairs.",
+    "Connect two unrelated ideas in 1–3 words. Deeper links score higher. 5 daily rounds + 126,756 endless pairs.",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
@@ -32,7 +32,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
-  themeColor: "#0A221B",
+  themeColor: "#161513",
 };
 
 export default function RootLayout({
@@ -45,7 +45,7 @@ export default function RootLayout({
       lang="en"
       className={`${pressStart2P.variable} ${spaceMono.variable} dark h-full antialiased`}
     >
-      <body className="min-h-dvh flex flex-col bg-[#0A221B] text-[#F4F6FA] font-mono selection:bg-[#F4C95D]/30 selection:text-[#F4F6FA] overflow-x-hidden">
+      <body className="min-h-dvh flex flex-col bg-[#161513] text-[#F2EDE4] font-mono selection:bg-[#E0AF4B]/30 selection:text-[#F2EDE4] overflow-x-hidden">
         {children}
       </body>
     </html>

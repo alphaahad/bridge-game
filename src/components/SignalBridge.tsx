@@ -86,10 +86,10 @@ function getConceptTextSize(word: string): string {
     .trim()
     .split(/\s+/)
     .reduce((max, t) => Math.max(max, t.length), 0);
-  if (longestToken >= 13) return "text-[10px] tracking-tight sm:text-xs";
-  if (longestToken >= 10) return "text-[11px] tracking-tight sm:text-sm";
+  if (longestToken >= 13) return "text-[9.5px] tracking-tighter sm:text-xs";
+  if (longestToken >= 10) return "text-[10.5px] tracking-tight sm:text-sm";
   if (longestToken >= 8) return "text-xs tracking-[0.01em] sm:text-sm";
-  return "text-sm tracking-[0.03em] sm:text-base";
+  return "text-sm tracking-[0.02em] sm:text-base";
 }
 
 export function SignalBridge({
@@ -114,8 +114,8 @@ export function SignalBridge({
       : state === "broken"
         ? SIGNAL_TIERS.BROKEN.color
         : state === "evaluating"
-          ? "#00F0FF"
-          : "var(--theme-accent)";
+          ? "#E0AF4B"
+          : "#6E6961";
 
   const showBurst =
     state === "connected" && (tier === "DEEP_CUT" || tier === "GENIUS");
@@ -125,22 +125,19 @@ export function SignalBridge({
     state === "connected"
       ? {
           borderColor: tierConfig.color,
-          boxShadow: `0 0 22px -6px ${tierConfig.glow}, 0 4px 0 rgba(0,0,0,0.65)`,
+          boxShadow: `0 0 18px -6px ${tierConfig.glow}`,
         }
       : state === "broken"
         ? {
             borderColor: SIGNAL_TIERS.BROKEN.color,
-            boxShadow: `0 0 24px -6px ${SIGNAL_TIERS.BROKEN.glow}, 0 4px 0 rgba(0,0,0,0.65)`,
+            boxShadow: `0 0 18px -6px ${SIGNAL_TIERS.BROKEN.glow}`,
           }
         : state === "evaluating"
           ? {
-              borderColor: "#00F0FF",
-              boxShadow:
-                "0 0 18px -6px rgba(0, 240, 255, 0.45), 0 4px 0 rgba(0,0,0,0.65)",
+              borderColor: "#4E4840",
             }
           : {
-              borderColor: "var(--theme-border)",
-              boxShadow: "0 4px 0 rgba(0,0,0,0.6)",
+              borderColor: "#302C28",
             };
 
   return (
@@ -154,14 +151,13 @@ export function SignalBridge({
         state === "connected" || state === "broken" ? tierConfig.tier : undefined
       }
     >
-      {/* Top 16-bit Arcade Status Telemetry */}
-      <div className="mb-2 flex items-center justify-between px-0.5 font-pixel text-[8px] tracking-[0.08em] text-[#9BB0A8] uppercase sm:text-[9px]">
+      {/* Top Console Status Strip */}
+      <div className="mb-2 flex items-center justify-between px-0.5 font-pixel text-[8px] tracking-[0.08em] text-[#6E6961] uppercase sm:text-[9px]">
         <span className="flex items-center gap-1.5">
           <span
-            className="inline-block h-2 w-2 transition-colors duration-200"
+            className="inline-block h-1.5 w-1.5 transition-colors duration-200"
             style={{
               backgroundColor: activeColor,
-              boxShadow: state !== "idle" ? `0 0 8px ${activeColor}` : "none",
             }}
           />
           P1
@@ -173,8 +169,8 @@ export function SignalBridge({
               state === "connected" || state === "broken"
                 ? activeColor
                 : state === "evaluating"
-                  ? "#00F0FF"
-                  : "var(--theme-accent)",
+                  ? "#E0AF4B"
+                  : "#9C968C",
           }}
         >
           {state === "idle" && "BRIDGE OPEN"}
@@ -185,30 +181,29 @@ export function SignalBridge({
         <span>P2</span>
       </div>
 
-      {/* 16-Bit Pixel Bridge Assembly */}
-      <div className="relative grid grid-cols-[minmax(0,1.12fr)_minmax(96px,1.08fr)_minmax(0,1.12fr)] items-center gap-0">
+      {/* 16-Bit Pixel Bridge Assembly (360px-safe grid proportions) */}
+      <div className="relative grid grid-cols-[minmax(0,1.16fr)_minmax(84px,1fr)_minmax(0,1.16fr)] items-center gap-0">
         {/* LEFT PIXEL CONCEPT BLOCK */}
         <div
-          className={`relative z-10 flex flex-col justify-center border-2 bg-[#081210]/90 transition-all duration-300 ${
+          className={`relative z-10 flex flex-col justify-center border bg-[#191715] transition-all duration-300 ${
             compact
-              ? "min-h-[60px] px-2 py-2"
-              : "min-h-[72px] px-2.5 py-2.5 sm:min-h-[82px] sm:px-3.5"
+              ? "min-h-[58px] px-1.5 py-2 sm:px-2.5"
+              : "min-h-[70px] px-2 py-2.5 sm:min-h-[80px] sm:px-3.5"
           }`}
           style={nodeBorderStyle}
         >
-          {/* Stepped 16-bit corner pixel rivets */}
-          <span className="pointer-events-none absolute top-1 left-1 h-1.5 w-1.5 bg-white/20" />
-          <span className="pointer-events-none absolute bottom-1 left-1 h-1.5 w-1.5 bg-white/20" />
+          {/* Subtle corner rivets */}
+          <span className="pointer-events-none absolute top-1 left-1 h-1 w-1 bg-[#36322D]" />
+          <span className="pointer-events-none absolute bottom-1 left-1 h-1 w-1 bg-[#36322D]" />
           {/* Right pixel anchor socket */}
           <span
-            className="pointer-events-none absolute top-1/2 -right-[6px] h-3 w-3 -translate-y-1/2 border-2 border-[#081210] transition-colors duration-300"
+            className="pointer-events-none absolute top-1/2 -right-[5px] h-2.5 w-2.5 -translate-y-1/2 border border-[#161513] transition-colors duration-300"
             style={{
               backgroundColor: activeColor,
-              boxShadow: state !== "idle" ? `0 0 10px ${activeColor}` : "none",
             }}
           />
           <span
-            className={`break-normal text-center font-mono font-bold leading-tight text-[#F4F6FA] uppercase ${getConceptTextSize(leftWord)}`}
+            className={`break-normal text-center font-mono font-bold leading-tight text-[#F2EDE4] uppercase ${getConceptTextSize(leftWord)}`}
           >
             {leftWord}
           </span>
@@ -245,33 +240,19 @@ export function SignalBridge({
             {/* Left & Right 16-Bit Pixel Suspension Towers */}
             <g>
               {/* Left Tower */}
-              <rect x="4" y="14" width="12" height="64" fill="#1E2B2A" />
-              <rect x="6" y="14" width="8" height="64" fill="#2E4442" />
-              <rect x="2" y="10" width="16" height="6" fill="#3F5E5A" />
-              <rect
-                x="8"
-                y="6"
-                width="4"
-                height="4"
-                fill={activeColor}
-                filter={`url(#px-glow-${uid})`}
-              />
+              <rect x="4" y="14" width="12" height="64" fill="#211F1C" />
+              <rect x="6" y="14" width="8" height="64" fill="#36322D" />
+              <rect x="2" y="10" width="16" height="6" fill="#4E4840" />
+              <rect x="8" y="6" width="4" height="4" fill={activeColor} />
 
               {/* Right Tower */}
-              <rect x="224" y="14" width="12" height="64" fill="#1E2B2A" />
-              <rect x="226" y="14" width="8" height="64" fill="#2E4442" />
-              <rect x="222" y="10" width="16" height="6" fill="#3F5E5A" />
-              <rect
-                x="228"
-                y="6"
-                width="4"
-                height="4"
-                fill={activeColor}
-                filter={`url(#px-glow-${uid})`}
-              />
+              <rect x="224" y="14" width="12" height="64" fill="#211F1C" />
+              <rect x="226" y="14" width="8" height="64" fill="#36322D" />
+              <rect x="222" y="10" width="16" height="6" fill="#4E4840" />
+              <rect x="228" y="6" width="4" height="4" fill={activeColor} />
             </g>
 
-            {/* STATE 1: IDLE (Blinking dashed pixel bricks) */}
+            {/* STATE 1: IDLE (Subtle dashed pixel bricks) */}
             {state === "idle" && (
               <g className="animate-bridge-idle">
                 {LEFT_CABLE_PIXELS.map((p, idx) => (
@@ -281,8 +262,8 @@ export function SignalBridge({
                     y={p.y}
                     width="6"
                     height="3"
-                    fill="#4A6B62"
-                    fillOpacity="0.65"
+                    fill="#4E4840"
+                    fillOpacity="0.6"
                   />
                 ))}
                 {RIGHT_CABLE_PIXELS.map((p, idx) => (
@@ -292,8 +273,8 @@ export function SignalBridge({
                     y={p.y}
                     width="6"
                     height="3"
-                    fill="#4A6B62"
-                    fillOpacity="0.65"
+                    fill="#4E4840"
+                    fillOpacity="0.6"
                   />
                 ))}
                 {/* Dashed pixel deck */}
@@ -302,15 +283,15 @@ export function SignalBridge({
                   y1="52"
                   x2="224"
                   y2="52"
-                  stroke="var(--theme-accent)"
-                  strokeWidth="6"
+                  stroke="#6E6961"
+                  strokeWidth="5"
                   strokeDasharray="10 8"
                   className="animate-bridge-dash"
                 />
               </g>
             )}
 
-            {/* STATE 2: EVALUATING (Zipping 16-bit cyber pixel energy bolt) */}
+            {/* STATE 2: EVALUATING (Zipping Matte Brass energy bolt) */}
             {state === "evaluating" && (
               <g>
                 {LEFT_CABLE_PIXELS.map((p, idx) => (
@@ -320,8 +301,8 @@ export function SignalBridge({
                     y={p.y}
                     width="6"
                     height="3"
-                    fill="#00F0FF"
-                    fillOpacity="0.45"
+                    fill="#E0AF4B"
+                    fillOpacity="0.4"
                   />
                 ))}
                 {RIGHT_CABLE_PIXELS.map((p, idx) => (
@@ -331,23 +312,21 @@ export function SignalBridge({
                     y={p.y}
                     width="6"
                     height="3"
-                    fill="#00F0FF"
-                    fillOpacity="0.45"
+                    fill="#E0AF4B"
+                    fillOpacity="0.4"
                   />
                 ))}
-                {/* Dark pixel rail */}
-                <rect x="16" y="49" width="208" height="6" fill="#112228" />
-                {/* Fast zipping pixel light bolt */}
+                <rect x="16" y="49" width="208" height="6" fill="#191715" />
                 <g className="animate-bridge-packet">
                   <rect
                     x="94"
                     y="47"
                     width="52"
                     height="10"
-                    fill="#00F0FF"
+                    fill="#E0AF4B"
                     filter={`url(#px-glow-${uid})`}
                   />
-                  <rect x="108" y="49" width="24" height="6" fill="#FFFFFF" />
+                  <rect x="108" y="49" width="24" height="6" fill="#F2EDE4" />
                 </g>
               </g>
             )}
@@ -527,7 +506,7 @@ export function SignalBridge({
 
           {/* CENTER 16-BIT IDLE PROMPT (e.g. [ TYPE YOUR LINK ] on Warm-Up) */}
           {state === "idle" && idlePrompt && (
-            <div className="animate-bridge-idle pointer-events-none absolute z-20 border-2 border-[#F4C95D] bg-[#081210]/95 px-2 py-1 font-pixel text-[7px] text-[#F4C95D] uppercase shadow-[0_3px_0_rgba(0,0,0,0.85)] sm:text-[8px]">
+            <div className="animate-bridge-idle pointer-events-none absolute z-20 border border-[#4E4840] bg-[#161513] px-2 py-1 font-pixel text-[7px] text-[#E0AF4B] uppercase sm:text-[8px]">
               {idlePrompt}
             </div>
           )}
@@ -536,18 +515,18 @@ export function SignalBridge({
           {state === "connected" && bridgeWord && (
             <div
               key={`pill-${bridgeWord}-${tier}`}
-              className="animate-pill-stamp pointer-events-none absolute z-20 max-w-[148px] sm:max-w-[184px]"
+              className="animate-pill-stamp pointer-events-none absolute z-20 max-w-[144px] sm:max-w-[184px]"
             >
               <div
-                className="flex flex-col items-center border-2 px-2.5 py-1 text-center"
+                className="flex flex-col items-center border px-2.5 py-1 text-center"
                 style={{
-                  backgroundColor: "#081210",
+                  backgroundColor: "#161513",
                   borderColor: tierConfig.color,
-                  boxShadow: `0 0 22px -4px ${tierConfig.glow}, 0 3px 0 rgba(0,0,0,0.8)`,
+                  boxShadow: `0 0 18px -4px ${tierConfig.glow}, 0 2px 0 rgba(0,0,0,0.75)`,
                 }}
               >
                 <span
-                  className="font-mono text-[11px] font-bold leading-tight tracking-[0.06em] uppercase sm:text-xs"
+                  className="font-mono text-[11px] font-bold leading-tight tracking-[0.04em] uppercase sm:text-xs"
                   style={{ color: tierConfig.color }}
                 >
                   {bridgeWord}
@@ -557,7 +536,7 @@ export function SignalBridge({
           )}
 
           {state === "evaluating" && (
-            <div className="pointer-events-none absolute z-20 border-2 border-[#00F0FF] bg-[#081210] px-2 py-0.5 font-pixel text-[8px] text-[#00F0FF] uppercase shadow-[0_3px_0_rgba(0,0,0,0.8)]">
+            <div className="pointer-events-none absolute z-20 border border-[#4E4840] bg-[#161513] px-2 py-0.5 font-pixel text-[8px] text-[#E0AF4B] uppercase">
               SYNC
             </div>
           )}
@@ -565,7 +544,7 @@ export function SignalBridge({
           {state === "broken" && (
             <div
               key={`broken-${bridgeWord ?? "snap"}`}
-              className="animate-pill-stamp pointer-events-none absolute z-20 border-2 border-[#FF4757] bg-[#081210] px-2.5 py-1 font-pixel text-[8px] text-[#FF4757] uppercase shadow-[0_3px_0_rgba(0,0,0,0.85)]"
+              className="animate-pill-stamp pointer-events-none absolute z-20 border border-[#FF4D5E] bg-[#161513] px-2.5 py-1 font-pixel text-[8px] text-[#FF4D5E] uppercase"
             >
               {bridgeWord ? `${bridgeWord} ✕` : "SNAP!"}
             </div>
@@ -574,26 +553,25 @@ export function SignalBridge({
 
         {/* RIGHT PIXEL CONCEPT BLOCK */}
         <div
-          className={`relative z-10 flex flex-col justify-center border-2 bg-[#081210]/90 transition-all duration-300 ${
+          className={`relative z-10 flex flex-col justify-center border bg-[#191715] transition-all duration-300 ${
             compact
-              ? "min-h-[60px] px-2 py-2"
-              : "min-h-[72px] px-2.5 py-2.5 sm:min-h-[82px] sm:px-3.5"
+              ? "min-h-[58px] px-1.5 py-2 sm:px-2.5"
+              : "min-h-[70px] px-2 py-2.5 sm:min-h-[80px] sm:px-3.5"
           }`}
           style={nodeBorderStyle}
         >
-          {/* Stepped 16-bit corner pixel rivets */}
-          <span className="pointer-events-none absolute top-1 right-1 h-1.5 w-1.5 bg-white/20" />
-          <span className="pointer-events-none absolute right-1 bottom-1 h-1.5 w-1.5 bg-white/20" />
+          {/* Subtle corner rivets */}
+          <span className="pointer-events-none absolute top-1 right-1 h-1 w-1 bg-[#36322D]" />
+          <span className="pointer-events-none absolute right-1 bottom-1 h-1 w-1 bg-[#36322D]" />
           {/* Left pixel anchor socket */}
           <span
-            className="pointer-events-none absolute top-1/2 -left-[6px] h-3 w-3 -translate-y-1/2 border-2 border-[#081210] transition-colors duration-300"
+            className="pointer-events-none absolute top-1/2 -left-[5px] h-2.5 w-2.5 -translate-y-1/2 border border-[#161513] transition-colors duration-300"
             style={{
               backgroundColor: activeColor,
-              boxShadow: state !== "idle" ? `0 0 10px ${activeColor}` : "none",
             }}
           />
           <span
-            className={`break-normal text-center font-mono font-bold leading-tight text-[#F4F6FA] uppercase ${getConceptTextSize(rightWord)}`}
+            className={`break-normal text-center font-mono font-bold leading-tight text-[#F2EDE4] uppercase ${getConceptTextSize(rightWord)}`}
           >
             {rightWord}
           </span>

@@ -1,33 +1,38 @@
 @import "tailwindcss";
 
 :root {
-  /* Dynamic 16-Bit Category Theme Defaults (Emerald Vault) */
-  --theme-bg: #0A221B;
-  --theme-panel: #13382C;
-  --theme-border: #255C49;
-  --theme-accent: #F4C95D;
-  --theme-accent-alt: #00F59B;
-  --theme-glow: rgba(244, 201, 93, 0.35);
+  /* Console Graphite Base Theme (90 / 8 / 2 Restraint) */
+  --theme-bg: #161513;
+  --theme-panel: #211F1C;
+  --theme-well: #191715;
+  --theme-border: #36322D;
+  --theme-border-hover: #4E4840;
+  --theme-well-border: #302C28;
+  --theme-accent: #E0AF4B;
+  --theme-accent-hover: #EBC062;
+  --theme-accent-alt: #00E896;
+  --theme-glow: rgba(224, 175, 75, 0.08);
 
-  /* Text Surfaces */
-  --text-chalk: #F4F6FA;
-  --text-steel: #9BB0A8;
+  /* Typography Surfaces */
+  --text-bone: #F2EDE4;
+  --text-pewter: #9C968C;
+  --text-dim: #6E6961;
 
-  /* 6 Signal Tier Colors */
-  --signal-broken: #FF4757;
+  /* 6 Vivid Score Tier Signals (Used ONLY on Reveal) */
+  --signal-broken: #FF4D5E;
   --signal-surface: #94A3B8;
   --signal-solid: #38BDF8;
   --signal-sharp: #A855F7;
-  --signal-deep-cut: #FFB800;
-  --signal-genius: #00F59B;
+  --signal-deep-cut: #F5B73B;
+  --signal-genius: #00E896;
 }
 
 @theme inline {
   --color-obsidian: var(--theme-bg);
   --color-carbon: var(--theme-panel);
   --color-hardware-border: var(--theme-border);
-  --color-chalk: var(--text-chalk);
-  --color-steel: var(--text-steel);
+  --color-chalk: var(--text-bone);
+  --color-steel: var(--text-pewter);
 
   --color-signal-broken: var(--signal-broken);
   --color-signal-surface: var(--signal-surface);
@@ -46,17 +51,17 @@
   font-family: var(--font-press-start), monospace;
 }
 
-/* Dynamic 16-Bit Arcade Board Background with smooth 300ms theme transitions */
+/* Console Graphite Canvas — barely-there warm bone dot grid + smooth 300ms theme shift */
 .bg-arcade-board {
   background-color: var(--theme-bg);
   background-image:
-    radial-gradient(rgba(244, 246, 250, 0.08) 1px, transparent 1px),
-    radial-gradient(circle at 50% 0%, var(--theme-glow) 0%, transparent 58%);
-  background-size: 16px 16px, 100% 100%;
+    radial-gradient(rgba(242, 237, 228, 0.035) 1px, transparent 1px),
+    radial-gradient(circle at 50% 0%, var(--theme-glow) 0%, transparent 56%);
+  background-size: 18px 18px, 100% 100%;
   transition: background-color 300ms ease, color 300ms ease;
 }
 
-/* Very Faint 2% CRT Scanline Overlay */
+/* Subtle 1.5% CRT Scanline Overlay */
 .crt-scanlines {
   position: fixed;
   inset: 0;
@@ -64,63 +69,104 @@
   pointer-events: none;
   background-image: repeating-linear-gradient(
     0deg,
-    rgba(0, 0, 0, 0.02) 0px,
-    rgba(0, 0, 0, 0.02) 1px,
+    rgba(0, 0, 0, 0.015) 0px,
+    rgba(0, 0, 0, 0.015) 1px,
     transparent 1px,
     transparent 3px
   );
 }
 
-/* Crisp Stepped 16-Bit Pixel Card */
+/* Anodized Stone Card — crisp 1px border, zero neon glow */
 .pixel-card {
   background-color: var(--theme-panel);
-  border: 2px solid var(--theme-border);
+  border: 1px solid var(--theme-border);
   box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.08),
-    inset 0 -2px 0 rgba(0, 0, 0, 0.35),
-    0 4px 0 rgba(0, 0, 0, 0.55);
+    inset 0 1px 0 rgba(242, 237, 228, 0.04),
+    0 2px 0 rgba(0, 0, 0, 0.45);
   transition:
     background-color 300ms ease,
-    border-color 300ms ease,
-    box-shadow 300ms ease;
-}
-
-/* Tactile 3D Pixel Button — depresses physically on press */
-.pixel-btn {
-  border-width: 2px;
-  border-style: solid;
-  box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.22),
-    0 4px 0 rgba(0, 0, 0, 0.65);
-  transition:
-    transform 80ms ease,
-    box-shadow 80ms ease,
-    filter 150ms ease,
-    background-color 200ms ease,
     border-color 200ms ease;
 }
 
-.pixel-btn:hover:not(:disabled) {
-  filter: brightness(1.08);
+/* Recessed Hardware Well (Inputs, Concept Nodes, Sub-Panels) */
+.console-well {
+  background-color: var(--theme-well);
+  border: 1px solid var(--theme-well-border);
+}
+
+/* Primary Matte Brass CTA Button (Strict 1-per-screen dominant accent) */
+.btn-brass {
+  background-color: #E0AF4B;
+  border: 1px solid #E0AF4B;
+  color: #161513;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 3px 0 rgba(0, 0, 0, 0.55);
+  transition:
+    transform 80ms ease,
+    box-shadow 80ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.btn-brass:hover:not(:disabled) {
+  background-color: #EBC062;
+  border-color: #EBC062;
+}
+
+.btn-brass:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.55);
+}
+
+/* Quiet Anodized Stone Secondary Button */
+.btn-stone {
+  background-color: #282521;
+  border: 1px solid #3E3A34;
+  color: #F2EDE4;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+  transition:
+    transform 80ms ease,
+    box-shadow 80ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.btn-stone:hover:not(:disabled) {
+  background-color: #322E29;
+  border-color: #4E4840;
+}
+
+.btn-stone:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 rgba(0, 0, 0, 0.45);
+}
+
+/* Tactile 3D Button Helper (subtle matte depth, zero neon) */
+.pixel-btn {
+  border-width: 1px;
+  border-style: solid;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.5);
+  transition:
+    transform 80ms ease,
+    box-shadow 80ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease;
 }
 
 .pixel-btn:active:not(:disabled) {
-  transform: translateY(3px);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 1px 0 rgba(0, 0, 0, 0.65);
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
 }
 
 /* Legacy alias kept for compatibility */
 .hardware-card {
   background-color: var(--theme-panel);
-  border: 2px solid var(--theme-border);
-  box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.07),
-    0 4px 0 rgba(0, 0, 0, 0.55);
+  border: 1px solid var(--theme-border);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
   transition:
     background-color 300ms ease,
-    border-color 300ms ease;
+    border-color 200ms ease;
 }
 
 /* iOS Safari focus zoom safeguard: enforce >= 16px on all text inputs */
@@ -136,10 +182,10 @@ input:not([type]) {
 
 @keyframes bridge-idle-pulse {
   0%, 100% {
-    opacity: 0.45;
+    opacity: 0.48;
   }
   50% {
-    opacity: 0.95;
+    opacity: 0.88;
   }
 }
 
@@ -175,10 +221,10 @@ input:not([type]) {
 
 @keyframes bridge-shake-180 {
   0% { transform: translateX(0); }
-  20% { transform: translateX(-7px); }
-  40% { transform: translateX(6px); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(5px); }
   60% { transform: translateX(-4px); }
-  80% { transform: translateX(3px); }
+  80% { transform: translateX(2px); }
   100% { transform: translateX(0); }
 }
 
@@ -218,11 +264,11 @@ input:not([type]) {
 @keyframes bridge-pill-stamp {
   0% {
     opacity: 0;
-    transform: scale(0.82) translateY(-4px);
+    transform: scale(0.84) translateY(-3px);
   }
   70% {
     opacity: 1;
-    transform: scale(1.05) translateY(0);
+    transform: scale(1.03) translateY(0);
   }
   100% {
     opacity: 1;
@@ -236,7 +282,7 @@ input:not([type]) {
     transform: translate(0, 0) scale(1);
   }
   75% {
-    opacity: 0.95;
+    opacity: 0.9;
   }
   100% {
     opacity: 0;
@@ -249,16 +295,16 @@ input:not([type]) {
     opacity: 1;
   }
   50% {
-    opacity: 0.3;
+    opacity: 0.35;
   }
 }
 
 .animate-bridge-idle {
-  animation: bridge-idle-pulse 2.6s ease-in-out infinite;
+  animation: bridge-idle-pulse 2.8s ease-in-out infinite;
 }
 
 .animate-bridge-dash {
-  animation: bridge-dash-flow 1.4s linear infinite;
+  animation: bridge-dash-flow 1.5s linear infinite;
 }
 
 .animate-bridge-packet {
@@ -294,5 +340,5 @@ input:not([type]) {
 }
 
 .animate-signal-led {
-  animation: signal-led-blink 1.6s steps(2, end) infinite;
+  animation: signal-led-blink 2s ease-in-out infinite;
 }

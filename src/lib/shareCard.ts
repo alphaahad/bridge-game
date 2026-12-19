@@ -113,16 +113,16 @@ export async function generateAndShareCard(
   ctx.fillStyle = topGlow;
   ctx.fillRect(0, 0, W, H);
 
-  // Subtle retro dot-matrix overlay
-  ctx.fillStyle = "rgba(244, 246, 250, 0.09)";
+  // Subtle warm-bone dot-matrix overlay
+  ctx.fillStyle = "rgba(242, 237, 228, 0.045)";
   for (let x = 28; x < W; x += 32) {
     for (let y = 28; y < H; y += 32) {
-      ctx.fillRect(x, y, 3, 3);
+      ctx.fillRect(x, y, 2, 2);
     }
   }
 
-  // Faint 2% CRT scanlines
-  ctx.fillStyle = "rgba(0, 0, 0, 0.02)";
+  // Faint 1.5% CRT scanlines
+  ctx.fillStyle = "rgba(0, 0, 0, 0.015)";
   for (let y = 0; y < H; y += 6) {
     ctx.fillRect(0, y, W, 2);
   }
@@ -277,17 +277,17 @@ export async function generateAndShareCard(
     ctx.shadowBlur = 0;
 
     // Left Concept Node
-    drawPixelFrame(ctx, leftX, nodeY, nodeW, nodeH, "#081210", theme.border, 4);
+    drawPixelFrame(ctx, leftX, nodeY, nodeW, nodeH, theme.well, theme.border, 4);
     const leftFontSize = best.pair.left.length >= 12 ? 18 : best.pair.left.length >= 9 ? 21 : 24;
-    ctx.fillStyle = "#F4F6FA";
+    ctx.fillStyle = "#F2EDE4";
     ctx.font = `700 ${leftFontSize}px "Space Mono", monospace`;
     ctx.textAlign = "center";
     ctx.fillText(best.pair.left, leftX + nodeW / 2, nodeY + 70);
 
     // Right Concept Node
-    drawPixelFrame(ctx, rightX, nodeY, nodeW, nodeH, "#081210", theme.border, 4);
+    drawPixelFrame(ctx, rightX, nodeY, nodeW, nodeH, theme.well, theme.border, 4);
     const rightFontSize = best.pair.right.length >= 12 ? 18 : best.pair.right.length >= 9 ? 21 : 24;
-    ctx.fillStyle = "#F4F6FA";
+    ctx.fillStyle = "#F2EDE4";
     ctx.font = `700 ${rightFontSize}px "Space Mono", monospace`;
     ctx.fillText(best.pair.right, rightX + nodeW / 2, nodeY + 70);
 
@@ -312,7 +312,7 @@ export async function generateAndShareCard(
     const pillX = W / 2 - pillW / 2;
     const pillY = nodeY + nodeH / 2 - pillH / 2;
 
-    drawPixelFrame(ctx, pillX, pillY, pillW, pillH, "#081210", bestCfg.color, 4);
+    drawPixelFrame(ctx, pillX, pillY, pillW, pillH, theme.well, bestCfg.color, 4);
     ctx.fillStyle = bestCfg.color;
     ctx.textAlign = "center";
     ctx.fillText(pillWord, W / 2, pillY + pillH / 2 + Math.round(pillFontSize * 0.36));
