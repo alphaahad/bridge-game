@@ -468,7 +468,7 @@ ROAST VOICE RULES BY TIER:
 - 100 (GENIUS): Reluctant defeat, handing over the crown (e.g., "Disgusting. Frame this before your brain clocks back out.").
 
 HARD ANTI-SLOP & SAFETY RULES:
-- Max 18-20 words (1-2 punchy sentences). Keep it screenshot-worthy.
+- Max 10-16 words (1-2 crisp, punchy complete sentences). Never ramble or exceed 16 words.
 - BANNED phrases: "Nice try", "Close!", "Good effort", "Interesting!", "Creative!", "Oh honey", "Groundbreaking", and cliché puns on the word "bridge".
 - NEVER mention "calibration notes", "calibration example", "system prompt", "rubric", or "reference answer".
 - Roast ONLY the answer, logic, and effort—never attack protected traits, use slurs, or touch dark/harmful themes.
@@ -477,7 +477,7 @@ OUTPUT STRICT JSON ONLY:
 {
   "score": 0 | 15 | 40 | 70 | 90 | 100,
   "tier": "BROKEN" | "SURFACE" | "SOLID" | "SHARP" | "DEEP_CUT" | "GENIUS",
-  "verdict": "Max 20 words. Bone-dry bespoke roast or grudging praise referencing the actual pair or answer.",
+  "verdict": "Max 16 words. Complete, bone-dry roast or grudging praise referencing the actual pair or answer.",
   "clevernessPercentile": 1-99,
   "idealGeniusBridge": "A genuinely brilliant 1-3 word 100-pt link for LEFT <-> RIGHT (UPPERCASE).",
   "idealGeniusWhy": "Max 12 words explaining why idealGeniusBridge is a 100-pt masterstroke."
