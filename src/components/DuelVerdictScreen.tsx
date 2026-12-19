@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from "react";
 import type { DuelPayload } from "@/lib/duel";
 import type { RoundResult } from "@/components/ActivePlayStage";
-import type { PaywallTrigger } from "@/components/PaywallModal";
+import type { PendingPaywallAction } from "@/components/PaywallModal";
 import { SIGNAL_TIERS } from "@/lib/signals";
 import { ARCADE_THEMES } from "@/lib/themes";
 import { calculateTopPercent } from "@/data/percentiles";
@@ -15,7 +15,7 @@ interface DuelVerdictScreenProps {
   guestResults: RoundResult[];
   streak: number;
   hasPass: boolean;
-  onOpenPaywall: (trigger: PaywallTrigger, hostName?: string) => void;
+  onOpenPaywall: (action: PendingPaywallAction) => void;
   onStartRematch: () => void;
   onPlayDaily: () => void;
   onResetDemo: () => void;
@@ -149,7 +149,10 @@ export function DuelVerdictScreen({
               if (hasPass) {
                 onStartRematch();
               } else {
-                onOpenPaywall("duel_rematch", duel.hostName);
+                onOpenPaywall({
+                  trigger: "duel_rematch",
+                  hostName: duel.hostName,
+                });
               }
             }}
             className="pixel-btn flex w-full items-center justify-center border-[#F4C95D] bg-[#F4C95D] px-4 py-3.5 font-pixel text-[9px] text-[#081210] uppercase sm:text-[10px]"

@@ -175,40 +175,55 @@ export function themeToConceptCategories(
  * Procedural Pair Generator for Endless Rush & 6 Category Cartridges.
  * - Favors cross-category collisions in "mix" / "daily" mode for maximum lateral comedy.
  * - Tracks seen pair hashes via excludeHashes so players never see repeats.
+ * - Optionally deduplicates individual concept strings via excludeWords so no word
+ *   ever appears twice in the same 5-span run.
  */
 export function drawRandomPair(
   category: ThemeCategoryId | "mix" = "mix",
-  excludeHashes: Set<string> = new Set()
+  excludeHashes: Set<string> = new Set(),
+  excludeWords: Set<string> = new Set()
 ): BridgePair {
   const allowedCats = themeToConceptCategories(category);
-  const pool =
+  const basePool =
     category === "mix" || category === "daily"
       ? ALL_CONCEPTS
       : ALL_CONCEPTS.filter((c) => allowedCats.includes(c.category));
 
+  const freshPool = basePool.filter((c) => !excludeWords.has(c.word));
+  const pool = freshPool.length >= 2 ? freshPool : basePool;
+
   let leftEntry = pool[Math.floor(Math.random() * pool.length)];
   let rightEntry = pool[Math.floor(Math.random() * pool.length)];
 
-  for (let attempt = 0; attempt < 60; attempt++) {
+  for (let attempt = 0; attempt < 80; attempt++) {
     leftEntry = pool[Math.floor(Math.random() * pool.length)];
+    if (excludeWords.has(leftEntry.word) && freshPool.length >= 2) continue;
 
     // In mix/daily mode, favor cross-category pairings 85% of the time for comedy
     const wantCrossCategory =
       (category === "mix" || category === "daily") && Math.random() < 0.85;
     const candidatePool = wantCrossCategory
-      ? pool.filter((c) => c.category !== leftEntry.category)
-      : pool;
+      ? pool.filter(
+          (c) => c.category !== leftEntry.category && c.word !== leftEntry.word
+        )
+      : pool.filter((c) => c.word !== leftEntry.word);
 
+    if (candidatePool.length === 0) continue;
     rightEntry =
       candidatePool[Math.floor(Math.random() * candidatePool.length)];
 
     if (leftEntry.word === rightEntry.word) continue;
+    if (excludeWords.has(rightEntry.word) && freshPool.length >= 2) continue;
+
     const hash = pairHash(leftEntry.word, rightEntry.word);
     if (!excludeHashes.has(hash)) {
       excludeHashes.add(hash);
       break;
     }
   }
+
+  excludeWords.add(leftEntry.word);
+  excludeWords.add(rightEntry.word);
 
   const themeCategory: ThemeCategoryId =
     category === "mix"
@@ -228,7 +243,8 @@ export function drawRandomPair(
 }
 
 /**
- * Generates a fresh 5-span procedural cartridge run for any of the 6 category themes.
+ * Generates a fresh 5-span procedural cartridge run for any of the 6 category themes,
+ * guaranteeing 10 distinct concepts (zero duplicate words within the same 5-span session).
  */
 export function drawCartridgeRun(
   category: ThemeCategoryId,
@@ -236,8 +252,9 @@ export function drawCartridgeRun(
   excludeHashes: Set<string> = new Set()
 ): BridgePair[] {
   const pairs: BridgePair[] = [];
+  const usedWords = new Set<string>();
   for (let i = 0; i < count; i++) {
-    const p = drawRandomPair(category, excludeHashes);
+    const p = drawRandomPair(category, excludeHashes, usedWords);
     pairs.push({
       ...p,
       difficulty: Math.min(5, i + 1) as 1 | 2 | 3 | 4 | 5,

@@ -23,7 +23,7 @@ export interface ArcadeTheme {
 export const ARCADE_THEMES: Record<ThemeCategoryId, ArcadeTheme> = {
   daily: {
     id: "daily",
-    code: "CART-00",
+    code: "C01",
     label: "DAILY MIX",
     themeName: "EMERALD VAULT",
     bg: "#0A221B",
@@ -36,7 +36,7 @@ export const ARCADE_THEMES: Record<ThemeCategoryId, ArcadeTheme> = {
   },
   tech: {
     id: "tech",
-    code: "CART-01",
+    code: "C02",
     label: "TECH & AI",
     themeName: "CRT MATRIX",
     bg: "#09191F",
@@ -49,7 +49,7 @@ export const ARCADE_THEMES: Record<ThemeCategoryId, ArcadeTheme> = {
   },
   pop: {
     id: "pop",
-    code: "CART-02",
+    code: "C03",
     label: "POP CULTURE",
     themeName: "NEON ARCADE",
     bg: "#1A0B2E",
@@ -62,7 +62,7 @@ export const ARCADE_THEMES: Record<ThemeCategoryId, ArcadeTheme> = {
   },
   science: {
     id: "science",
-    code: "CART-03",
+    code: "C04",
     label: "SCIENCE & HISTORY",
     themeName: "ROYAL OBSERVATORY",
     bg: "#0B132B",
@@ -75,7 +75,7 @@ export const ARCADE_THEMES: Record<ThemeCategoryId, ArcadeTheme> = {
   },
   food: {
     id: "food",
-    code: "CART-04",
+    code: "C05",
     label: "FOOD & EVERYDAY",
     themeName: "DINER RETRO",
     bg: "#1F140E",
@@ -88,7 +88,7 @@ export const ARCADE_THEMES: Record<ThemeCategoryId, ArcadeTheme> = {
   },
   chaos: {
     id: "chaos",
-    code: "CART-05",
+    code: "C06",
     label: "UNHINGED CHAOS",
     themeName: "GLITCH CRIMSON",
     bg: "#1C0A10",

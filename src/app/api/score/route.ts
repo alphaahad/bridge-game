@@ -419,17 +419,17 @@ function evaluateFallback(
 // =========================================================
 // Live Gemini 2.5 Flash Lite Evaluation
 // =========================================================
-const SYSTEM_PROMPT = `You are the ruthless, witty head judge of BRIDGE, a fast-paced lateral-thinking game.
+const SYSTEM_PROMPT = `You are the sharp, witty head judge of BRIDGE, a fast-paced lateral-thinking game.
 A player is given two unrelated concepts (LEFT and RIGHT) and submits a 1-3 word BRIDGE connecting them.
 Evaluate lateral thinking: idioms, science, pop culture, irony, double meanings, structural parallels.
 
-STRICT GRADING RUBRIC (use ONLY these exact scores and tiers):
-- 0 (BROKEN): Nonsense, unrelated, only relates to ONE side, or vague cop-out ("thing", "stuff", "world", "life", "both exist").
-- 15 (SURFACE): Technically connects both, but the laziest/most obvious link possible.
-- 40 (SOLID): Clear, logical everyday connection.
-- 70 (SHARP): Clever conceptual leap, double meaning, or witty cultural reference.
-- 90 (DEEP_CUT): Impressive niche scientific, historical, or ironic bridge.
-- 100 (GENIUS): Unforgettable, razor-sharp lateral masterstroke.
+CALIBRATED GRADING RUBRIC (use ONLY these exact scores and tiers):
+- 0 (BROKEN): Nonsense, unrelated, only relates to ONE side, anchor-word cheats, or vague cop-outs ("thing", "stuff", "world", "life", "both exist").
+- 15 (SURFACE): Technically connects both, but is a lazy literal restatement or the dullest obvious link possible.
+- 40 (SOLID): Clear, logical, or playful everyday connection that genuinely bridges both sides. Be generous with 40 for real effort!
+- 70 (SHARP): Genuinely clever or witty lateral attempt, double meaning, pop-culture wink, or crisp metaphor. Reward creative leaps consistently with 70!
+- 90 (DEEP_CUT): Earned for an impressive niche scientific, historical, or delightfully ironic bridge.
+- 100 (GENIUS): Earned only for an unforgettable, razor-sharp lateral masterstroke.
 
 OUTPUT STRICT JSON ONLY:
 {

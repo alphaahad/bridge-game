@@ -39,6 +39,7 @@ interface ActivePlayStageProps {
   playMode?: PlayMode;
   ghostDuel?: DuelPayload | null;
   hasPass?: boolean;
+  paused?: boolean;
   onThemeChange?: (theme: ThemeCategoryId) => void;
   onOpenPaywall?: () => void;
   onExit: () => void;
@@ -102,6 +103,7 @@ export function ActivePlayStage({
   playMode = "standard",
   ghostDuel = null,
   hasPass = false,
+  paused = false,
   onThemeChange,
   onOpenPaywall,
   onExit,
@@ -115,6 +117,9 @@ export function ActivePlayStage({
 
   const seenHashesRef = useRef<Set<string>>(
     new Set(pairs.map((p) => pairHash(p.left, p.right)))
+  );
+  const usedEndlessWordsRef = useRef<Set<string>>(
+    new Set(pairs.flatMap((p) => [p.left, p.right]))
   );
   const [livePairs, setLivePairs] = useState<BridgePair[]>(pairs);
   const [roundIndex, setRoundIndex] = useState(0);
@@ -313,16 +318,19 @@ export function ActivePlayStage({
     [currentPair, roundIndex]
   );
 
-  // Start / reset timer + Kahoot-style escalating beat on each playing round
+  // Start / pause / resume timer + Kahoot-style escalating beat on each playing round
   useEffect(() => {
-    if (phase !== "playing") {
+    if (phase !== "playing" || paused) {
       soundEngine.stopRoundBeat();
       return;
     }
 
     submittingRef.current = false;
-    roundStartRef.current = Date.now();
-    msLeftRef.current = ROUND_DURATION_MS;
+    // Resume cleanly from remaining msLeftRef (full 25s on fresh round, preserved ms on unpause)
+    const remainingAtResume =
+      msLeftRef.current > 0 ? msLeftRef.current : ROUND_DURATION_MS;
+    roundStartRef.current =
+      Date.now() - (ROUND_DURATION_MS - remainingAtResume);
 
     const focusTimer = window.setTimeout(() => {
       inputRef.current?.focus();
@@ -347,7 +355,7 @@ export function ActivePlayStage({
       window.clearInterval(tick);
       soundEngine.stopRoundBeat();
     };
-  }, [phase, roundIndex, submitAnswer]);
+  }, [phase, roundIndex, paused, submitAnswer]);
 
   useEffect(() => {
     return () => {
@@ -373,14 +381,22 @@ export function ActivePlayStage({
         onRunComplete?.(results, totalScore);
         return;
       }
-      // Dynamically append another unseen procedural pair from the 504-concept bank
-      const nextPair = drawRandomPair("mix", seenHashesRef.current);
+      // Dynamically append another unseen procedural pair with deduplicated words
+      if (usedEndlessWordsRef.current.size > 460) {
+        usedEndlessWordsRef.current.clear();
+      }
+      const nextPair = drawRandomPair(
+        "mix",
+        seenHashesRef.current,
+        usedEndlessWordsRef.current
+      );
       setLivePairs((prev) => [...prev, nextPair]);
       setRoundIndex((i) => i + 1);
       setInputValue("");
       setValidationError(null);
       setSubmittedWord(undefined);
       setCurrentReveal(null);
+      msLeftRef.current = ROUND_DURATION_MS;
       setMsLeft(ROUND_DURATION_MS);
       setPhase("playing");
       return;
@@ -397,6 +413,7 @@ export function ActivePlayStage({
     setValidationError(null);
     setSubmittedWord(undefined);
     setCurrentReveal(null);
+    msLeftRef.current = ROUND_DURATION_MS;
     setMsLeft(ROUND_DURATION_MS);
     setPhase("playing");
   }, [
@@ -413,9 +430,9 @@ export function ActivePlayStage({
     onRunComplete,
   ]);
 
-  // Desktop speedflow: press Enter during reveal state to advance immediately
+  // Desktop speedflow: press Enter during reveal state to advance immediately (disabled when modal open)
   useEffect(() => {
-    if (phase !== "reveal") return;
+    if (phase !== "reveal" || paused) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== "Enter" || e.repeat) return;
       if (Date.now() - revealTimestampRef.current < 260) return;
@@ -425,7 +442,7 @@ export function ActivePlayStage({
     };
     window.addEventListener("keydown", onKeyDown, true);
     return () => window.removeEventListener("keydown", onKeyDown, true);
-  }, [phase, handleAdvance]);
+  }, [phase, paused, handleAdvance]);
 
   const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -494,9 +511,16 @@ export function ActivePlayStage({
   return (
     <section
       aria-label="Active Span Stage"
-      className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-start px-3 pt-3 pb-6 sm:px-4"
+      className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-start px-3 pt-2 pb-4 sm:px-4 sm:pt-3"
     >
-      <div className="flex flex-col gap-2.5">
+      <div className="flex flex-col gap-2">
+        {/* ENDLESS RUSH SUDDEN DEATH SUBTITLE PILL */}
+        {isEndless && (
+          <div className="flex items-center justify-center border border-[#FF4757]/60 bg-[#FF4757]/12 px-2.5 py-1 font-pixel text-[7px] text-[#FF4757] uppercase sm:text-[8px]">
+            SUDDEN DEATH • 1 BROKEN ENDS RUN
+          </div>
+        )}
+
         {/* TOP BAR: SPAN X OF 5 + Ambient Category Badge + Running Score */}
         <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
           <div className="flex items-center gap-2">
@@ -629,7 +653,7 @@ export function ActivePlayStage({
         </div>
 
         {/* CENTER 16-BIT PIXEL BRIDGE CARD */}
-        <div className="pixel-card px-3 py-3 sm:px-5 sm:py-4">
+        <div className="pixel-card px-2.5 py-2.5 sm:px-5 sm:py-3.5">
           <SignalBridge
             leftWord={currentPair.left}
             rightWord={currentPair.right}

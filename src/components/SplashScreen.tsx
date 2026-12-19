@@ -13,7 +13,8 @@ import { DuelVerdictScreen } from "@/components/DuelVerdictScreen";
 import { HostDuelModal } from "@/components/HostDuelModal";
 import {
   PaywallModal,
-  type PaywallTrigger,
+  type OriginScreen,
+  type PendingPaywallAction,
 } from "@/components/PaywallModal";
 import { CustomDuelModal } from "@/components/CustomDuelModal";
 import { TelemetryDrawer } from "@/components/TelemetryDrawer";
@@ -123,14 +124,10 @@ export function SplashScreen() {
   } | null>(null);
 
   const [paywallOpen, setPaywallOpen] = useState(false);
-  const [paywallTrigger, setPaywallTrigger] =
-    useState<PaywallTrigger>("general");
-  const [paywallDeckName, setPaywallDeckName] = useState<string | undefined>(
-    undefined
-  );
-  const [paywallHostName, setPaywallHostName] = useState<string | undefined>(
-    undefined
-  );
+  const [paywallOrigin, setPaywallOrigin] = useState<OriginScreen>("splash");
+  const [pendingAction, setPendingAction] = useState<PendingPaywallAction>({
+    trigger: "general",
+  });
 
   const [hostDuelOpen, setHostDuelOpen] = useState(false);
   const [customDuelOpen, setCustomDuelOpen] = useState(false);
@@ -203,15 +200,49 @@ export function SplashScreen() {
     };
   }, [screen, autoCycle]);
 
-  const openPaywall = (
-    trigger: PaywallTrigger,
-    deckName?: string,
-    hostName?: string
-  ) => {
-    setPaywallTrigger(trigger);
-    setPaywallDeckName(deckName);
-    setPaywallHostName(hostName);
+  const openPaywall = (action: PendingPaywallAction) => {
+    const origin: OriginScreen =
+      screen === "play"
+        ? "playing"
+        : screen === "verdict"
+          ? "verdict"
+          : screen === "duel_verdict"
+            ? "duel_verdict"
+            : "splash";
+    setPaywallOrigin(origin);
+    setPendingAction(action);
     setPaywallOpen(true);
+  };
+
+  const handleExecutePendingAction = (action: PendingPaywallAction) => {
+    setPaywallOpen(false);
+    switch (action.trigger) {
+      case "endless":
+        launchEndlessRush();
+        break;
+      case "deck":
+        launchDeck(action.deckId ?? "daily");
+        break;
+      case "host_duel":
+        setHostDuelOpen(true);
+        break;
+      case "duel_rematch":
+        launchRematchRun();
+        break;
+      case "redeem":
+        if (typeof action.spanIndex === "number") {
+          handleRedeemSpan(action.spanIndex);
+        }
+        break;
+      case "custom_duel":
+        setCustomDuelOpen(true);
+        break;
+      case "header_free":
+      case "genius_answers":
+      case "general":
+      default:
+        break;
+    }
   };
 
   const launchGhostDuel = (duel: DuelPayload) => {
@@ -478,7 +509,7 @@ export function SplashScreen() {
         soundEnabled={soundEnabled}
         hasPass={hasPass}
         onToggleSound={handleToggleSound}
-        onOpenPaywall={() => openPaywall("header_badge")}
+        onOpenPaywall={() => openPaywall({ trigger: "header_free" })}
         onLogoClick={() => {
           soundEngine.stopRoundBeat();
           setActiveTheme("daily");
@@ -497,8 +528,9 @@ export function SplashScreen() {
           playMode={playMode}
           ghostDuel={activeGhostDuel}
           hasPass={hasPass}
+          paused={paywallOpen || restoreOpen}
           onThemeChange={setActiveTheme}
-          onOpenPaywall={() => openPaywall("genius_answers")}
+          onOpenPaywall={() => openPaywall({ trigger: "genius_answers" })}
           onExit={() => {
             soundEngine.stopRoundBeat();
             setActiveTheme("daily");
@@ -513,9 +545,7 @@ export function SplashScreen() {
           guestResults={verdictResults}
           streak={streak}
           hasPass={hasPass}
-          onOpenPaywall={(trigger, hostName) =>
-            openPaywall(trigger, undefined, hostName)
-          }
+          onOpenPaywall={openPaywall}
           onStartRematch={launchRematchRun}
           onPlayDaily={() => launchDeck("daily")}
           onResetDemo={handleResetDemo}
@@ -734,7 +764,7 @@ export function SplashScreen() {
                     if (hasPass) {
                       launchEndlessRush();
                     } else {
-                      openPaywall("endless");
+                      openPaywall({ trigger: "endless" });
                     }
                   }}
                   className="font-mono text-xs font-bold text-[#00F59B] uppercase hover:underline"
@@ -771,7 +801,7 @@ export function SplashScreen() {
             >
               <div className="mb-2.5 flex items-center justify-between font-pixel text-[8px] text-[#9BB0A8] uppercase">
                 <span>6 CATEGORY CARTRIDGES</span>
-                <span className="text-[#F4C95D]">124K+ COMBOS</span>
+                <span className="text-[#F4C95D]">126K+ PAIRS</span>
               </div>
 
               <div className="grid grid-cols-2 gap-2.5">
@@ -784,7 +814,11 @@ export function SplashScreen() {
                       type="button"
                       onClick={() => {
                         if (isLocked) {
-                          openPaywall("deck", cart.name);
+                          openPaywall({
+                            trigger: "deck",
+                            deckId: cart.id,
+                            deckName: cart.name,
+                          });
                         } else {
                           launchDeck(cart.id);
                         }
@@ -802,13 +836,16 @@ export function SplashScreen() {
                         className="absolute top-0 right-0 left-0 h-1.5"
                         style={{ backgroundColor: theme.accent }}
                       />
-                      <div className="mt-1 flex items-center justify-between font-mono text-[9px] text-[#9BB0A8]">
-                        <span>{cart.code}</span>
-                        <span style={{ color: theme.accent }}>
+                      <div className="mt-1.5 flex w-full items-center justify-between gap-2 font-mono text-[10px] text-[#9BB0A8]">
+                        <span className="shrink-0 font-bold">{cart.code}</span>
+                        <span
+                          className="shrink-0 font-bold"
+                          style={{ color: theme.accent }}
+                        >
                           {isLocked ? "🔒" : "PLAY →"}
                         </span>
                       </div>
-                      <div className="mt-1 font-pixel text-[8px] leading-relaxed text-[#F4F6FA] uppercase">
+                      <div className="mt-1.5 font-pixel text-[8px] leading-relaxed text-[#F4F6FA] uppercase">
                         {cart.name}
                       </div>
                       <div className="mt-0.5 font-mono text-[10px] text-[#9BB0A8]">
@@ -838,11 +875,11 @@ export function SplashScreen() {
       {/* Screen 4: Accountless Option B Geo-PPP Paywall Modal */}
       <PaywallModal
         open={paywallOpen}
-        trigger={paywallTrigger}
-        deckName={paywallDeckName}
-        hostName={paywallHostName}
+        originScreen={paywallOrigin}
+        pendingAction={pendingAction}
         onClose={() => setPaywallOpen(false)}
         onUnlocked={() => setHasPass(true)}
+        onExecutePendingAction={handleExecutePendingAction}
       />
 
       {/* Host 1v1 Ghost Duel Modal (PRO) */}

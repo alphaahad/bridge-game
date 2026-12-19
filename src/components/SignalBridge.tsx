@@ -79,6 +79,17 @@ const RIGHT_CABLE_PIXELS = [
   { x: 128, y: 46 },
 ];
 
+function getConceptTextSize(word: string): string {
+  const longestToken = word
+    .trim()
+    .split(/\s+/)
+    .reduce((max, t) => Math.max(max, t.length), 0);
+  if (longestToken >= 13) return "text-[10px] tracking-tight sm:text-xs";
+  if (longestToken >= 10) return "text-[11px] tracking-tight sm:text-sm";
+  if (longestToken >= 8) return "text-xs tracking-[0.01em] sm:text-sm";
+  return "text-sm tracking-[0.03em] sm:text-base";
+}
+
 export function SignalBridge({
   leftWord,
   rightWord,
@@ -170,13 +181,13 @@ export function SignalBridge({
       </div>
 
       {/* 16-Bit Pixel Bridge Assembly */}
-      <div className="relative grid grid-cols-[minmax(0,1fr)_minmax(116px,1.25fr)_minmax(0,1fr)] items-center gap-0">
+      <div className="relative grid grid-cols-[minmax(0,1.12fr)_minmax(96px,1.08fr)_minmax(0,1.12fr)] items-center gap-0">
         {/* LEFT PIXEL CONCEPT BLOCK */}
         <div
           className={`relative z-10 flex flex-col justify-center border-2 bg-[#081210]/90 transition-all duration-300 ${
             compact
-              ? "min-h-[64px] px-2.5 py-2.5"
-              : "min-h-[76px] px-3 py-3 sm:min-h-[84px] sm:px-4"
+              ? "min-h-[60px] px-2 py-2"
+              : "min-h-[72px] px-2.5 py-2.5 sm:min-h-[82px] sm:px-3.5"
           }`}
           style={nodeBorderStyle}
         >
@@ -191,7 +202,9 @@ export function SignalBridge({
               boxShadow: state !== "idle" ? `0 0 10px ${activeColor}` : "none",
             }}
           />
-          <span className="text-center font-mono text-sm font-bold leading-tight tracking-[0.03em] text-[#F4F6FA] uppercase sm:text-base break-words">
+          <span
+            className={`break-normal text-center font-mono font-bold leading-tight text-[#F4F6FA] uppercase ${getConceptTextSize(leftWord)}`}
+          >
             {leftWord}
           </span>
         </div>
@@ -551,8 +564,8 @@ export function SignalBridge({
         <div
           className={`relative z-10 flex flex-col justify-center border-2 bg-[#081210]/90 transition-all duration-300 ${
             compact
-              ? "min-h-[64px] px-2.5 py-2.5"
-              : "min-h-[76px] px-3 py-3 sm:min-h-[84px] sm:px-4"
+              ? "min-h-[60px] px-2 py-2"
+              : "min-h-[72px] px-2.5 py-2.5 sm:min-h-[82px] sm:px-3.5"
           }`}
           style={nodeBorderStyle}
         >
@@ -567,7 +580,9 @@ export function SignalBridge({
               boxShadow: state !== "idle" ? `0 0 10px ${activeColor}` : "none",
             }}
           />
-          <span className="text-center font-mono text-sm font-bold leading-tight tracking-[0.03em] text-[#F4F6FA] uppercase sm:text-base break-words">
+          <span
+            className={`break-normal text-center font-mono font-bold leading-tight text-[#F4F6FA] uppercase ${getConceptTextSize(rightWord)}`}
+          >
             {rightWord}
           </span>
         </div>

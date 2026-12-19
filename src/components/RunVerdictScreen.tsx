@@ -8,14 +8,14 @@ import { ARCADE_THEMES, type ThemeCategoryId } from "@/lib/themes";
 import { generateAndShareCard } from "@/lib/shareCard";
 import { telemetry } from "@/lib/telemetry";
 import type { RoundResult } from "@/components/ActivePlayStage";
-import type { PaywallTrigger } from "@/components/PaywallModal";
+import type { PendingPaywallAction } from "@/components/PaywallModal";
 
 interface RunVerdictScreenProps {
   pack: BridgePack;
   results: RoundResult[];
   streak: number;
   hasPass: boolean;
-  onOpenPaywall: (trigger: PaywallTrigger, deckName?: string) => void;
+  onOpenPaywall: (action: PendingPaywallAction) => void;
   onOpenHostDuel: () => void;
   onRedeemSpan: (roundIndex: number) => void;
   onStartEndless: () => void;
@@ -196,7 +196,7 @@ export function RunVerdictScreen({
           })}
         </div>
 
-        {/* ABOVE-THE-FOLD PRIMARY CTAS: SHARE + UNMISSABLE ENDLESS (124K+ PAIRS) */}
+        {/* ABOVE-THE-FOLD PRIMARY CTAS: SHARE + UNMISSABLE ENDLESS (126K+ PAIRS) */}
         <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           <button
             type="button"
@@ -212,13 +212,16 @@ export function RunVerdictScreen({
               if (hasPass) {
                 onStartEndless();
               } else {
-                onOpenPaywall("endless");
+                onOpenPaywall({ trigger: "endless" });
               }
             }}
-            className="pixel-btn flex items-center justify-center border-[#F4C95D] bg-[#F4C95D] px-3 py-3 font-pixel text-[8px] leading-relaxed text-[#081210] uppercase"
+            className="pixel-btn flex flex-col items-center justify-center border-[#F4C95D] bg-[#F4C95D] px-3 py-2.5 text-[#081210] uppercase"
           >
-            <span>
-              ♾️ PLAY ENDLESS (124K+ PAIRS) {hasPass ? "" : "🔒"}
+            <span className="font-pixel text-[8px] leading-relaxed">
+              ♾️ PLAY ENDLESS (126K+ PAIRS) {hasPass ? "" : "🔒"}
+            </span>
+            <span className="mt-0.5 font-mono text-[9px] font-bold opacity-80">
+              SUDDEN DEATH • 1 BROKEN ENDS RUN
             </span>
           </button>
         </div>
@@ -230,7 +233,7 @@ export function RunVerdictScreen({
             if (hasPass) {
               onOpenHostDuel();
             } else {
-              onOpenPaywall("host_duel");
+              onOpenPaywall({ trigger: "host_duel" });
             }
           }}
           className="pixel-btn mt-2.5 flex w-full items-center justify-center border-[#00F0FF] bg-[#00F0FF]/15 px-3 py-2.5 font-pixel text-[8px] text-[#00F0FF] uppercase sm:text-[9px]"
@@ -308,7 +311,7 @@ export function RunVerdictScreen({
                         if (hasPass) {
                           onRedeemSpan(idx);
                         } else {
-                          onOpenPaywall("redeem");
+                          onOpenPaywall({ trigger: "redeem", spanIndex: idx });
                         }
                       }}
                       className="border-2 border-[#FF4757] bg-[#FF4757]/15 px-2 py-0.5 font-mono text-[10px] font-bold text-[#FF4757] uppercase transition-colors hover:bg-[#FF4757]/25"
@@ -341,7 +344,7 @@ export function RunVerdictScreen({
                   ) : (
                     <button
                       type="button"
-                      onClick={() => onOpenPaywall("genius_answers")}
+                      onClick={() => onOpenPaywall({ trigger: "genius_answers" })}
                       className="group flex w-full items-center justify-between gap-2 border-2 border-[var(--theme-border)] bg-[#07120F] px-2.5 py-1.5 text-left font-mono text-[11px] transition-colors hover:border-[#F4C95D]"
                     >
                       <span className="text-[#9BB0A8] group-hover:text-[#F4F6FA]">
@@ -372,7 +375,7 @@ export function RunVerdictScreen({
       >
         <div className="flex items-center justify-between font-pixel text-[8px] uppercase">
           <span className="text-[#F4F6FA]">6 CATEGORY CARTRIDGES</span>
-          <span className="text-[#F4C95D]">124K+ COMBOS</span>
+          <span className="text-[#F4C95D]">126K+ PAIRS</span>
         </div>
 
         <div className="grid grid-cols-2 gap-2.5">
@@ -385,7 +388,11 @@ export function RunVerdictScreen({
                 type="button"
                 onClick={() => {
                   if (isLocked) {
-                    onOpenPaywall("deck", cart.name);
+                    onOpenPaywall({
+                      trigger: "deck",
+                      deckId: cart.id,
+                      deckName: cart.name,
+                    });
                   } else {
                     onStartDeck(cart.id);
                   }
@@ -401,13 +408,16 @@ export function RunVerdictScreen({
                   style={{ backgroundColor: theme.accent }}
                 />
 
-                <div className="mt-1 flex items-center justify-between font-mono text-[9px] text-[#9BB0A8]">
-                  <span>{cart.code}</span>
-                  <span style={{ color: theme.accent }}>
+                <div className="mt-1.5 flex w-full items-center justify-between gap-2 font-mono text-[10px] text-[#9BB0A8]">
+                  <span className="shrink-0 font-bold">{cart.code}</span>
+                  <span
+                    className="shrink-0 font-bold"
+                    style={{ color: theme.accent }}
+                  >
                     {isLocked ? "🔒" : "PLAY →"}
                   </span>
                 </div>
-                <div className="mt-1 font-pixel text-[8px] leading-relaxed text-[#F4F6FA] uppercase">
+                <div className="mt-1.5 font-pixel text-[8px] leading-relaxed text-[#F4F6FA] uppercase">
                   {cart.name}
                 </div>
                 <div className="mt-1 font-mono text-[10px] text-[#9BB0A8]">
@@ -426,7 +436,7 @@ export function RunVerdictScreen({
               if (hasPass) {
                 onOpenHostDuel();
               } else {
-                onOpenPaywall("host_duel");
+                onOpenPaywall({ trigger: "host_duel" });
               }
             }}
             className="pixel-btn flex w-full items-center justify-between border-[#00F0FF] bg-[#00F0FF]/15 px-3 py-2.5 font-pixel text-[8px] text-[#00F0FF] uppercase"
@@ -440,7 +450,7 @@ export function RunVerdictScreen({
               if (hasPass) {
                 onOpenCustomDuel();
               } else {
-                onOpenPaywall("custom_duel");
+                onOpenPaywall({ trigger: "custom_duel" });
               }
             }}
             className="pixel-btn flex w-full items-center justify-between border-[var(--theme-border)] bg-[#081210] px-3 py-2.5 font-pixel text-[8px] text-[#F4F6FA] uppercase hover:border-[#F4C95D] hover:text-[#F4C95D]"
