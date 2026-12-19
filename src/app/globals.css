@@ -2,21 +2,21 @@
 
 :root {
   /* Neon Arcade Purple Base Theme */
-  --theme-bg: #1A0B2E;
-  --theme-panel: #2B124C;
-  --theme-well: #130722;
-  --theme-border: #4D2480;
-  --theme-border-hover: #6A32AD;
-  --theme-well-border: #3D1A69;
-  --theme-accent: #FF2E93;
-  --theme-accent-hover: #FF4FA3;
-  --theme-accent-alt: #00F59B;
-  --theme-glow: rgba(255, 46, 147, 0.12);
+  --theme-bg: #12081f;
+  --theme-panel: #1a0b3c;
+  --theme-well: #0b0516;
+  --theme-border: #4a2f86;
+  --theme-border-hover: #6b4fa8;
+  --theme-well-border: #3c2270;
+  --theme-accent: #ff2d8f;
+  --theme-accent-hover: #ff4fa3;
+  --theme-accent-alt: #3df0b0;
+  --theme-glow: rgba(255, 45, 143, 0.14);
 
   /* Typography Surfaces */
-  --text-bone: #F8F5FF;
-  --text-pewter: #C4B5DC;
-  --text-dim: #9B87BC;
+  --text-bone: #f3eaff;
+  --text-pewter: #cdbcf0;
+  --text-dim: #9f8bc9;
 
   /* 6 Vivid Score Tier Signals */
   --signal-broken: #FF4757;
@@ -24,7 +24,7 @@
   --signal-solid: #38BDF8;
   --signal-sharp: #A855F7;
   --signal-deep-cut: #FFB800;
-  --signal-genius: #00F59B;
+  --signal-genius: #3df0b0;
 }
 
 @theme inline {
@@ -341,4 +341,76 @@ input:not([type]) {
 
 .animate-signal-led {
   animation: signal-led-blink 2s ease-in-out infinite;
+}
+
+/* =========================================================
+   Calm Screen 1 Home Hero Styles (Bridge Calm Landing Kit)
+   ========================================================= */
+
+@keyframes hero-cta-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(255, 45, 143, 0);
+  }
+  50% {
+    box-shadow: 0 0 28px 2px rgba(255, 45, 143, 0.36);
+  }
+}
+
+@keyframes hero-play-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.hero-cta-glow {
+  animation: hero-cta-pulse 3.2s ease-in-out infinite;
+}
+
+.hero-play-blink {
+  display: inline-flex;
+  animation: hero-play-blink 1s steps(1, end) infinite;
+}
+
+.hero-cta-pixel {
+  clip-path: polygon(
+    0 4px, 4px 4px, 4px 0,
+    calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px,
+    100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%,
+    4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px)
+  );
+  background: #ff2d8f;
+  border: 0;
+  border-bottom: 4px solid #b81466;
+  color: #1a0836;
+  transition: transform 80ms ease, border-bottom-width 80ms ease, background-color 150ms ease;
+}
+
+.hero-cta-pixel:hover:not(:disabled) {
+  background: #ff4fa3;
+}
+
+.hero-cta-pixel:active:not(:disabled) {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+}
+
+.hero-drawer-wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 260ms ease-out;
+}
+
+.hero-drawer-wrap.open {
+  grid-template-rows: 1fr;
+}
+
+.hero-drawer-inner {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-cta-glow,
+  .hero-play-blink {
+    animation: none !important;
+  }
 }

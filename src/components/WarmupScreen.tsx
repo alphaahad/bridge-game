@@ -335,7 +335,18 @@ export function WarmupScreen({
                   }}
                   className="btn-brass flex w-full items-center justify-between px-4 py-3.5 font-pixel text-[10px] uppercase sm:text-xs"
                 >
-                  <span>▶ START TODAY&apos;S 5 ROUNDS</span>
+                  <span className="inline-flex items-center gap-2">
+                    <svg
+                      width="9"
+                      height="11"
+                      viewBox="0 0 11 13"
+                      fill="currentColor"
+                      aria-hidden="true"
+                    >
+                      <polygon points="0,0 11,6.5 0,13" />
+                    </svg>
+                    <span>PLAY TODAY&apos;S 5 ROUNDS</span>
+                  </span>
                   <span>&gt;&gt;</span>
                 </button>
 
@@ -344,7 +355,7 @@ export function WarmupScreen({
                   onClick={handleBackClick}
                   className="btn-stone flex w-full items-center justify-center px-4 py-2.5 font-pixel text-[8px] uppercase sm:text-[9px]"
                 >
-                  <span>← BACK TO HOME</span>
+                  <span>&lt;&lt; BACK TO HOME</span>
                 </button>
               </div>
             </div>

@@ -1,4 +1,9 @@
 import type { ThemeCategoryId } from "@/lib/themes";
+import {
+  getDailyDateLabel,
+  getDailyPuzzleNumber,
+  getDailySetForDay,
+} from "@/data/dailySchedule";
 
 export type PackId =
   | "daily"
@@ -91,81 +96,22 @@ export const BRIDGE_PACKS: BridgePack[] = [
 ];
 
 /**
- * Hand-picked deterministic Daily Run (5 escalating spans with category theme tags
- * so the 16-bit arcade board dynamically shifts atmosphere per span!).
+ * Hand-picked deterministic Daily Run powered by the 14-day rotating schedule
+ * in src/data/dailySchedule.ts (strictly excludes reserved Home hero pairs).
  */
-export const DAILY_RUN_PAIRS: BridgePair[] = [
-  {
-    id: "daily-1",
-    left: "BANANA",
-    right: "NASA",
-    packId: "daily",
-    category: "science",
-    difficulty: 1,
-    sampleGeniusAnswer: "POTASSIUM-40",
-    sampleGeniusWhy:
-      "Radioactive banana isotope used to benchmark astronaut cosmic-ray exposure.",
-  },
-  {
-    id: "daily-2",
-    left: "MONA LISA",
-    right: "BITCOIN",
-    packId: "daily",
-    category: "tech",
-    difficulty: 2,
-    sampleGeniusAnswer: "VERIFIED SCARCITY",
-    sampleGeniusWhy:
-      "Priceless only because everyone agrees one authentic original exists.",
-  },
-  {
-    id: "daily-3",
-    left: "SHARK",
-    right: "TINDER",
-    packId: "daily",
-    category: "pop",
-    difficulty: 3,
-    sampleGeniusAnswer: "MOTION OR DEATH",
-    sampleGeniusWhy:
-      "Both lose oxygen the instant forward cruising momentum stops.",
-  },
-  {
-    id: "daily-4",
-    left: "IKEA",
-    right: "LABYRINTH",
-    packId: "daily",
-    category: "chaos",
-    difficulty: 4,
-    sampleGeniusAnswer: "ONE-WAY FLOORPLAN",
-    sampleGeniusWhy:
-      "Winding engineered corridors forcing travelers past every showroom trap.",
-  },
-  {
-    id: "daily-5",
-    left: "ESPRESSO",
-    right: "WALL STREET",
-    packId: "daily",
-    category: "food",
-    difficulty: 5,
-    sampleGeniusAnswer: "LIQUID VOLATILITY",
-    sampleGeniusWhy:
-      "Concentrated morning jolt fueling manic spikes and brutal crashes.",
-  },
-];
+export const DAILY_RUN_PAIRS: BridgePair[] = getDailySetForDay(0);
 
 export const BRIDGE_PAIRS: BridgePair[] = [...DAILY_RUN_PAIRS];
 
-export function getTodayDateSeed(): string {
-  return new Date().toISOString().slice(0, 10);
+export function getTodayDateSeed(dayOffset = 0): string {
+  return getDailyDateLabel(dayOffset);
 }
 
-export function getDailyPairs(): BridgePair[] {
-  // Deterministic global Daily Run keyed by today's date
-  const dateSeed = getTodayDateSeed();
-  return DAILY_RUN_PAIRS.map((p) => ({
-    ...p,
-    id: `${p.id}-${dateSeed}`,
-  }));
+export function getDailyPairs(dayOffset = 0): BridgePair[] {
+  return getDailySetForDay(dayOffset);
 }
+
+export { getDailyPuzzleNumber };
 
 export function normalizePackId(packId: string | null | undefined): ThemeCategoryId {
   switch (packId) {
