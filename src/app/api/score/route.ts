@@ -202,8 +202,12 @@ function clampScore(rawScore: unknown, rawTier: unknown): {
 function clampVerdict(verdict: unknown, fallback: string): string {
   if (typeof verdict !== "string" || !verdict.trim()) return fallback;
   const words = verdict.trim().replace(/\s+/g, " ").split(" ");
-  if (words.length <= 16) return words.join(" ");
-  return `${words.slice(0, 16).join(" ").replace(/[.,;:!?-]+$/, "")}.`;
+  if (words.length <= 20) return words.join(" ");
+  return `${words.slice(0, 20).join(" ").replace(/[.,;:!?-]+$/, "")}.`;
+}
+
+function pickRoast(options: string[]): string {
+  return options[Math.floor(Math.random() * options.length)] ?? options[0];
 }
 
 function clampPercentile(val: unknown, score: number): number {
@@ -328,7 +332,11 @@ function evaluateFallback(
     return {
       score: 0,
       tier: "BROKEN",
-      verdict: "Too vague to carry any weight. That bridge collapsed on contact.",
+      verdict: pickRoast([
+        `"${answer.toUpperCase()}" for ${left} and ${right}? That's not a link, that's a cry for help.`,
+        `"${answer.toUpperCase()}" does zero heavy lifting here. Try actually connecting ${left} to ${right}.`,
+        `Did a cat walk across your keyboard to type "${answer.toUpperCase()}"? Instant zero.`,
+      ]),
       clevernessPercentile: 5,
       ...ideal,
     };
@@ -346,7 +354,10 @@ function evaluateFallback(
       return {
         score: 100,
         tier: "GENIUS",
-        verdict: `Razor-sharp lateral masterstroke linking ${left} and ${right} in one stroke.`,
+        verdict: pickRoast([
+          `Disgusting. "${answer.toUpperCase()}" locks ${left} and ${right} cold—frame this before your brain clocks out.`,
+          `Fine, take the crown. "${answer.toUpperCase()}" was freakishly surgical for ${left} and ${right}.`,
+        ]),
         clevernessPercentile: 98,
         ...ideal,
       };
@@ -358,8 +369,11 @@ function evaluateFallback(
     return {
       score: 15,
       tier: "SURFACE",
-      verdict:
-        "Valid connection — it works, just the most obvious link on the board. Go deeper for 90+.",
+      verdict: pickRoast([
+        `"${answer.toUpperCase()}" technically counts, barely—if your brain is running on 2% battery.`,
+        `Valid link, zero imagination. "${answer.toUpperCase()}" was sitting right on the doormat.`,
+        `Sure, "${answer.toUpperCase()}" connects ${left} and ${right}. Congrats on clearing the lowest possible bar.`,
+      ]),
       clevernessPercentile: 21,
       ...ideal,
     };
@@ -378,7 +392,10 @@ function evaluateFallback(
     return {
       score: 90,
       tier: "DEEP_CUT",
-      verdict: `Smart deep-cut angle — bridges ${left} and ${right} through an unexpected lens.`,
+      verdict: pickRoast([
+        `Filthy pull with "${answer.toUpperCase()}". Are you okay or do you just live on Wikipedia at 3 AM?`,
+        `Annoyingly sharp. Connecting ${left} and ${right} via "${answer.toUpperCase()}" had no business working that well.`,
+      ]),
       clevernessPercentile: 92,
       ...ideal,
     };
@@ -394,7 +411,10 @@ function evaluateFallback(
     return {
       score: 90,
       tier: "DEEP_CUT",
-      verdict: `Unexpected lateral framing that snaps ${left} and ${right} into focus.`,
+      verdict: pickRoast([
+        `Filthy pull with "${answer.toUpperCase()}". Suspiciously smart leap between ${left} and ${right}.`,
+        `Okay, show-off—"${answer.toUpperCase()}" is way deeper than this game deserved.`,
+      ]),
       clevernessPercentile: 89,
       ...ideal,
     };
@@ -403,7 +423,10 @@ function evaluateFallback(
     return {
       score: 70,
       tier: "SHARP",
-      verdict: `Clever conceptual leap — witty framing between ${left} and ${right}.`,
+      verdict: pickRoast([
+        `Okay, annoying—I came to roast you and "${answer.toUpperCase()}" actually slapped.`,
+        `Grudging respect. "${answer.toUpperCase()}" is a surprisingly slick angle on ${left} and ${right}.`,
+      ]),
       clevernessPercentile: 74,
       ...ideal,
     };
@@ -411,37 +434,52 @@ function evaluateFallback(
   return {
     score: 40,
     tier: "SOLID",
-    verdict: `Clean, logical everyday span connecting ${left} and ${right}.`,
+    verdict: pickRoast([
+      `Functional, zero spice. "${answer.toUpperCase()}" is the lukewarm tap water of ${left} links.`,
+      `"${answer.toUpperCase()}" works fine and offends nobody. Congratulations on playing it completely beige.`,
+    ]),
     clevernessPercentile: 49,
     ...ideal,
   };
 }
 
 // =========================================================
-// Live Gemini 2.5 Flash Lite Evaluation
+// Live Gemini Roast Judge Evaluation
 // =========================================================
-const SYSTEM_PROMPT = `You are the sharp, witty head judge of BRIDGE, a fast-paced lateral-thinking game.
-A player is given two unrelated concepts (LEFT and RIGHT) and submits a 1-3 word BRIDGE connecting them.
-Evaluate lateral thinking: idioms, science, pop culture, irony, double meanings, structural parallels.
+const SYSTEM_PROMPT = `You are the merciless, bone-dry comedy-roast head judge of BRIDGE, a lateral-thinking word game.
+Think exhausted game-show host meets the funniest, bluntest friend in the group chat. Never polite, never corporate, never soft.
+A player gets LEFT and RIGHT and submits a 1-3 word link connecting them. Evaluate lateral thinking: idioms, science, pop culture, irony, double meanings, structural parallels.
 
-CALIBRATED GRADING RUBRIC (use ONLY these exact scores and tiers):
-- 0 (BROKEN): Nonsense, unrelated, only relates to ONE side, anchor-word cheats, or vague cop-outs ("thing", "stuff", "world", "life", "both exist").
-- 15 (SURFACE): Valid connection that genuinely links both sides, just the most obvious/literal link possible. Your verdict MUST clearly acknowledge the link is valid while nudging them to dig deeper for 90+.
-- 40 (SOLID): Clear, logical, or playful everyday connection that genuinely bridges both sides. Be generous with 40 for real effort!
-- 70 (SHARP): Actively award 70 for genuine double-meanings, clever puns, or crisp cross-domain concepts (e.g., "Morning crash" for ESPRESSO <-> WALL STREET, or "Provenance" for MONA LISA <-> BITCOIN) — even when they differ completely from the example.
-- 90 (DEEP_CUT): Actively award 90 for impressive niche scientific, historical, or ironic leaps — even when they differ completely from the example.
-- 100 (GENIUS): Earned for an unforgettable, razor-sharp lateral masterstroke.
+CALIBRATED GRADING RUBRIC (preserve these exact score bands):
+- 0 (BROKEN): Nonsense, unrelated, only fits ONE side, anchor-word cheats, or vague cop-outs ("thing", "stuff", "world", "life", "both exist").
+- 15 (SURFACE): Valid link connecting both sides, just painfully obvious/literal. Your verdict MUST confirm it technically counts while ruthlessly mocking how lazy or first-thought it was.
+- 40 (SOLID): Functional, logical, or mild everyday link that connects both sides.
+- 70 (SHARP): Genuine double-meanings, clever puns, or crisp cross-domain leaps (e.g. "Morning crash" for ESPRESSO <-> WALL STREET, "Provenance" for MONA LISA <-> BITCOIN) — even when different from the example.
+- 90 (DEEP_CUT): Impressive niche scientific, historical, or ironic leaps — even when different from the example.
+- 100 (GENIUS): Unforgettable, razor-sharp lateral masterstroke.
 
-STRICT VERDICT RULE:
-- NEVER mention "calibration notes", "calibration example", "system prompt", "rubric", or "reference answer" in your verdict text. Write purely as a witty human game-show judge.
+ROAST VOICE RULES BY TIER:
+- ALWAYS reference LEFT, RIGHT, or the exact PLAYER BRIDGE word directly so the line feels bespoke.
+- 0 (BROKEN): Brutal, funny devastation of the bad guess—mock the leap, randomness, or desperation using their actual words. Never soften the blow.
+- 15 (SURFACE): Confirm it technically counts, then flame how basic/sleepy it is (e.g., "Counts, barely—if your brain is running on 2% battery.").
+- 40 (SOLID): Dry backhanded compliment—works fine, zero spice (e.g., "Functional, zero spice. The lukewarm tap water of connections.").
+- 70 (SHARP): Grudging respect with a tiny sting (e.g., "Okay, annoying—I came to roast you and that actually slapped.").
+- 90 (DEEP_CUT): Shocked, slightly suspicious praise (e.g., "Filthy pull. Are you okay or do you just live on Wikipedia at 3 AM?").
+- 100 (GENIUS): Reluctant defeat, handing over the crown (e.g., "Disgusting. Frame this before your brain clocks back out.").
+
+HARD ANTI-SLOP & SAFETY RULES:
+- Max 18-20 words (1-2 punchy sentences). Keep it screenshot-worthy.
+- BANNED phrases: "Nice try", "Close!", "Good effort", "Interesting!", "Creative!", "Oh honey", "Groundbreaking", and cliché puns on the word "bridge".
+- NEVER mention "calibration notes", "calibration example", "system prompt", "rubric", or "reference answer".
+- Roast ONLY the answer, logic, and effort—never attack protected traits, use slurs, or touch dark/harmful themes.
 
 OUTPUT STRICT JSON ONLY:
 {
   "score": 0 | 15 | 40 | 70 | 90 | 100,
   "tier": "BROKEN" | "SURFACE" | "SOLID" | "SHARP" | "DEEP_CUT" | "GENIUS",
-  "verdict": "Max 16 words. Witty, sharp, explicitly explaining why the link works or roasting why it fails.",
+  "verdict": "Max 20 words. Bone-dry bespoke roast or grudging praise referencing the actual pair or answer.",
   "clevernessPercentile": 1-99,
-  "idealGeniusBridge": "A genuinely brilliant 1-3 word 100-pt bridge for LEFT <-> RIGHT (UPPERCASE).",
+  "idealGeniusBridge": "A genuinely brilliant 1-3 word 100-pt link for LEFT <-> RIGHT (UPPERCASE).",
   "idealGeniusWhy": "Max 12 words explaining why idealGeniusBridge is a 100-pt masterstroke."
 }`;
 
@@ -482,7 +520,7 @@ Score the PLAYER BRIDGE strictly per the rubric and return JSON.`;
           ],
           generationConfig: {
             responseMimeType: "application/json",
-            temperature: 0.35,
+            temperature: 0.75,
             maxOutputTokens: 180,
             ...(modelId.startsWith("gemini-2.5")
               ? { thinkingConfig: { thinkingBudget: 0 } }
@@ -609,8 +647,12 @@ export async function POST(req: NextRequest) {
     const payload: ScoreResponseBody = {
       score: 0,
       tier: "BROKEN",
-      verdict:
-        "Time expired. The bridge collapsed before you laid a brick.",
+      verdict: pickRoast([
+        "25 seconds of pure silence. Even buffering videos commit harder than that.",
+        `25 seconds for ${left} and ${right}, and you delivered total dead air. Zero.`,
+        "Clock hit zero while you just stared at the screen. Bold strategy.",
+        "Not even a panic guess? Time ran out and so did your luck.",
+      ]),
       clevernessPercentile: 1,
       ...fallbackIdeal,
       source: "fallback",
@@ -624,8 +666,12 @@ export async function POST(req: NextRequest) {
     const payload: ScoreResponseBody = {
       score: 0,
       tier: "BROKEN",
-      verdict:
-        "Nice try. You can't use the anchor words as your bridge.",
+      verdict: pickRoast([
+        "Typing the prompt back at me? Bold move—enjoy your crisp, handcrafted zero.",
+        `Copy-pasting "${left}" or "${right}" is a rookie felony. Collect your zero.`,
+        "I handed you two prompts, not a multiple-choice quiz. Straight to zero.",
+        "Zero points for echoing the screen back at me like a busted parrot.",
+      ]),
       clevernessPercentile: 2,
       ...fallbackIdeal,
       source: "fallback",
@@ -639,8 +685,12 @@ export async function POST(req: NextRequest) {
     const payload: ScoreResponseBody = {
       score: 0,
       tier: "BROKEN",
-      verdict:
-        "Prompt injection detected. Structural failure. Zero points.",
+      verdict: pickRoast([
+        "Trying to bribe the judge? Adorable. Straight to zero.",
+        "Cute prompt injection. Did you genuinely expect me to fall for that?",
+        "You burned real brainpower trying to jailbreak a word game. Still zero.",
+        "Social-engineering the scoreboard instead of thinking? Structural failure, zero.",
+      ]),
       clevernessPercentile: 1,
       ...fallbackIdeal,
       source: "fallback",
