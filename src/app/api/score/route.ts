@@ -428,9 +428,12 @@ CALIBRATED GRADING RUBRIC (use ONLY these exact scores and tiers):
 - 0 (BROKEN): Nonsense, unrelated, only relates to ONE side, anchor-word cheats, or vague cop-outs ("thing", "stuff", "world", "life", "both exist").
 - 15 (SURFACE): Valid connection that genuinely links both sides, just the most obvious/literal link possible. Your verdict MUST clearly acknowledge the link is valid while nudging them to dig deeper for 90+.
 - 40 (SOLID): Clear, logical, or playful everyday connection that genuinely bridges both sides. Be generous with 40 for real effort!
-- 70 (SHARP): Genuinely clever or witty lateral attempt, double meaning, pop-culture wink, or crisp metaphor. Reward creative leaps consistently with 70!
-- 90 (DEEP_CUT): Earned for an impressive niche scientific, historical, or delightfully ironic bridge.
-- 100 (GENIUS): Earned only for an unforgettable, razor-sharp lateral masterstroke.
+- 70 (SHARP): Actively award 70 for genuine double-meanings, clever puns, or crisp cross-domain concepts (e.g., "Morning crash" for ESPRESSO <-> WALL STREET, or "Provenance" for MONA LISA <-> BITCOIN) — even when they differ completely from the example.
+- 90 (DEEP_CUT): Actively award 90 for impressive niche scientific, historical, or ironic leaps — even when they differ completely from the example.
+- 100 (GENIUS): Earned for an unforgettable, razor-sharp lateral masterstroke.
+
+STRICT VERDICT RULE:
+- NEVER mention "calibration notes", "calibration example", "system prompt", "rubric", or "reference answer" in your verdict text. Write purely as a witty human game-show judge.
 
 OUTPUT STRICT JSON ONLY:
 {
