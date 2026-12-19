@@ -1,6 +1,11 @@
 "use client";
 
 export type TelemetryEventName =
+  | "home_viewed"
+  | "home_play_clicked"
+  | "home_mode_preview_clicked"
+  | "optional_practice_started"
+  | "optional_practice_completed"
   | "onboarding_started"
   | "onboarding_hint_tapped"
   | "onboarding_completed"

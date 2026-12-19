@@ -7,8 +7,8 @@ import { soundEngine } from "@/lib/sound";
 import { telemetry } from "@/lib/telemetry";
 
 interface WarmupScreenProps {
-  onComplete: () => void;
-  onSkip: () => void;
+  onStartDaily: () => void;
+  onBackHome: () => void;
 }
 
 interface WarmupEval {
@@ -83,7 +83,10 @@ function evaluateWarmupLocal(raw: string): WarmupEval {
   };
 }
 
-export function WarmupScreen({ onComplete, onSkip }: WarmupScreenProps) {
+export function WarmupScreen({
+  onStartDaily,
+  onBackHome,
+}: WarmupScreenProps) {
   const [inputValue, setInputValue] = useState("");
   const [validationError, setValidationError] = useState<string | null>(null);
   const [shakeKey, setShakeKey] = useState(0);
@@ -96,14 +99,14 @@ export function WarmupScreen({ onComplete, onSkip }: WarmupScreenProps) {
   const revealTsRef = useRef<number>(0);
 
   useEffect(() => {
-    telemetry.track("onboarding_started", { pair: "BATMAN|VAMPIRE" });
+    telemetry.track("optional_practice_started", { pair: "BATMAN|VAMPIRE" });
     const t = window.setTimeout(() => {
       inputRef.current?.focus();
     }, 60);
     return () => window.clearTimeout(t);
   }, []);
 
-  // Desktop speedflow: press Enter after warm-up reveal to launch Round 1
+  // Desktop speedflow: press Enter after practice reveal to launch Round 1
   useEffect(() => {
     if (!result) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -111,11 +114,11 @@ export function WarmupScreen({ onComplete, onSkip }: WarmupScreenProps) {
       if (Date.now() - revealTsRef.current < 260) return;
       e.preventDefault();
       soundEngine.unlock();
-      onComplete();
+      onStartDaily();
     };
     window.addEventListener("keydown", onKeyDown, true);
     return () => window.removeEventListener("keydown", onKeyDown, true);
-  }, [result, onComplete]);
+  }, [result, onStartDaily]);
 
   const handleFocusInput = () => {
     if (!result) {
@@ -166,17 +169,16 @@ export function WarmupScreen({ onComplete, onSkip }: WarmupScreenProps) {
     revealTsRef.current = Date.now();
     setResult({ word: trimmed.toUpperCase(), evalData });
     soundEngine.playTierReveal(evalData.tier);
-    telemetry.track("onboarding_completed", {
+    telemetry.track("optional_practice_completed", {
       answer: trimmed.toUpperCase(),
       score: evalData.score,
       tier: evalData.tier,
     });
   };
 
-  const handleSkipClick = () => {
+  const handleBackClick = () => {
     soundEngine.unlock();
-    telemetry.track("onboarding_skipped", {});
-    onSkip();
+    onBackHome();
   };
 
   const tierCfg = result ? SIGNAL_TIERS[result.evalData.tier] : null;
@@ -195,10 +197,10 @@ export function WarmupScreen({ onComplete, onSkip }: WarmupScreenProps) {
           {!result && (
             <button
               type="button"
-              onClick={handleSkipClick}
+              onClick={handleBackClick}
               className="shrink-0 self-center px-2 py-1 font-mono text-xs font-bold text-[#9C968C] transition-colors hover:text-[#F2EDE4]"
             >
-              Skip &gt;&gt;
+              ← Back
             </button>
           )}
         </div>
@@ -323,18 +325,28 @@ export function WarmupScreen({ onComplete, onSkip }: WarmupScreenProps) {
                 </p>
               </div>
 
-              {/* ONE Dominant Matte Brass Primary CTA */}
-              <button
-                type="button"
-                onClick={() => {
-                  soundEngine.unlock();
-                  onComplete();
-                }}
-                className="btn-brass flex w-full items-center justify-between px-4 py-3.5 font-pixel text-[10px] uppercase sm:text-xs"
-              >
-                <span>▶ PLAY TODAY&apos;S 5 ROUNDS</span>
-                <span>&gt;&gt;</span>
-              </button>
+              {/* Explicit User Choice: Start Daily OR Back to Home */}
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.unlock();
+                    onStartDaily();
+                  }}
+                  className="btn-brass flex w-full items-center justify-between px-4 py-3.5 font-pixel text-[10px] uppercase sm:text-xs"
+                >
+                  <span>▶ START TODAY&apos;S 5 ROUNDS</span>
+                  <span>&gt;&gt;</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleBackClick}
+                  className="btn-stone flex w-full items-center justify-center px-4 py-2.5 font-pixel text-[8px] uppercase sm:text-[9px]"
+                >
+                  <span>← BACK TO HOME</span>
+                </button>
+              </div>
             </div>
           )
         )}

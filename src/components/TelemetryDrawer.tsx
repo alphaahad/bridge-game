@@ -8,6 +8,11 @@ interface TelemetryDrawerProps {
 }
 
 const EVENT_COLORS: Record<string, string> = {
+  home_viewed: "#9C968C",
+  home_play_clicked: "#E0AF4B",
+  home_mode_preview_clicked: "#38BDF8",
+  optional_practice_started: "#E0AF4B",
+  optional_practice_completed: "#00E896",
   onboarding_started: "#F4C95D",
   onboarding_hint_tapped: "#38BDF8",
   onboarding_completed: "#00F59B",

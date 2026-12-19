@@ -50,9 +50,9 @@ export function AppHeader({
           </span>
         </button>
 
-        {/* Right: Minimal during Warm-Up & Active Play; Streak + Sound + FREE/PRO on Home/Verdict */}
+        {/* Right: Minimal during Warm-Up & Active Play; Streak (>0) + Sound + FREE/PRO on Home/Verdict */}
         <div className="flex items-center gap-1.5">
-          {!isMinimal && (
+          {!isMinimal && streak > 0 && (
             <div
               className="flex h-8 items-center gap-1 border border-[#36322D] bg-[#211F1C] px-2 font-mono text-xs font-bold text-[#F2EDE4]"
               title="Daily Streak"

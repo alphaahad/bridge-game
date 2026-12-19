@@ -19,7 +19,6 @@ import {
 } from "@/components/PaywallModal";
 import { CustomDuelModal } from "@/components/CustomDuelModal";
 import { TelemetryDrawer } from "@/components/TelemetryDrawer";
-import { SignalBridge, type BridgeState } from "@/components/SignalBridge";
 import {
   decodeDuelPayload,
   duelPayloadToPairs,
@@ -35,11 +34,8 @@ import {
 import {
   drawCartridgeRun,
   drawRandomPair,
-  TOTAL_CONCEPT_COUNT,
-  TOTAL_POSSIBLE_PAIRS,
 } from "@/data/conceptBank";
 import { recordSessionScore } from "@/data/percentiles";
-import { SIGNAL_TIERS, SIGNAL_TIER_ORDER } from "@/lib/signals";
 import {
   ARCADE_THEMES,
   getThemeCssVars,
@@ -55,7 +51,27 @@ import {
 import { telemetry } from "@/lib/telemetry";
 
 type ScreenMode = "warmup" | "splash" | "play" | "verdict" | "duel_verdict";
-const ONBOARDED_KEY = "bridge_onboarded";
+
+const EXAMPLE_LADDER = [
+  {
+    word: '"FOOD"',
+    points: "15 PTS",
+    note: "Surface — too obvious",
+    color: "#94A3B8",
+  },
+  {
+    word: '"SPACE MONKEYS"',
+    points: "70 PTS",
+    note: "Sharp — clever pull",
+    color: "#A855F7",
+  },
+  {
+    word: '"POTASSIUM-40"',
+    points: "100 PTS",
+    note: "Genius — deep cut",
+    color: "#00E896",
+  },
+] as const;
 
 export function SplashScreen() {
   const searchParams = useSearchParams();
@@ -135,7 +151,7 @@ export function SplashScreen() {
   const [customDuelOpen, setCustomDuelOpen] = useState(false);
   const [iosFullscreenToast, setIosFullscreenToast] = useState(false);
 
-  // Hydrate persisted state & Screen 0 onboarding gate from localStorage after mount
+  // Hydrate persisted state from localStorage after mount (NEVER auto-redirect away from Home)
   useEffect(() => {
     const timer = window.setTimeout(() => {
       try {
@@ -150,15 +166,12 @@ export function SplashScreen() {
           if (!Number.isNaN(n) && n >= 0) setStreak(n);
         }
         setHasPass(isPassUnlocked());
-
-        // Drop new visitors directly into Screen 0 Warm-Up unless opening an incoming ?duel= link
-        const onboarded = window.localStorage.getItem(ONBOARDED_KEY) === "true";
-        if (!onboarded && !urlDuelPayload) {
-          setScreen("warmup");
-        }
       } catch {
         // ignore storage errors
       }
+      telemetry.track("home_viewed", {
+        hasIncomingDuel: Boolean(urlDuelPayload),
+      });
     }, 0);
     return () => window.clearTimeout(timer);
   }, [urlDuelPayload]);
@@ -190,14 +203,16 @@ export function SplashScreen() {
     }
   };
 
-  const completeOnboardingAndStart = () => {
-    try {
-      window.localStorage.setItem(ONBOARDED_KEY, "true");
-    } catch {
-      // ignore
-    }
-    launchDeck("daily");
-  };
+  // Gently highlight one row of the read-only EXAMPLE ladder every 2.5s
+  const [activeExampleIdx, setActiveExampleIdx] = useState(2);
+
+  useEffect(() => {
+    if (screen !== "splash") return;
+    const interval = window.setInterval(() => {
+      setActiveExampleIdx((i) => (i + 1) % EXAMPLE_LADDER.length);
+    }, 2500);
+    return () => window.clearInterval(interval);
+  }, [screen]);
 
   const handleToggleSound = () => {
     soundEngine.unlock();
@@ -212,37 +227,6 @@ export function SplashScreen() {
       return next;
     });
   };
-
-  // Live animated hero preview cycle on Splash
-  const [heroState, setHeroState] = useState<BridgeState>("connected");
-
-  useEffect(() => {
-    if (screen !== "splash") return;
-    let t1: number;
-    let t2: number;
-    let t3: number;
-
-    const runCycle = () => {
-      t1 = window.setTimeout(() => {
-        setHeroState("idle");
-        t2 = window.setTimeout(() => {
-          setHeroState("evaluating");
-          t3 = window.setTimeout(() => {
-            setHeroState("connected");
-          }, 1150);
-        }, 1250);
-      }, 3800);
-    };
-
-    runCycle();
-    const interval = window.setInterval(runCycle, 6200);
-    return () => {
-      window.clearInterval(interval);
-      window.clearTimeout(t1);
-      window.clearTimeout(t2);
-      window.clearTimeout(t3);
-    };
-  }, [screen]);
 
   const openPaywall = (action: PendingPaywallAction) => {
     const origin: OriginScreen =
@@ -536,7 +520,7 @@ export function SplashScreen() {
     setPreviewDuel(null);
     setActiveGhostDuel(null);
     setActiveTheme("daily");
-    setScreen(urlDuelPayload ? "splash" : "warmup");
+    setScreen("splash");
   };
 
   return (
@@ -573,8 +557,14 @@ export function SplashScreen() {
 
       {screen === "warmup" ? (
         <WarmupScreen
-          onComplete={completeOnboardingAndStart}
-          onSkip={completeOnboardingAndStart}
+          onStartDaily={() => {
+            telemetry.track("home_play_clicked", { source: "optional_practice" });
+            launchDeck("daily");
+          }}
+          onBackHome={() => {
+            setActiveTheme("daily");
+            setScreen("splash");
+          }}
         />
       ) : screen === "play" ? (
         <ActivePlayStage
@@ -715,79 +705,94 @@ export function SplashScreen() {
               </div>
             )}
 
-            {/* Top Console Eyebrow */}
-            <div className="flex items-center justify-between font-pixel text-[8px] text-[#9C968C] uppercase">
-              <span>DAILY LATERAL GAME</span>
-              <span className="text-[#6E6961]">
-                {TOTAL_CONCEPT_COUNT} CONCEPTS •{" "}
-                {Math.floor(TOTAL_POSSIBLE_PAIRS / 1000)}K+ PAIRS
-              </span>
-            </div>
+            {/* HERO PITCH */}
+            <header className="space-y-1.5 text-center">
+              <h1 className="font-pixel text-[11px] leading-relaxed text-[#F2EDE4] uppercase sm:text-[13px]">
+                CONNECT TWO RANDOM IDEAS.
+              </h1>
+              <p className="mx-auto max-w-md font-mono text-xs leading-snug text-[#9C968C] sm:text-[13px]">
+                Type 1–3 words that link both. Obvious links score low—clever
+                leaps score 100.
+              </p>
+            </header>
 
-            {/* Live Animated Hero Card — 100% Clickable (Zero Dead Clicks!) */}
-            <button
-              type="button"
-              onClick={() => {
-                telemetry.track("home_bridge_graphic_clicked", {});
-                launchDeck("daily");
-              }}
-              aria-label="Tap preview bridge to play Today's 5 Rounds"
-              className="pixel-card group relative w-full cursor-pointer px-3.5 pt-4 pb-3.5 text-left transition-colors hover:border-[#4E4840] sm:px-5 sm:pt-5 sm:pb-4"
+            {/* READ-ONLY EXAMPLE SCORING CARD (Zero false input affordance) */}
+            <section
+              aria-label="Scoring Example"
+              className="pixel-card p-3.5 sm:p-4"
             >
-              <SignalBridge
-                leftWord="BANANA"
-                rightWord="NASA"
-                state={heroState}
-                bridgeWord="RADIATION"
-                tier="DEEP_CUT"
-                points={90}
-              />
-
-              {/* Compact 6-Tier Signal Spectrum + TAP TO PLAY indicator */}
-              <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#302C28] pt-3">
-                <div
-                  className="flex items-center gap-1"
-                  aria-label="Signal tier scale"
-                >
-                  {SIGNAL_TIER_ORDER.map((t) => {
-                    const cfg = SIGNAL_TIERS[t];
-                    const isHighlighted =
-                      heroState === "connected" && t === "DEEP_CUT";
-                    return (
-                      <span
-                        key={t}
-                        title={`${cfg.label} (${cfg.points} pts)`}
-                        className="h-1.5 w-4 transition-all sm:w-5"
-                        style={{
-                          backgroundColor: cfg.color,
-                          opacity: isHighlighted ? 1 : 0.35,
-                        }}
-                      />
-                    );
-                  })}
-                  <span className="ml-1.5 font-mono text-[10px] font-bold text-[#6E6961]">
-                    0→100 PTS
-                  </span>
-                </div>
-
-                <span className="font-pixel text-[7px] text-[#9C968C] uppercase transition-colors group-hover:text-[#E0AF4B] sm:text-[8px]">
-                  TAP TO PLAY &gt;&gt;
+              <div className="mb-2.5 flex items-center justify-between gap-2">
+                <span className="border border-[#302C28] bg-[#191715] px-1.5 py-0.5 font-pixel text-[7px] text-[#9C968C] uppercase">
+                  EXAMPLE
+                </span>
+                <span className="font-mono text-[10px] text-[#6E6961]">
+                  DEPTH = HIGHER SCORE
                 </span>
               </div>
-            </button>
 
-            {/* One-Line Hook */}
-            <p className="text-center font-mono text-sm font-bold leading-snug text-[#F2EDE4]">
-              Connect two unrelated ideas in{" "}
-              <span className="text-[#E0AF4B]">1–3 words</span>. Deeper links
-              score higher.
-            </p>
+              {/* Compact Mini Pixel Bridge Diagram: BANANA ↔ NASA */}
+              <div className="mb-3 grid grid-cols-[minmax(0,1fr)_minmax(56px,0.7fr)_minmax(0,1fr)] items-center">
+                <div className="border border-[#302C28] bg-[#191715] py-2 text-center font-mono text-xs font-bold text-[#F2EDE4] sm:text-sm">
+                  BANANA
+                </div>
+                <div className="relative flex items-center justify-center px-1">
+                  <div className="h-[2px] w-full bg-[#36322D]" />
+                  <span
+                    className="absolute h-2 w-2 transition-colors duration-300"
+                    style={{
+                      backgroundColor: EXAMPLE_LADDER[activeExampleIdx].color,
+                    }}
+                  />
+                </div>
+                <div className="border border-[#302C28] bg-[#191715] py-2 text-center font-mono text-xs font-bold text-[#F2EDE4] sm:text-sm">
+                  NASA
+                </div>
+              </div>
 
-            {/* ONE Dominant Matte Brass Primary CTA */}
-            <div className="flex flex-col items-center gap-2.5">
+              {/* 3 Crisp Read-Only Tier Rows (Gently highlights 1 row every 2.5s) */}
+              <div className="space-y-1.5">
+                {EXAMPLE_LADDER.map((row, idx) => {
+                  const isActive = idx === activeExampleIdx;
+                  return (
+                    <div
+                      key={row.word}
+                      className="flex items-center justify-between gap-2 border px-2.5 py-1.5 font-mono text-[11px] transition-colors duration-300 sm:text-xs"
+                      style={{
+                        backgroundColor: isActive ? "#282521" : "#191715",
+                        borderColor: isActive ? row.color : "#302C28",
+                      }}
+                    >
+                      <div className="min-w-0 flex-1">
+                        <span className="font-bold text-[#F2EDE4]">
+                          {row.word}
+                        </span>
+                        <span className="ml-1.5 hidden text-[10px] text-[#9C968C] sm:inline">
+                          — {row.note}
+                        </span>
+                        <span className="block text-[10px] text-[#9C968C] sm:hidden">
+                          {row.note}
+                        </span>
+                      </div>
+                      <span
+                        className="shrink-0 whitespace-nowrap font-pixel text-[8px]"
+                        style={{ color: row.color }}
+                      >
+                        {row.points}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+
+            {/* ONE UNMISTAKABLE MATTE BRASS PRIMARY CTA + METADATA */}
+            <div className="flex flex-col items-center gap-2">
               <button
                 type="button"
-                onClick={() => launchDeck("daily")}
+                onClick={() => {
+                  telemetry.track("home_play_clicked", { source: "primary_cta" });
+                  launchDeck("daily");
+                }}
                 className={
                   incomingDuel || hasCustomDuelUrl
                     ? "btn-stone flex w-full items-center justify-between px-4 py-3.5 font-pixel text-[10px] uppercase sm:text-xs"
@@ -798,37 +803,118 @@ export function SplashScreen() {
                 <span>&gt;&gt;</span>
               </button>
 
-              {hasPass && (
-                <div className="flex flex-wrap items-center justify-center gap-4">
-                  <button
-                    type="button"
-                    onClick={launchEndlessRush}
-                    className="font-mono text-xs font-bold text-[#9C968C] uppercase hover:text-[#F2EDE4]"
-                  >
-                    [ ♾️ Endless Rush ]
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setCustomDuelOpen(true)}
-                    className="font-mono text-xs font-bold text-[#9C968C] uppercase hover:text-[#F2EDE4]"
-                  >
-                    [ ⚔️ Custom 1v1 Duel ]
-                  </button>
-                </div>
-              )}
+              <p className="text-center font-mono text-[11px] text-[#9C968C]">
+                Free • No login • 25s/round • Live AI Judge
+              </p>
             </div>
 
-            {/* 6 Visual Category Cartridges Shelf (Quiet Stone + Cohesive 3px Stripe) */}
+            {/* BELOW-THE-CTA VALUE PROP PREVIEW ("ALSO IN BRIDGE" 3-ITEM STRIP) */}
+            <section
+              aria-label="Also in BRIDGE"
+              className="border-t border-[#36322D] pt-3.5"
+            >
+              <p className="mb-2 font-pixel text-[7px] text-[#9C968C] uppercase sm:text-[8px]">
+                ALSO IN BRIDGE
+              </p>
+              <div className="grid grid-cols-3 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    telemetry.track("home_mode_preview_clicked", {
+                      mode: "endless",
+                      hasPass,
+                    });
+                    if (hasPass) {
+                      launchEndlessRush();
+                    } else {
+                      openPaywall({ trigger: "endless" });
+                    }
+                  }}
+                  className="btn-stone flex flex-col items-start justify-between p-2.5 text-left"
+                >
+                  <div className="flex w-full items-center justify-between gap-1 font-mono text-[10px] text-[#9C968C]">
+                    <span>∞</span>
+                    {!hasPass && <span className="text-[9px]">🔒</span>}
+                  </div>
+                  <span className="mt-1 font-pixel text-[7px] leading-snug text-[#F2EDE4] uppercase">
+                    ENDLESS RUSH
+                  </span>
+                  <span className="mt-0.5 font-mono text-[9px] text-[#9C968C]">
+                    126K+ pairs
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    telemetry.track("home_mode_preview_clicked", {
+                      mode: "cartridges",
+                      hasPass,
+                    });
+                    if (hasPass) {
+                      launchDeck("tech");
+                    } else {
+                      openPaywall({
+                        trigger: "deck",
+                        deckId: "tech",
+                        deckName: "TECH & AI",
+                      });
+                    }
+                  }}
+                  className="btn-stone flex flex-col items-start justify-between p-2.5 text-left"
+                >
+                  <div className="flex w-full items-center justify-between gap-1 font-mono text-[10px] text-[#9C968C]">
+                    <span>🃏</span>
+                    {!hasPass && <span className="text-[9px]">🔒</span>}
+                  </div>
+                  <span className="mt-1 font-pixel text-[7px] leading-snug text-[#F2EDE4] uppercase">
+                    6 CARTRIDGES
+                  </span>
+                  <span className="mt-0.5 font-mono text-[9px] text-[#9C968C]">
+                    Tech, Pop, Chaos
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    telemetry.track("home_mode_preview_clicked", {
+                      mode: "duels",
+                      hasPass,
+                    });
+                    if (hasPass) {
+                      setCustomDuelOpen(true);
+                    } else {
+                      openPaywall({ trigger: "host_duel" });
+                    }
+                  }}
+                  className="btn-stone flex flex-col items-start justify-between p-2.5 text-left"
+                >
+                  <div className="flex w-full items-center justify-between gap-1 font-mono text-[10px] text-[#9C968C]">
+                    <span>⚔️</span>
+                    {!hasPass && <span className="text-[9px]">🔒</span>}
+                  </div>
+                  <span className="mt-1 font-pixel text-[7px] leading-snug text-[#F2EDE4] uppercase">
+                    1v1 DUELS
+                  </span>
+                  <span className="mt-0.5 font-mono text-[9px] text-[#9C968C]">
+                    Challenge friends
+                  </span>
+                </button>
+              </div>
+            </section>
+
+            {/* 6 Category Cartridges Shelf (below fold for direct exploration) */}
             <section
               aria-label="Category Cartridges"
-              className="mt-1 border-t border-[#36322D] pt-4"
+              className="border-t border-[#36322D] pt-3.5"
             >
-              <div className="mb-2.5 flex items-center justify-between font-pixel text-[8px] text-[#9C968C] uppercase">
+              <div className="mb-2 flex items-center justify-between font-pixel text-[7px] text-[#9C968C] uppercase sm:text-[8px]">
                 <span>6 CATEGORY CARTRIDGES</span>
                 <span className="text-[#6E6961]">126K+ PAIRS</span>
               </div>
 
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-2 gap-2">
                 {BRIDGE_PACKS.map((cart) => {
                   const theme = ARCADE_THEMES[cart.id];
                   const isLocked = cart.locked && !hasPass;
@@ -874,18 +960,18 @@ export function SplashScreen() {
             </section>
           </div>
 
-          {/* Quiet Bottom Footer Row: How to Play, Restore Pass, Fullscreen, Reset Demo */}
+          {/* Quiet Bottom Footer Row: Optional Practice, Restore Pass, Fullscreen, Reset Demo */}
           <footer className="mt-6 flex flex-col items-center gap-2 border-t border-[#36322D] pt-3.5 font-mono text-[11px] text-[#9C968C]">
-            <div className="flex flex-wrap items-center justify-center gap-3">
+            <div className="flex flex-wrap items-center justify-center gap-2.5">
               <button
                 type="button"
                 onClick={() => {
                   setActiveTheme("daily");
                   setScreen("warmup");
                 }}
-                className="font-bold hover:text-[#F2EDE4]"
+                className="font-bold hover:text-[#E0AF4B]"
               >
-                [ How to Play ]
+                [ Try 1 Practice Question ]
               </button>
               <button
                 type="button"
