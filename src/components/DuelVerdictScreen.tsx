@@ -63,6 +63,7 @@ export function DuelVerdictScreen({
         rankColor: outcomeBanner.color,
         packName: `1v1 DUEL VS ${duel.hostName}`,
         packCode: "1V1",
+        themeId: duel.category,
         streak,
       });
       telemetry.track("share_card_exported", {

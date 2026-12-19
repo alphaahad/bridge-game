@@ -2,7 +2,11 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { BRIDGE_PACKS, type BridgePack } from "@/data/pairs";
-import { calculateTopPercent, getRankTitle } from "@/data/percentiles";
+import {
+  calculateTopPercent,
+  formatPercentileRank,
+  getRankTitle,
+} from "@/data/percentiles";
 import { SIGNAL_TIERS } from "@/lib/signals";
 import { ARCADE_THEMES, type ThemeCategoryId } from "@/lib/themes";
 import { generateAndShareCard } from "@/lib/shareCard";
@@ -116,6 +120,7 @@ export function RunVerdictScreen({
         rankColor: rank.color,
         packName: pack.name,
         packCode: pack.code,
+        themeId: pack.id,
         streak,
       });
       telemetry.track("share_card_exported", {
@@ -171,7 +176,7 @@ export function RunVerdictScreen({
               {rank.title}
             </p>
             <p className="mt-1 font-mono text-xs font-bold text-[#00F59B]">
-              Top {topPercent}% of today&apos;s minds
+              {formatPercentileRank(topPercent)}
             </p>
           </div>
         </div>

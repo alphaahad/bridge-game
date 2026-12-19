@@ -78,6 +78,19 @@ export function calculateTopPercent(score: number): {
   };
 }
 
+/**
+ * Formats percentile rank cleanly:
+ * - topPercent <= 50 => "Top X% of today's minds"
+ * - topPercent > 50  => "Bottom Y% of today's minds" (e.g. Top 92% -> Bottom 8%)
+ */
+export function formatPercentileRank(topPercent: number): string {
+  if (topPercent <= 50) {
+    return `Top ${Math.max(1, topPercent)}% of today's minds`;
+  }
+  const bottomPercent = Math.max(1, 100 - topPercent);
+  return `Bottom ${bottomPercent}% of today's minds`;
+}
+
 export function getRankTitle(score: number): {
   title: string;
   color: string;

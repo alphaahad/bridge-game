@@ -1,6 +1,8 @@
 "use client";
 
 import { SIGNAL_TIERS } from "@/lib/signals";
+import { ARCADE_THEMES, type ThemeCategoryId } from "@/lib/themes";
+import { formatPercentileRank } from "@/data/percentiles";
 import type { RoundResult } from "@/components/ActivePlayStage";
 
 export interface ShareCardPayload {
@@ -11,28 +13,47 @@ export interface ShareCardPayload {
   rankColor: string;
   packName: string;
   packCode: string;
+  themeId?: ThemeCategoryId;
   streak: number;
 }
 
-function drawRoundedRect(
+const FALLBACK_ORIGIN = "https://bridge-game-psi.vercel.app";
+
+function getLiveOrigin(): { origin: string; hostname: string } {
+  const origin =
+    typeof window !== "undefined" && window.location?.origin
+      ? window.location.origin
+      : FALLBACK_ORIGIN;
+  const hostname = origin.replace(/^https?:\/\//i, "").replace(/\/$/, "");
+  return { origin, hostname };
+}
+
+function drawPixelFrame(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
   w: number,
   h: number,
-  r: number
+  fill: string,
+  border: string,
+  borderWidth = 4
 ) {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.lineTo(x + w - r, y);
-  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-  ctx.lineTo(x + w, y + h - r);
-  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-  ctx.lineTo(x + r, y + h);
-  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-  ctx.lineTo(x, y + r);
-  ctx.quadraticCurveTo(x, y, x + r, y);
-  ctx.closePath();
+  // Hard drop shadow (16-bit tactile depth)
+  ctx.fillStyle = "rgba(0, 0, 0, 0.55)";
+  ctx.fillRect(x + 8, y + 8, w, h);
+
+  // Main sharp panel
+  ctx.fillStyle = fill;
+  ctx.fillRect(x, y, w, h);
+
+  // Crisp stepped pixel border
+  ctx.strokeStyle = border;
+  ctx.lineWidth = borderWidth;
+  ctx.strokeRect(x, y, w, h);
+
+  // Subtle top bevel highlight
+  ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
+  ctx.fillRect(x + borderWidth, y + borderWidth, w - borderWidth * 2, 4);
 }
 
 function wrapText(
@@ -60,6 +81,19 @@ function wrapText(
 export async function generateAndShareCard(
   payload: ShareCardPayload
 ): Promise<"shared" | "downloaded"> {
+  if (typeof document !== "undefined" && document.fonts?.ready) {
+    try {
+      await document.fonts.ready;
+    } catch {
+      // continue with fallback fonts
+    }
+  }
+
+  const theme = ARCADE_THEMES[payload.themeId ?? "daily"] ?? ARCADE_THEMES.daily;
+  const { origin: liveOrigin, hostname: liveHostname } = getLiveOrigin();
+  const percentileLabel = formatPercentileRank(payload.topPercent).toUpperCase();
+  const maxPossible = Math.max(100, payload.results.length * 100);
+
   const W = 1080;
   const H = 1920;
   const canvas = document.createElement("canvas");
@@ -68,136 +102,134 @@ export async function generateAndShareCard(
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas 2D context unavailable");
 
-  // 1. Obsidian Background
-  ctx.fillStyle = "#0B0D12";
+  // 1. Dynamic 16-Bit Retro Theme Background
+  ctx.fillStyle = theme.bg;
   ctx.fillRect(0, 0, W, H);
 
-  // Subtle radial top emerald glow
-  const topGlow = ctx.createRadialGradient(W / 2, 0, 40, W / 2, 0, 860);
-  topGlow.addColorStop(0, "rgba(0, 245, 155, 0.12)");
-  topGlow.addColorStop(1, "rgba(11, 13, 18, 0)");
+  // Top ambient theme glow
+  const topGlow = ctx.createRadialGradient(W / 2, 0, 40, W / 2, 0, 880);
+  topGlow.addColorStop(0, theme.glow);
+  topGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
   ctx.fillStyle = topGlow;
   ctx.fillRect(0, 0, W, H);
 
-  // Dot-matrix grid overlay
-  ctx.fillStyle = "rgba(136, 146, 168, 0.16)";
-  for (let x = 28; x < W; x += 36) {
-    for (let y = 28; y < H; y += 36) {
-      ctx.beginPath();
-      ctx.arc(x, y, 1.4, 0, Math.PI * 2);
-      ctx.fill();
+  // Subtle retro dot-matrix overlay
+  ctx.fillStyle = "rgba(244, 246, 250, 0.09)";
+  for (let x = 28; x < W; x += 32) {
+    for (let y = 28; y < H; y += 32) {
+      ctx.fillRect(x, y, 3, 3);
     }
   }
 
-  // Outer hardware frame
-  ctx.strokeStyle = "#252B3B";
-  ctx.lineWidth = 2;
-  drawRoundedRect(ctx, 48, 48, W - 96, H - 96, 8);
-  ctx.stroke();
+  // Faint CRT scanlines
+  ctx.fillStyle = "rgba(0, 0, 0, 0.08)";
+  for (let y = 0; y < H; y += 6) {
+    ctx.fillRect(0, y, W, 2);
+  }
+
+  // Outer sharp 16-bit arcade frame
+  ctx.strokeStyle = theme.border;
+  ctx.lineWidth = 6;
+  ctx.strokeRect(44, 44, W - 88, H - 88);
+
+  // Top accent color stripe inside frame
+  ctx.fillStyle = theme.accent;
+  ctx.fillRect(47, 47, W - 94, 12);
 
   // 2. Top Header Strip
-  ctx.fillStyle = "#00F59B";
-  ctx.shadowColor = "#00F59B";
-  ctx.shadowBlur = 16;
-  ctx.beginPath();
-  ctx.arc(112, 132, 10, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.fillStyle = theme.accent;
+  ctx.shadowColor = theme.accent;
+  ctx.shadowBlur = 14;
+  ctx.fillRect(96, 118, 22, 22);
   ctx.shadowBlur = 0;
 
   ctx.fillStyle = "#F4F6FA";
-  ctx.font = '700 38px "JetBrains Mono", monospace';
+  ctx.font = '400 32px "Press Start 2P", monospace';
   ctx.textAlign = "left";
-  ctx.fillText("BRIDGE", 142, 145);
+  ctx.fillText("BRIDGE", 138, 144);
 
-  ctx.fillStyle = "#8892A8";
-  ctx.font = '600 24px "JetBrains Mono", monospace';
+  ctx.fillStyle = "#9BB0A8";
+  ctx.font = '700 22px "Space Mono", monospace';
   ctx.textAlign = "right";
   ctx.fillText(
-    `${payload.packCode} // ${payload.packName.toUpperCase()}`,
+    `${payload.packCode} • ${payload.packName.toUpperCase()}`,
     W - 96,
-    142
+    138
   );
 
-  // Divider
-  ctx.strokeStyle = "#252B3B";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(96, 192);
-  ctx.lineTo(W - 96, 192);
-  ctx.stroke();
+  // Crisp pixel divider
+  ctx.fillStyle = theme.border;
+  ctx.fillRect(96, 186, W - 192, 4);
 
   // 3. Hero Score Block
   ctx.textAlign = "center";
-  ctx.fillStyle = "#8892A8";
-  ctx.font = '600 24px "JetBrains Mono", monospace';
-  ctx.fillText("DAILY LATERAL SIGNAL SCORE", W / 2, 286);
+  ctx.fillStyle = theme.accent;
+  ctx.font = '400 18px "Press Start 2P", monospace';
+  ctx.fillText(`${theme.themeName} • DAILY SIGNAL`, W / 2, 266);
 
-  ctx.fillStyle = "#F4F6FA";
-  ctx.font = '700 176px "JetBrains Mono", monospace';
-  ctx.fillText(`${payload.totalScore}`, W / 2 - 74, 466);
+  // Giant 16-Bit Pixel Score
+  const scoreStr = `${payload.totalScore}`;
+  const maxStr = `/${maxPossible}`;
+  ctx.font = '400 116px "Press Start 2P", monospace';
+  const scoreW = ctx.measureText(scoreStr).width;
+  ctx.font = '700 44px "Space Mono", monospace';
+  const maxW = ctx.measureText(maxStr).width;
+  const combinedStartX = W / 2 - (scoreW + maxW + 14) / 2;
 
-  ctx.fillStyle = "#8892A8";
-  ctx.font = '500 66px "JetBrains Mono", monospace';
   ctx.textAlign = "left";
-  ctx.fillText("/500", W / 2 + 124, 462);
+  ctx.fillStyle = "#F4F6FA";
+  ctx.font = '400 116px "Press Start 2P", monospace';
+  ctx.fillText(scoreStr, combinedStartX, 430);
 
-  // Rank Title Pill
+  ctx.fillStyle = "#9BB0A8";
+  ctx.font = '700 44px "Space Mono", monospace';
+  ctx.fillText(maxStr, combinedStartX + scoreW + 14, 426);
+
+  // Rank Title
   ctx.textAlign = "center";
   ctx.fillStyle = payload.rankColor;
-  ctx.font = '700 42px "Space Grotesk", sans-serif';
-  ctx.fillText(payload.rankTitle, W / 2, 548);
+  ctx.font = '400 28px "Press Start 2P", monospace';
+  ctx.fillText(payload.rankTitle.toUpperCase(), W / 2, 524);
 
-  // Percentile & Streak Pill
-  drawRoundedRect(ctx, 210, 586, W - 420, 74, 6);
-  ctx.fillStyle = "#141822";
-  ctx.fill();
-  ctx.strokeStyle = "#252B3B";
-  ctx.lineWidth = 2;
-  ctx.stroke();
-
-  ctx.fillStyle = "#00F59B";
-  ctx.font = '700 28px "JetBrains Mono", monospace';
+  // Percentile & Streak Pixel Box (uses formatPercentileRank: TOP <=50% / BOTTOM >50%)
+  drawPixelFrame(ctx, 116, 566, W - 232, 82, theme.panel, theme.border, 4);
+  ctx.fillStyle = theme.accent;
+  ctx.font = '700 26px "Space Mono", monospace';
   ctx.fillText(
-    `TOP ${payload.topPercent}% OF TODAY'S MINDS  •  🔥 ${Math.max(1, payload.streak)}D`,
+    `${percentileLabel}  •  🔥 ${Math.max(1, payload.streak)}D`,
     W / 2,
-    633
+    617
   );
 
-  // 4. Spoiler-Free 5-Span Signal Blocks
-  ctx.fillStyle = "#8892A8";
-  ctx.font = '600 22px "JetBrains Mono", monospace';
-  ctx.fillText("SPOILER-FREE 5-SPAN TELEMETRY", W / 2, 746);
+  // 4. Spoiler-Free Signal Blocks
+  ctx.fillStyle = "#9BB0A8";
+  ctx.font = '400 16px "Press Start 2P", monospace';
+  ctx.fillText("SPOILER-FREE SIGNAL TELEMETRY", W / 2, 728);
 
-  const blockCount = payload.results.length;
+  const blockCount = Math.min(5, Math.max(1, payload.results.length));
   const blockW = 156;
   const blockH = 176;
-  const gap = 24;
+  const gap = 22;
   const totalRowW = blockCount * blockW + (blockCount - 1) * gap;
   const startX = (W - totalRowW) / 2;
-  const blockY = 786;
+  const blockY = 768;
 
-  payload.results.forEach((r, idx) => {
+  payload.results.slice(0, 5).forEach((r, idx) => {
     const cfg = SIGNAL_TIERS[r.tier];
     const bx = startX + idx * (blockW + gap);
 
-    drawRoundedRect(ctx, bx, blockY, blockW, blockH, 8);
-    ctx.fillStyle = "#141822";
-    ctx.fill();
-    ctx.strokeStyle = cfg.color;
-    ctx.lineWidth = 3;
-    ctx.stroke();
+    drawPixelFrame(ctx, bx, blockY, blockW, blockH, theme.panel, cfg.color, 4);
 
-    // Inner color signal square
-    drawRoundedRect(ctx, bx + 24, blockY + 24, blockW - 48, 80, 6);
+    // Inner glowing pixel square
     ctx.fillStyle = cfg.color;
     ctx.shadowColor = cfg.color;
-    ctx.shadowBlur = 24;
-    ctx.fill();
+    ctx.shadowBlur = 18;
+    ctx.fillRect(bx + 26, blockY + 26, blockW - 52, 76);
     ctx.shadowBlur = 0;
 
     // Score readout inside block
     ctx.fillStyle = "#F4F6FA";
-    ctx.font = '700 30px "JetBrains Mono", monospace';
+    ctx.font = '400 22px "Press Start 2P", monospace';
     ctx.textAlign = "center";
     ctx.fillText(`${r.score}`, bx + blockW / 2, blockY + 148);
   });
@@ -210,118 +242,108 @@ export async function generateAndShareCard(
 
   if (best) {
     const bestCfg = SIGNAL_TIERS[best.tier];
-    const cardX = 96;
-    const cardY = 1048;
-    const cardW = W - 192;
-    const cardH = 540;
+    const cardX = 88;
+    const cardY = 1024;
+    const cardW = W - 176;
+    const cardH = 568;
 
-    drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 10);
-    ctx.fillStyle = "#141822";
-    ctx.fill();
-    ctx.strokeStyle = bestCfg.color;
-    ctx.lineWidth = 2.5;
-    ctx.stroke();
+    drawPixelFrame(ctx, cardX, cardY, cardW, cardH, theme.panel, bestCfg.color, 4);
 
     // Card Eyebrow
     ctx.textAlign = "left";
     ctx.fillStyle = bestCfg.color;
-    ctx.font = '700 24px "JetBrains Mono", monospace';
+    ctx.font = '400 18px "Press Start 2P", monospace';
     ctx.fillText(
-      `BEST FLEX SPOTLIGHT  •  ${bestCfg.label} (${best.score} PTS)`,
-      cardX + 44,
-      cardY + 64
+      `BEST FLEX • ${bestCfg.label} (${best.score} PTS)`,
+      cardX + 40,
+      cardY + 62
     );
 
-    // Visual Mini SignalBridge inside Card
-    const nodeY = cardY + 132;
-    const nodeW = 240;
-    const nodeH = 120;
-    const leftX = cardX + 44;
-    const rightX = cardX + cardW - 44 - nodeW;
+    // 16-Bit Pixel Mini SignalBridge Diagram
+    const nodeY = cardY + 124;
+    const nodeW = 212;
+    const nodeH = 122;
+    const leftX = cardX + 36;
+    const rightX = cardX + cardW - 36 - nodeW;
+    const spanLeft = leftX + nodeW;
+    const spanRight = rightX;
+    const maxPillW = spanRight - spanLeft - 24;
 
-    // Connecting glowing beam
-    ctx.strokeStyle = bestCfg.color;
-    ctx.lineWidth = 6;
+    // Glowing horizontal pixel beam
+    ctx.fillStyle = bestCfg.color;
     ctx.shadowColor = bestCfg.color;
-    ctx.shadowBlur = 20;
-    ctx.beginPath();
-    ctx.moveTo(leftX + nodeW, nodeY + nodeH / 2);
-    ctx.lineTo(rightX, nodeY + nodeH / 2);
-    ctx.stroke();
+    ctx.shadowBlur = 16;
+    ctx.fillRect(spanLeft, nodeY + nodeH / 2 - 5, spanRight - spanLeft, 10);
     ctx.shadowBlur = 0;
 
-    // Left Node
-    drawRoundedRect(ctx, leftX, nodeY, nodeW, nodeH, 6);
-    ctx.fillStyle = "#0B0D12";
-    ctx.fill();
-    ctx.strokeStyle = "#343D54";
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
+    // Left Concept Node
+    drawPixelFrame(ctx, leftX, nodeY, nodeW, nodeH, "#081210", theme.border, 4);
+    const leftFontSize = best.pair.left.length >= 12 ? 18 : best.pair.left.length >= 9 ? 21 : 24;
     ctx.fillStyle = "#F4F6FA";
-    ctx.font = '700 28px "Space Grotesk", sans-serif';
+    ctx.font = `700 ${leftFontSize}px "Space Mono", monospace`;
     ctx.textAlign = "center";
     ctx.fillText(best.pair.left, leftX + nodeW / 2, nodeY + 70);
 
-    // Right Node
-    drawRoundedRect(ctx, rightX, nodeY, nodeW, nodeH, 6);
-    ctx.fillStyle = "#0B0D12";
-    ctx.fill();
-    ctx.strokeStyle = "#343D54";
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
+    // Right Concept Node
+    drawPixelFrame(ctx, rightX, nodeY, nodeW, nodeH, "#081210", theme.border, 4);
+    const rightFontSize = best.pair.right.length >= 12 ? 18 : best.pair.right.length >= 9 ? 21 : 24;
     ctx.fillStyle = "#F4F6FA";
+    ctx.font = `700 ${rightFontSize}px "Space Mono", monospace`;
     ctx.fillText(best.pair.right, rightX + nodeW / 2, nodeY + 70);
 
-    // Center Bridge Word Pill
-    const pillWord = best.answer || "NO LINK";
-    ctx.font = '700 26px "JetBrains Mono", monospace';
-    const measuredW = Math.min(300, Math.max(180, ctx.measureText(pillWord).width + 52));
-    const pillX = W / 2 - measuredW / 2;
-    const pillY = nodeY + nodeH / 2 - 34;
+    // Center Bridge Word Pill — generous horizontal padding & auto-scaled font for 3-word phrases
+    const pillWord = (best.answer || "NO LINK").toUpperCase();
+    let pillFontSize =
+      pillWord.length >= 18 ? 17 : pillWord.length >= 13 ? 20 : 23;
+    ctx.font = `700 ${pillFontSize}px "Space Mono", monospace`;
 
-    drawRoundedRect(ctx, pillX, pillY, measuredW, 68, 6);
-    ctx.fillStyle = "#0B0D12";
-    ctx.fill();
-    ctx.strokeStyle = bestCfg.color;
-    ctx.lineWidth = 3;
-    ctx.stroke();
+    // Shrink font further if needed so text + 56px padding always fits cleanly inside maxPillW
+    while (
+      pillFontSize > 13 &&
+      ctx.measureText(pillWord).width + 56 > maxPillW
+    ) {
+      pillFontSize -= 1;
+      ctx.font = `700 ${pillFontSize}px "Space Mono", monospace`;
+    }
 
+    const measuredTextW = ctx.measureText(pillWord).width;
+    const pillW = Math.min(maxPillW, Math.max(180, measuredTextW + 56));
+    const pillH = 72;
+    const pillX = W / 2 - pillW / 2;
+    const pillY = nodeY + nodeH / 2 - pillH / 2;
+
+    drawPixelFrame(ctx, pillX, pillY, pillW, pillH, "#081210", bestCfg.color, 4);
     ctx.fillStyle = bestCfg.color;
-    ctx.fillText(pillWord, W / 2, pillY + 44);
+    ctx.textAlign = "center";
+    ctx.fillText(pillWord, W / 2, pillY + pillH / 2 + Math.round(pillFontSize * 0.36));
 
     // AI Verdict Quote
-    ctx.fillStyle = "#8892A8";
-    ctx.font = '600 20px "JetBrains Mono", monospace';
+    ctx.fillStyle = "#9BB0A8";
+    ctx.font = '400 14px "Press Start 2P", monospace';
     ctx.textAlign = "left";
-    ctx.fillText("AI JUDGE VERDICT", cardX + 44, cardY + 332);
+    ctx.fillText("AI JUDGE VERDICT", cardX + 40, cardY + 324);
 
     ctx.fillStyle = "#F4F6FA";
-    ctx.font = '500 32px "Space Grotesk", sans-serif';
-    const lines = wrapText(ctx, `“${best.verdict}”`, cardW - 88);
-    lines.slice(0, 3).forEach((line, i) => {
-      ctx.fillText(line, cardX + 44, cardY + 388 + i * 44);
+    ctx.font = '700 28px "Space Mono", monospace';
+    const lines = wrapText(ctx, `“${best.verdict}”`, cardW - 80);
+    lines.slice(0, 4).forEach((line, i) => {
+      ctx.fillText(line, cardX + 40, cardY + 380 + i * 42);
     });
   }
 
-  // 6. Clean bridge.play Footer
-  ctx.strokeStyle = "#252B3B";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(96, H - 208);
-  ctx.lineTo(W - 96, H - 208);
-  ctx.stroke();
+  // 6. Clean Live Hostname Footer (Zero hardcoded bridge.play)
+  ctx.fillStyle = theme.border;
+  ctx.fillRect(96, H - 208, W - 192, 4);
 
   ctx.textAlign = "left";
-  ctx.fillStyle = "#00F59B";
-  ctx.font = '700 34px "JetBrains Mono", monospace';
-  ctx.fillText("bridge.play", 96, H - 132);
+  ctx.fillStyle = theme.accent;
+  ctx.font = '700 28px "Space Mono", monospace';
+  ctx.fillText(liveHostname, 96, H - 130);
 
   ctx.textAlign = "right";
-  ctx.fillStyle = "#8892A8";
-  ctx.font = '600 24px "JetBrains Mono", monospace';
-  ctx.fillText("CAN YOU BEAT MY RUN?", W - 96, H - 134);
+  ctx.fillStyle = "#9BB0A8";
+  ctx.font = '400 16px "Press Start 2P", monospace';
+  ctx.fillText("BEAT MY RUN", W - 96, H - 132);
 
   // Convert to PNG Blob
   const blob = await new Promise<Blob | null>((resolve) =>
@@ -331,8 +353,9 @@ export async function generateAndShareCard(
 
   const filename = `bridge-result-${payload.totalScore}.png`;
   const file = new File([blob], filename, { type: "image/png" });
+  const shareRankText = formatPercentileRank(payload.topPercent);
 
-  // Attempt native Web Share with file on mobile browsers
+  // Attempt native Web Share with file on mobile browsers (uses full live https:// URL)
   if (
     typeof navigator !== "undefined" &&
     typeof navigator.share === "function" &&
@@ -341,8 +364,8 @@ export async function generateAndShareCard(
   ) {
     try {
       await navigator.share({
-        title: `BRIDGE — ${payload.totalScore}/500`,
-        text: `I scored ${payload.totalScore}/500 (Top ${payload.topPercent}%) on BRIDGE. Beat my run at bridge.play`,
+        title: `BRIDGE — ${payload.totalScore}/${maxPossible}`,
+        text: `I scored ${payload.totalScore}/${maxPossible} (${shareRankText}) on BRIDGE. Beat my run at ${liveOrigin}`,
         files: [file],
       });
       return "shared";
