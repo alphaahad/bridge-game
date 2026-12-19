@@ -708,7 +708,7 @@ export function SplashScreen() {
            ========================================================= */
         <main className="relative mx-auto flex w-full max-w-[440px] flex-1 flex-col overflow-x-hidden bg-[#0e0620] font-mono text-[#f3eaff]">
           {/* Above-the-fold Hero Viewport */}
-          <section className="relative flex min-h-dvh w-full flex-col px-5 pt-4 pb-5 min-[390px]:px-6 min-[390px]:pt-5 min-[390px]:pb-7">
+          <section className="relative flex min-h-dvh w-full flex-col px-5 pt-3.5 pb-5 min-[390px]:px-6 min-[390px]:pt-4 min-[390px]:pb-7">
             {/* Animated 6-Hour Rotating Pixel-Art Bridge Scene */}
             <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
               <BridgeHeroScene skySlot={skySlot} pairId={homePair.id} />
@@ -886,7 +886,7 @@ export function SplashScreen() {
 
                   {/* Center Headline & Calm Subhead */}
                   <h1
-                    className="mt-4 text-center text-[23px] leading-[1.22] font-bold tracking-[0.04em] text-[#f3eaff] uppercase min-[390px]:mt-7 min-[390px]:text-[27px]"
+                    className="mt-3 text-center text-[23px] leading-[1.2] font-bold tracking-[0.04em] text-[#f3eaff] uppercase min-[390px]:mt-4 min-[390px]:text-[26px]"
                     style={{
                       textShadow: `3px 3px 0 ${activeHeroTheme.titleShadow}`,
                     }}
@@ -895,21 +895,21 @@ export function SplashScreen() {
                     <br />
                     RANDOM IDEAS.
                   </h1>
-                  <p className="mx-auto mt-2.5 max-w-[280px] text-center text-[13px] leading-[1.52] text-[#cdbcf0] min-[390px]:mt-3.5 min-[390px]:text-[13.5px]">
+                  <p className="mx-auto mt-2 max-w-[280px] text-center text-[13px] leading-[1.5] text-[#cdbcf0] min-[390px]:mt-2.5 min-[390px]:text-[13.5px]">
                     Link both in 1–3 words.
                     <br />
                     Clever beats obvious.
                   </p>
 
                   {/* Read-Only Synced Example Pair & 2-Row Score Comparison */}
-                  <div className="mt-3.5 text-center text-[10px] tracking-[0.18em] text-[#9f8bc9] uppercase min-[390px]:mt-5">
+                  <div className="mt-3 text-center text-[10px] tracking-[0.18em] text-[#9f8bc9] uppercase min-[390px]:mt-3.5">
                     EXAMPLE · {activeHeroTheme.label}
                   </div>
                   <div
-                    className="mt-2 flex items-center justify-center gap-2.5 select-none"
+                    className="mt-1.5 flex items-center justify-center gap-2.5 select-none"
                     aria-label={`Example pair ${homePair.leftWord} and ${homePair.rightWord}`}
                   >
-                    <div className="border border-[#4a2f86] bg-[#0e0620]/75 px-3.5 py-2 text-[13px] font-bold tracking-[0.06em] text-[#f3eaff] min-[390px]:px-[15px] min-[390px]:py-[9px] min-[390px]:text-[13.5px]">
+                    <div className="border border-[#4a2f86] bg-[#0e0620]/75 px-3.5 py-1.5 text-[13px] font-bold tracking-[0.06em] text-[#f3eaff] min-[390px]:px-[15px] min-[390px]:py-[8px] min-[390px]:text-[13.5px]">
                       {homePair.leftWord}
                     </div>
                     <div className="flex items-center" aria-hidden="true">
@@ -917,12 +917,12 @@ export function SplashScreen() {
                       <span className="block h-2 w-2 bg-[#ff2d8f]" />
                       <span className="h-[2px] w-3.5 bg-[#6b4fa8]" />
                     </div>
-                    <div className="border border-[#4a2f86] bg-[#0e0620]/75 px-3.5 py-2 text-[13px] font-bold tracking-[0.06em] text-[#f3eaff] min-[390px]:px-[15px] min-[390px]:py-[9px] min-[390px]:text-[13.5px]">
+                    <div className="border border-[#4a2f86] bg-[#0e0620]/75 px-3.5 py-1.5 text-[13px] font-bold tracking-[0.06em] text-[#f3eaff] min-[390px]:px-[15px] min-[390px]:py-[8px] min-[390px]:text-[13.5px]">
                       {homePair.rightWord}
                     </div>
                   </div>
 
-                  <div className="mx-auto mt-3 flex w-full max-w-[266px] flex-col gap-1.5 text-[13px] min-[390px]:mt-4 min-[390px]:gap-2 min-[390px]:text-[13.5px]">
+                  <div className="mx-auto mt-2.5 flex w-full max-w-[266px] flex-col gap-1 text-[13px] min-[390px]:mt-3 min-[390px]:gap-1.5 min-[390px]:text-[13.5px]">
                     <div className="flex justify-between text-[#b9a6e0]">
                       <span>“{homePair.lowWord}”</span>
                       <span className="tabular-nums">{homePair.lowScore}</span>
