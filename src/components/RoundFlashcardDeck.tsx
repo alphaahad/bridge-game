@@ -227,7 +227,7 @@ export function RoundFlashcardDeck({
               ref={(el) => {
                 cardRefs.current[idx] = el;
               }}
-              className={`pixel-card flex w-[88%] shrink-0 snap-start flex-col justify-between p-3.5 sm:w-full sm:p-4 ${
+              className={`pixel-card flex w-[88%] shrink-0 snap-start flex-col justify-between p-3.5 sm:w-full sm:p-4 lg:p-5 ${
                 duelMeta
                   ? "min-h-[272px] sm:min-h-[260px]"
                   : "min-h-[256px] sm:min-h-[244px]"

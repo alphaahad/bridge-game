@@ -139,7 +139,7 @@ export function RunVerdictScreen({
   };
 
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4 overflow-x-hidden px-3 pt-4 pb-10 font-mono sm:px-4">
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4 overflow-x-hidden px-3 pt-4 pb-10 font-mono sm:px-4 lg:max-w-[680px] lg:pt-6 xl:max-w-[720px]">
       {/* 1. HERO SUMMARY CARD (ABOVE THE FOLD) */}
       <section
         aria-label="Run Verdict Summary"
@@ -279,7 +279,7 @@ export function RunVerdictScreen({
           </p>
         </div>
 
-        <div className="grid grid-cols-2 gap-2.5">
+        <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-3">
           {BRIDGE_PACKS.map((cart) => {
             const theme = ARCADE_THEMES[cart.id];
             const isLocked = cart.locked && !hasPass;

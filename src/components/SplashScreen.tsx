@@ -104,6 +104,9 @@ export function SplashScreen() {
   );
   const hasChallenge = Boolean(challengeName && challengeScore !== null);
 
+  // Telemetry debug param: ?debug=1 auto-opens Live Telemetry Drawer on desktop
+  const debugOpen = searchParams.get("debug") === "1";
+
   // Calm Hero Scene state (hydrated cleanly post-mount to avoid SSR mismatch)
   const [skySlot, setSkySlot] = useState<SkySlot>("dusk");
   const [homePairId, setHomePairId] = useState<HeroPairId>("banana-nasa");
@@ -114,6 +117,16 @@ export function SplashScreen() {
     [homePairId]
   );
   const activeHeroTheme = HERO_THEMES[skySlot];
+  const fullBleedSkyStyle = useMemo<React.CSSProperties>(() => {
+    const stops = activeHeroTheme.bgStops
+      .map(([offset, color]) => `${color} ${(offset * 100).toFixed(2)}%`)
+      .join(", ");
+    return {
+      backgroundImage: `radial-gradient(rgba(255, 255, 255, 0.065) 1px, transparent 1px), linear-gradient(180deg, ${stops})`,
+      backgroundSize: "16px 16px, 100% 100%",
+      backgroundColor: activeHeroTheme.bgStops[0]?.[1] ?? "#0e0620",
+    };
+  }, [activeHeroTheme]);
   const dailyNumber = useMemo(
     () => getDailyPuzzleNumber(dayOffset),
     [dayOffset]
@@ -642,6 +655,7 @@ export function SplashScreen() {
         dailyNumber={dailyNumber}
         dailyDateLabel={dailyDateLabel}
         onDayOffsetChange={setDayOffset}
+        autoOpenDebug={debugOpen}
       />
 
       {screen === "warmup" ? (
@@ -704,18 +718,79 @@ export function SplashScreen() {
         />
       ) : (
         /* =========================================================
-           SCREEN 1: CALM ANIMATED PIXEL-ART HOME (440px Portrait Frame)
+           SCREEN 1: CALM ANIMATED PIXEL-ART HOME
+           - Mobile (<1024px): crisp 440px portrait scene
+           - Desktop (>=1024px): full-bleed sky + dot-matrix + extended horizon deck + wide 680-720px center stage
            ========================================================= */
-        <main className="relative mx-auto flex w-full max-w-[440px] flex-1 flex-col overflow-x-hidden bg-[#0e0620] font-mono text-[#f3eaff]">
+        <main
+          className="relative flex w-full flex-1 flex-col overflow-x-hidden bg-[#0e0620] font-mono text-[#f3eaff]"
+          style={fullBleedSkyStyle}
+        >
           {/* Above-the-fold Hero Viewport */}
-          <section className="relative flex min-h-dvh w-full flex-col px-5 pt-3.5 pb-5 min-[390px]:px-6 min-[390px]:pt-4 min-[390px]:pb-7">
-            {/* Animated 6-Hour Rotating Pixel-Art Bridge Scene */}
+          <section className="relative flex min-h-dvh w-full flex-col overflow-hidden">
+            {/* Full-Bleed Desktop Backdrop + Centered Native-Aspect Pixel-Art Bridge */}
             <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-              <BridgeHeroScene skySlot={skySlot} pairId={homePair.id} />
+              {/* Desktop Widescreen Horizontal Horizon & Deck Extension (matches y=470/844 = 55.69%) */}
+              <div className="hidden lg:block" aria-hidden="true">
+                <div
+                  className="absolute inset-x-0"
+                  style={{
+                    top: "52.4%",
+                    height: "3.4%",
+                    backgroundColor: activeHeroTheme.hillFar,
+                    opacity: 0.78,
+                  }}
+                />
+                <div
+                  className="absolute inset-x-0"
+                  style={{
+                    top: "54.2%",
+                    height: "1.6%",
+                    backgroundColor: activeHeroTheme.hillNear,
+                    opacity: 0.92,
+                  }}
+                />
+                <div
+                  className="absolute inset-x-0"
+                  style={{
+                    top: "55.687%",
+                    height: "10px",
+                    backgroundColor: activeHeroTheme.deckFill,
+                  }}
+                >
+                  <div
+                    className="h-[3px] w-full"
+                    style={{ backgroundColor: activeHeroTheme.deckTop }}
+                  />
+                </div>
+                <div
+                  className="absolute left-[10%] h-[3px] w-[96px] opacity-30"
+                  style={{
+                    top: "60.5%",
+                    backgroundColor: activeHeroTheme.stayColor,
+                  }}
+                />
+                <div
+                  className="absolute right-[12%] h-[3px] w-[112px] opacity-25"
+                  style={{
+                    top: "62.8%",
+                    backgroundColor: activeHeroTheme.stayColor,
+                  }}
+                />
+              </div>
+
+              {/* Centered Native-Aspect Pixel-Art Bridge (never stretched) */}
+              <div className="relative h-full w-full lg:mx-auto lg:aspect-[390/844] lg:h-full lg:w-auto lg:[mask-image:linear-gradient(90deg,transparent_0%,black_12%,black_88%,transparent_100%)]">
+                <BridgeHeroScene
+                  skySlot={skySlot}
+                  pairId={homePair.id}
+                  className="absolute inset-0"
+                />
+              </div>
             </div>
 
-            {/* Foreground Content */}
-            <div className="relative z-10 flex flex-1 flex-col">
+            {/* Foreground Content Stage (440px mobile -> 680px/720px streamer stage on lg+/xl+) */}
+            <div className="relative z-10 mx-auto flex w-full max-w-[440px] flex-1 flex-col px-5 pt-3.5 pb-5 min-[390px]:px-6 min-[390px]:pt-4 min-[390px]:pb-7 lg:max-w-[680px] lg:px-8 lg:pt-6 lg:pb-8 xl:max-w-[720px]">
               {/* Exact Single-Row Top Bar */}
               <header className="flex h-[44px] items-center justify-between gap-2">
                 <button
@@ -886,7 +961,7 @@ export function SplashScreen() {
 
                   {/* Center Headline & Calm Subhead */}
                   <h1
-                    className="mt-3 text-center text-[23px] leading-[1.2] font-bold tracking-[0.04em] text-[#f3eaff] uppercase min-[390px]:mt-4 min-[390px]:text-[26px]"
+                    className="mt-3 text-center text-[23px] leading-[1.2] font-bold tracking-[0.04em] text-[#f3eaff] uppercase min-[390px]:mt-4 min-[390px]:text-[26px] lg:mt-6 lg:text-4xl lg:leading-[1.16]"
                     style={{
                       textShadow: `3px 3px 0 ${activeHeroTheme.titleShadow}`,
                     }}
@@ -895,34 +970,34 @@ export function SplashScreen() {
                     <br />
                     RANDOM IDEAS.
                   </h1>
-                  <p className="mx-auto mt-2 max-w-[280px] text-center text-[13px] leading-[1.5] text-[#cdbcf0] min-[390px]:mt-2.5 min-[390px]:text-[13.5px]">
+                  <p className="mx-auto mt-2 max-w-[280px] text-center text-[13px] leading-[1.5] text-[#cdbcf0] min-[390px]:mt-2.5 min-[390px]:text-[13.5px] lg:mt-3 lg:max-w-md lg:text-[15px]">
                     Link both in 1–3 words.
-                    <br />
+                    <br className="lg:hidden" />{" "}
                     Clever beats obvious.
                   </p>
 
                   {/* Read-Only Synced Example Pair & 2-Row Score Comparison */}
-                  <div className="mt-3 text-center text-[10px] tracking-[0.18em] text-[#9f8bc9] uppercase min-[390px]:mt-3.5">
+                  <div className="mt-3 text-center text-[10px] tracking-[0.18em] text-[#9f8bc9] uppercase min-[390px]:mt-3.5 lg:mt-5">
                     EXAMPLE · {activeHeroTheme.label}
                   </div>
                   <div
-                    className="mt-1.5 flex items-center justify-center gap-2.5 select-none"
+                    className="mt-1.5 flex items-center justify-center gap-2.5 select-none lg:mt-2.5 lg:gap-4"
                     aria-label={`Example pair ${homePair.leftWord} and ${homePair.rightWord}`}
                   >
-                    <div className="border border-[#4a2f86] bg-[#0e0620]/75 px-3.5 py-1.5 text-[13px] font-bold tracking-[0.06em] text-[#f3eaff] min-[390px]:px-[15px] min-[390px]:py-[8px] min-[390px]:text-[13.5px]">
+                    <div className="border border-[#4a2f86] bg-[#0e0620]/75 px-3.5 py-1.5 text-[13px] font-bold tracking-[0.06em] text-[#f3eaff] min-[390px]:px-[15px] min-[390px]:py-[8px] min-[390px]:text-[13.5px] lg:px-5 lg:py-2.5 lg:text-base">
                       {homePair.leftWord}
                     </div>
                     <div className="flex items-center" aria-hidden="true">
-                      <span className="h-[2px] w-3.5 bg-[#6b4fa8]" />
-                      <span className="block h-2 w-2 bg-[#ff2d8f]" />
-                      <span className="h-[2px] w-3.5 bg-[#6b4fa8]" />
+                      <span className="h-[2px] w-3.5 bg-[#6b4fa8] lg:w-6" />
+                      <span className="block h-2 w-2 bg-[#ff2d8f] lg:h-2.5 lg:w-2.5" />
+                      <span className="h-[2px] w-3.5 bg-[#6b4fa8] lg:w-6" />
                     </div>
-                    <div className="border border-[#4a2f86] bg-[#0e0620]/75 px-3.5 py-1.5 text-[13px] font-bold tracking-[0.06em] text-[#f3eaff] min-[390px]:px-[15px] min-[390px]:py-[8px] min-[390px]:text-[13.5px]">
+                    <div className="border border-[#4a2f86] bg-[#0e0620]/75 px-3.5 py-1.5 text-[13px] font-bold tracking-[0.06em] text-[#f3eaff] min-[390px]:px-[15px] min-[390px]:py-[8px] min-[390px]:text-[13.5px] lg:px-5 lg:py-2.5 lg:text-base">
                       {homePair.rightWord}
                     </div>
                   </div>
 
-                  <div className="mx-auto mt-2.5 flex w-full max-w-[266px] flex-col gap-1 text-[13px] min-[390px]:mt-3 min-[390px]:gap-1.5 min-[390px]:text-[13.5px]">
+                  <div className="mx-auto mt-2.5 flex w-full max-w-[266px] flex-col gap-1 text-[13px] min-[390px]:mt-3 min-[390px]:gap-1.5 min-[390px]:text-[13.5px] lg:mt-3.5 lg:max-w-[320px] lg:text-sm">
                     <div className="flex justify-between text-[#b9a6e0]">
                       <span>“{homePair.lowWord}”</span>
                       <span className="tabular-nums">{homePair.lowScore}</span>
@@ -948,8 +1023,8 @@ export function SplashScreen() {
                   }}
                   className={
                     incomingDuel
-                      ? "flex h-[52px] w-full cursor-pointer items-center justify-center gap-2.5 border border-[#4a2f86] bg-[#0e0620]/80 text-[13px] font-bold tracking-[0.07em] text-[#f3eaff] uppercase hover:border-[#6b4fa8]"
-                      : "hero-cta-pixel hero-cta-glow flex h-[60px] w-full cursor-pointer items-center justify-center gap-[11px] text-[14px] font-bold tracking-[0.07em] uppercase min-[390px]:h-[62px] min-[390px]:text-[15px]"
+                      ? "flex h-[52px] w-full cursor-pointer items-center justify-center gap-2.5 border border-[#4a2f86] bg-[#0e0620]/80 text-[13px] font-bold tracking-[0.07em] text-[#f3eaff] uppercase hover:border-[#6b4fa8] lg:mx-auto lg:max-w-[420px]"
+                      : "hero-cta-pixel hero-cta-glow flex h-[60px] w-full cursor-pointer items-center justify-center gap-[11px] text-[14px] font-bold tracking-[0.07em] uppercase min-[390px]:h-[62px] min-[390px]:text-[15px] lg:mx-auto lg:max-w-[420px]"
                   }
                 >
                   <span className="hero-play-blink" aria-hidden="true">
@@ -997,7 +1072,7 @@ export function SplashScreen() {
 
                 {/* 3 Clean Thin-Bordered Bottom Tabs (NO padlocks on front row) */}
                 <div
-                  className="mt-2.5 flex gap-2 min-[390px]:mt-4"
+                  className="mt-2.5 flex gap-2 min-[390px]:mt-4 lg:mx-auto lg:w-full lg:max-w-[540px]"
                   role="tablist"
                   aria-label="Explore BRIDGE modes"
                 >
@@ -1034,12 +1109,12 @@ export function SplashScreen() {
           {/* Progressive-Disclosure Expandable Bottom Drawer */}
           <div
             ref={drawerRef}
-            className={`hero-drawer-wrap relative z-[2] bg-[#0b0516] ${
+            className={`hero-drawer-wrap relative z-[2] w-full bg-[#0b0516] ${
               activeTab ? "open" : ""
             }`}
           >
             <div className="hero-drawer-inner">
-              <div className="px-5 pt-2 pb-8 min-[390px]:px-6">
+              <div className="mx-auto w-full max-w-[440px] px-5 pt-2 pb-8 min-[390px]:px-6 lg:max-w-[680px] lg:px-8 lg:pt-4 xl:max-w-[720px]">
                 {activeTab === "categories" && (
                   <div>
                     <div className="mb-3 flex items-center justify-between gap-2">
@@ -1064,7 +1139,7 @@ export function SplashScreen() {
                       </button>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2.5">
+                    <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-3">
                       {BRIDGE_PACKS.map((cart) => {
                         const theme = ARCADE_THEMES[cart.id];
                         const isLocked = cart.locked && !hasPass;

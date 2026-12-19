@@ -15,6 +15,7 @@ interface TelemetryDrawerProps {
   dailyNumber: number;
   dailyDateLabel: string;
   onDayOffsetChange: (nextOffset: number) => void;
+  autoOpenDebug?: boolean;
 }
 
 const SKY_SLOTS: SkySlot[] = ["midnight", "dawn", "dusk", "evening"];
@@ -56,6 +57,7 @@ export function TelemetryDrawer({
   dailyNumber,
   dailyDateLabel,
   onDayOffsetChange,
+  autoOpenDebug = false,
 }: TelemetryDrawerProps) {
   const [open, setOpen] = useState(false);
   const [events, setEvents] = useState<TelemetryEvent[]>([]);
@@ -64,28 +66,20 @@ export function TelemetryDrawer({
     return telemetry.subscribe(setEvents);
   }, []);
 
+  useEffect(() => {
+    if (!autoOpenDebug) return;
+    const t = window.setTimeout(() => setOpen(true), 0);
+    return () => window.clearTimeout(t);
+  }, [autoOpenDebug]);
+
   return (
     <aside
       aria-label="Live PostHog Telemetry Drawer"
-      className="fixed top-4 right-4 z-40 hidden flex-col items-end lg:flex"
+      className="fixed right-4 bottom-4 z-40 hidden flex-col items-end lg:flex"
     >
-      {/* Collapsed / Toggle Pill */}
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        className="btn-stone flex items-center gap-2 px-3 py-1.5 font-mono text-[10px] font-bold tracking-[0.12em] uppercase"
-      >
-        <span className="h-1.5 w-1.5 bg-[#ff2d8f]" />
-        <span>POSTHOG LIVE</span>
-        <span className="bg-[#0b0516] px-1.5 py-0.5 text-[#ff2d8f] tabular-nums">
-          {events.length}
-        </span>
-        <span className="text-[#cdbcf0]">{open ? "▾" : "▸"}</span>
-      </button>
-
-      {/* Expanded Drawer */}
+      {/* Expanded Drawer (renders cleanly above bottom-right toggle pill) */}
       {open && (
-        <div className="pixel-card mt-2 flex max-h-[84dvh] w-[332px] flex-col overflow-hidden">
+        <div className="pixel-card mb-2 flex max-h-[76dvh] w-[332px] flex-col overflow-hidden">
           {/* Drawer Header */}
           <div className="flex items-center justify-between border-b border-[#4a2f86] bg-[#0b0516] px-3 py-2 font-mono text-[10px]">
             <span className="font-bold tracking-[0.12em] text-[#cdbcf0] uppercase">
@@ -234,6 +228,20 @@ export function TelemetryDrawer({
           </div>
         </div>
       )}
+
+      {/* Default-Collapsed Bottom-Right Pill */}
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        className="btn-stone flex cursor-pointer items-center gap-2 px-3 py-1.5 font-mono text-[10px] font-bold tracking-[0.08em]"
+      >
+        <span aria-hidden="true">📊</span>
+        <span>Live Telemetry</span>
+        <span className="bg-[#0b0516] px-1.5 py-0.5 text-[#ff2d8f] tabular-nums">
+          {events.length}
+        </span>
+        <span className="text-[#cdbcf0]">{open ? "▾" : "▴"}</span>
+      </button>
     </aside>
   );
 }

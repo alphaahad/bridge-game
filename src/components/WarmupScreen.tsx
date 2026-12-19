@@ -184,7 +184,7 @@ export function WarmupScreen({
   const tierCfg = result ? SIGNAL_TIERS[result.evalData.tier] : null;
 
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-start px-3 pt-3 pb-6 sm:px-4 sm:pt-5">
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-start px-3 pt-3 pb-6 sm:px-4 sm:pt-5 lg:max-w-[680px] lg:pt-8 xl:max-w-[720px]">
       <div className="flex flex-col gap-3">
         {/* Top Plain-English Banner + Subtle Corner Skip */}
         <div className="flex items-start justify-between gap-2">

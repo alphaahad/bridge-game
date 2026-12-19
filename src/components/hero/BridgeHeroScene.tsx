@@ -67,7 +67,7 @@ export default function BridgeHeroScene({
       shapeRendering="crispEdges"
       aria-hidden="true"
       className={`pointer-events-none select-none ${className}`}
-      style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
+      style={{ width: '100%', height: '100%' }}
     >
       <style>{`
         .hero-wl{animation:hwl 8s steps(11,end) infinite,hfd 8s linear infinite}

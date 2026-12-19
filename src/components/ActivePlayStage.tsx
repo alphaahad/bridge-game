@@ -143,6 +143,7 @@ export function ActivePlayStage({
   const submittingRef = useRef<boolean>(false);
   const revealTimestampRef = useRef<number>(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const advanceBtnRef = useRef<HTMLButtonElement>(null);
 
   const currentPair = livePairs[roundIndex] ?? livePairs[0];
   const currentTheme = ARCADE_THEMES[currentPair.category] ?? ARCADE_THEMES.daily;
@@ -333,7 +334,15 @@ export function ActivePlayStage({
       Date.now() - (ROUND_DURATION_MS - remainingAtResume);
 
     const focusTimer = window.setTimeout(() => {
-      inputRef.current?.focus();
+      const isDesktopFinePointer =
+        typeof window !== "undefined" &&
+        (window.matchMedia?.("(pointer: fine)")?.matches ||
+          window.innerWidth >= 1024);
+      if (isDesktopFinePointer || roundIndex === 0) {
+        inputRef.current?.focus({ preventScroll: true });
+      } else {
+        inputRef.current?.focus({ preventScroll: true });
+      }
     }, 35);
 
     soundEngine.startRoundBeat(() => msLeftRef.current / 1000);
@@ -436,6 +445,14 @@ export function ActivePlayStage({
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== "Enter" || e.repeat) return;
       if (Date.now() - revealTimestampRef.current < 260) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        target.tagName === "BUTTON" &&
+        target !== advanceBtnRef.current
+      ) {
+        return;
+      }
       e.preventDefault();
       e.stopPropagation();
       window.setTimeout(() => handleAdvance(), 0);
@@ -511,7 +528,7 @@ export function ActivePlayStage({
   return (
     <section
       aria-label="Active Span Stage"
-      className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-start px-3 pt-2 pb-4 sm:px-4 sm:pt-3"
+      className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-start px-3 pt-2 pb-4 sm:px-4 sm:pt-3 lg:max-w-[680px] lg:pt-6 xl:max-w-[720px]"
     >
       <div className="flex flex-col gap-2">
         {/* ENDLESS RUSH SUDDEN DEATH SUBTITLE PILL */}
@@ -846,9 +863,10 @@ export function ActivePlayStage({
 
               {/* ONE Dominant Matte Brass Next Round CTA */}
               <button
+                ref={advanceBtnRef}
                 type="button"
                 onClick={handleAdvance}
-                className="btn-brass flex w-full items-center justify-between px-4 py-2.5 font-pixel text-[9px] uppercase sm:text-[10px]"
+                className="btn-brass flex w-full items-center justify-between px-4 py-2.5 font-pixel text-[9px] uppercase sm:text-[10px] lg:py-3"
               >
                 <span>{advanceLabel}</span>
                 <span className="hidden text-[8px] opacity-65 sm:inline">

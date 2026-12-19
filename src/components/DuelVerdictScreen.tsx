@@ -82,7 +82,7 @@ export function DuelVerdictScreen({
   };
 
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4 overflow-x-hidden px-3 pt-4 pb-10 font-mono sm:px-4">
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4 overflow-x-hidden px-3 pt-4 pb-10 font-mono sm:px-4 lg:max-w-[680px] lg:pt-6 xl:max-w-[720px]">
       {/* 1. HERO 1v1 DUEL SCORECARD */}
       <section
         aria-label="1v1 Duel Scorecard"

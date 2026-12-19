@@ -86,10 +86,10 @@ function getConceptTextSize(word: string): string {
     .trim()
     .split(/\s+/)
     .reduce((max, t) => Math.max(max, t.length), 0);
-  if (longestToken >= 13) return "text-[9.5px] tracking-tighter sm:text-xs";
-  if (longestToken >= 10) return "text-[10.5px] tracking-tight sm:text-sm";
-  if (longestToken >= 8) return "text-xs tracking-[0.01em] sm:text-sm";
-  return "text-sm tracking-[0.02em] sm:text-base";
+  if (longestToken >= 13) return "text-[9.5px] tracking-tighter sm:text-xs lg:text-sm";
+  if (longestToken >= 10) return "text-[10.5px] tracking-tight sm:text-sm lg:text-base";
+  if (longestToken >= 8) return "text-xs tracking-[0.01em] sm:text-sm lg:text-base";
+  return "text-sm tracking-[0.02em] sm:text-base lg:text-lg";
 }
 
 export function SignalBridge({
@@ -187,8 +187,8 @@ export function SignalBridge({
         <div
           className={`relative z-10 flex flex-col justify-center border bg-[#130722] transition-all duration-300 ${
             compact
-              ? "min-h-[58px] px-1.5 py-2 sm:px-2.5"
-              : "min-h-[70px] px-2 py-2.5 sm:min-h-[80px] sm:px-3.5"
+              ? "min-h-[58px] px-1.5 py-2 sm:px-2.5 lg:min-h-[82px] lg:px-4 lg:py-3"
+              : "min-h-[70px] px-2 py-2.5 sm:min-h-[80px] sm:px-3.5 lg:min-h-[96px] lg:px-5 lg:py-4"
           }`}
           style={nodeBorderStyle}
         >
@@ -212,7 +212,7 @@ export function SignalBridge({
         {/* CENTER 16-BIT PIXEL-ART SUSPENSION BRIDGE SVG */}
         <div
           className={`relative flex items-center justify-center ${
-            compact ? "h-[78px]" : "h-[92px] sm:h-[104px]"
+            compact ? "h-[78px] lg:h-[98px]" : "h-[92px] sm:h-[104px] lg:h-[118px]"
           }`}
         >
           <svg
@@ -554,8 +554,8 @@ export function SignalBridge({
         <div
           className={`relative z-10 flex flex-col justify-center border bg-[#130722] transition-all duration-300 ${
             compact
-              ? "min-h-[58px] px-1.5 py-2 sm:px-2.5"
-              : "min-h-[70px] px-2 py-2.5 sm:min-h-[80px] sm:px-3.5"
+              ? "min-h-[58px] px-1.5 py-2 sm:px-2.5 lg:min-h-[82px] lg:px-4 lg:py-3"
+              : "min-h-[70px] px-2 py-2.5 sm:min-h-[80px] sm:px-3.5 lg:min-h-[96px] lg:px-5 lg:py-4"
           }`}
           style={nodeBorderStyle}
         >

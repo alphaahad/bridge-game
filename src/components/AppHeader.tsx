@@ -33,7 +33,7 @@ export function AppHeader({
         borderColor: "var(--theme-border)",
       }}
     >
-      <div className="mx-auto flex h-13 max-w-xl items-center justify-between gap-2 px-3 sm:px-4">
+      <div className="mx-auto flex h-13 max-w-xl items-center justify-between gap-2 px-3 sm:px-4 lg:max-w-[680px] xl:max-w-[720px]">
         {/* Left: Console Graphite Wordmark + Single Brass Focal Dot */}
         <button
           type="button"
