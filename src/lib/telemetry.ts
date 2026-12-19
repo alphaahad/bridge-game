@@ -1,0 +1,68 @@
+"use client";
+
+export type TelemetryEventName =
+  | "run_started"
+  | "span_submitted"
+  | "span_scored"
+  | "guardrail_triggered"
+  | "share_card_exported"
+  | "challenge_link_copied"
+  | "paywall_viewed"
+  | "ppp_region_toggled"
+  | "checkout_completed"
+  | "vault_key_restored";
+
+export interface TelemetryEvent {
+  id: string;
+  event: TelemetryEventName;
+  timestamp: string;
+  properties: Record<string, unknown>;
+}
+
+type TelemetryListener = (events: TelemetryEvent[]) => void;
+
+class TelemetryStore {
+  private events: TelemetryEvent[] = [];
+  private listeners = new Set<TelemetryListener>();
+  private counter = 0;
+
+  public track(
+    event: TelemetryEventName,
+    properties: Record<string, unknown> = {}
+  ): void {
+    this.counter += 1;
+    const entry: TelemetryEvent = {
+      id: `evt_${this.counter}_${Date.now().toString(36)}`,
+      event,
+      timestamp: new Date().toISOString(),
+      properties,
+    };
+    this.events = [entry, ...this.events].slice(0, 80);
+    this.notify();
+  }
+
+  public getEvents(): TelemetryEvent[] {
+    return this.events;
+  }
+
+  public clear(): void {
+    this.events = [];
+    this.notify();
+  }
+
+  public subscribe(listener: TelemetryListener): () => void {
+    this.listeners.add(listener);
+    listener(this.events);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  }
+
+  private notify(): void {
+    for (const listener of this.listeners) {
+      listener(this.events);
+    }
+  }
+}
+
+export const telemetry = new TelemetryStore();
