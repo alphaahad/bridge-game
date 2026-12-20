@@ -1,48 +1,122 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
+import { drawRandomPair } from "@/data/conceptBank";
+import {
+  buildCustomDuelPayload,
+  encodeDuelPayload,
+  getSavedHostName,
+  saveHostName,
+  type DuelPayload,
+} from "@/lib/duel";
 import { telemetry } from "@/lib/telemetry";
+
+type PairCount = 1 | 3 | 5;
+
+interface PairRow {
+  left: string;
+  right: string;
+}
 
 interface CustomDuelModalProps {
   open: boolean;
   onClose: () => void;
-  onPlayNow?: (left: string, right: string, fromName: string) => void;
+  onPlayDuel?: (payload: DuelPayload) => void;
 }
+
+const INITIAL_ROWS: PairRow[] = [
+  { left: "", right: "" },
+  { left: "", right: "" },
+  { left: "", right: "" },
+  { left: "", right: "" },
+  { left: "", right: "" },
+];
 
 export function CustomDuelModal({
   open,
   onClose,
-  onPlayNow,
+  onPlayDuel,
 }: CustomDuelModalProps) {
-  const [leftNode, setLeftNode] = useState("");
-  const [rightNode, setRightNode] = useState("");
-  const [fromName, setFromName] = useState("PLAYER");
+  const [pairCount, setPairCount] = useState<PairCount>(3);
+  const [rows, setRows] = useState<PairRow[]>(INITIAL_ROWS);
+  const [fromName, setFromName] = useState<string>(() => getSavedHostName());
   const [generatedUrl, setGeneratedUrl] = useState<string | null>(null);
+  const [generatedPayload, setGeneratedPayload] = useState<DuelPayload | null>(
+    null
+  );
   const [copied, setCopied] = useState(false);
+
+  const seenHashesRef = useRef<Set<string>>(new Set());
+
+  const activeRows = useMemo(
+    () => rows.slice(0, pairCount),
+    [rows, pairCount]
+  );
+
+  const canGenerate = activeRows.every(
+    (r) => r.left.trim().length >= 2 && r.right.trim().length >= 2
+  );
+
+  const hasEmptySlot = activeRows.some(
+    (r) => r.left.trim().length < 2 || r.right.trim().length < 2
+  );
 
   if (!open) return null;
 
-  const canGenerate =
-    leftNode.trim().length >= 2 && rightNode.trim().length >= 2;
+  const drawCleanPair = (excludeWords: Set<string>): PairRow => {
+    const drawn = drawRandomPair("mix", seenHashesRef.current, excludeWords);
+    excludeWords.add(drawn.left);
+    excludeWords.add(drawn.right);
+    return { left: drawn.left, right: drawn.right };
+  };
+
+  const handleShuffleRow = (idx: number) => {
+    const used = new Set<string>();
+    rows.forEach((r, i) => {
+      if (i !== idx) {
+        if (r.left.trim()) used.add(r.left.trim().toUpperCase());
+        if (r.right.trim()) used.add(r.right.trim().toUpperCase());
+      }
+    });
+    const nextPair = drawCleanPair(used);
+    setRows((prev) => prev.map((r, i) => (i === idx ? nextPair : r)));
+    setGeneratedUrl(null);
+    setGeneratedPayload(null);
+  };
+
+  const handleFillEmpty = () => {
+    const used = new Set<string>();
+    rows.slice(0, pairCount).forEach((r) => {
+      if (r.left.trim()) used.add(r.left.trim().toUpperCase());
+      if (r.right.trim()) used.add(r.right.trim().toUpperCase());
+    });
+    setRows((prev) =>
+      prev.map((r, idx) => {
+        if (idx >= pairCount) return r;
+        if (r.left.trim().length >= 2 && r.right.trim().length >= 2) return r;
+        return drawCleanPair(used);
+      })
+    );
+    setGeneratedUrl(null);
+    setGeneratedPayload(null);
+  };
 
   const handleGenerate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!canGenerate) return;
 
-    const left = leftNode.trim().toUpperCase();
-    const right = rightNode.trim().toUpperCase();
-    const from = (fromName.trim() || "PLAYER").toUpperCase();
+    const cleanedFrom = (fromName.trim() || "PLAYER").toUpperCase();
+    saveHostName(cleanedFrom);
 
+    const payload = buildCustomDuelPayload(cleanedFrom, activeRows);
+    const encoded = encodeDuelPayload(payload);
     const origin =
       typeof window !== "undefined"
         ? window.location.origin
         : "https://build-your-bridge.vercel.app";
-    const params = new URLSearchParams({
-      customLeft: left,
-      customRight: right,
-      from,
-    });
-    const url = `${origin}/?${params.toString()}`;
+    const url = `${origin}/?duel=${encoded}`;
+
+    setGeneratedPayload(payload);
     setGeneratedUrl(url);
 
     try {
@@ -55,9 +129,9 @@ export function CustomDuelModal({
 
     telemetry.track("challenge_link_copied", {
       type: "custom_duel",
-      customLeft: left,
-      customRight: right,
-      from,
+      pairCount,
+      from: cleanedFrom,
+      urlLength: url.length,
     });
   };
 
@@ -66,7 +140,7 @@ export function CustomDuelModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="custom-duel-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B0D12]/85 px-4 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B0D12]/85 px-4 py-4 backdrop-blur-md"
       onClick={onClose}
     >
       <div
@@ -91,54 +165,109 @@ export function CustomDuelModal({
         </div>
 
         <p className="mt-3 text-xs leading-relaxed text-[#C4B5DC]">
-          Pick two absurdly unrelated concepts and send a live playable duel
-          link to stump your friend.
+          Pick 1, 3, or 5 pairs (or shuffle random ones) and send a live{" "}
+          <span className="font-bold text-[#F8F5FF]">?duel=</span> challenge link.
         </p>
 
-        <form onSubmit={handleGenerate} className="mt-3.5 space-y-3">
-          <div className="grid grid-cols-2 gap-2">
-            <div>
-              <label
-                htmlFor="duel-left"
-                className="mb-1 block font-mono text-[10px] tracking-[0.1em] text-[#C4B5DC] uppercase"
-              >
-                NODE A (LEFT)
-              </label>
-              <input
-                id="duel-left"
-                type="text"
-                maxLength={20}
-                value={leftNode}
-                onChange={(e) => {
-                  setLeftNode(e.target.value);
+        {/* Compact Round-Count Selector: 1 PAIR | 3 PAIRS | 5 PAIRS */}
+        <div
+          className="mt-3 grid grid-cols-3 gap-1.5"
+          role="group"
+          aria-label="Number of pairs"
+        >
+          {([1, 3, 5] as const).map((cnt) => {
+            const active = pairCount === cnt;
+            return (
+              <button
+                key={cnt}
+                type="button"
+                onClick={() => {
+                  setPairCount(cnt);
                   setGeneratedUrl(null);
+                  setGeneratedPayload(null);
                 }}
-                placeholder="e.g. COSTCO"
-                className="w-full border border-[#3D1A69] bg-[#130722] px-3 py-2 font-mono text-base text-[#F8F5FF] uppercase placeholder:normal-case placeholder:text-[#9B87BC] focus:border-[#FF2E93] focus:outline-none"
-              />
-            </div>
+                className={`cursor-pointer border py-2 font-pixel text-[8px] uppercase transition-colors ${
+                  active
+                    ? "border-[#FF2E93] bg-[#421b6d] text-[#F8F5FF]"
+                    : "border-[#3D1A69] bg-[#130722] text-[#C4B5DC] hover:border-[#6A32AD]"
+                }`}
+              >
+                {cnt} {cnt === 1 ? "PAIR" : "PAIRS"}
+              </button>
+            );
+          })}
+        </div>
 
-            <div>
-              <label
-                htmlFor="duel-right"
-                className="mb-1 block font-mono text-[10px] tracking-[0.1em] text-[#C4B5DC] uppercase"
-              >
-                NODE B (RIGHT)
-              </label>
-              <input
-                id="duel-right"
-                type="text"
-                maxLength={20}
-                value={rightNode}
-                onChange={(e) => {
-                  setRightNode(e.target.value);
-                  setGeneratedUrl(null);
-                }}
-                placeholder="e.g. THERAPY"
-                className="w-full border border-[#3D1A69] bg-[#130722] px-3 py-2 font-mono text-base text-[#F8F5FF] uppercase placeholder:normal-case placeholder:text-[#9B87BC] focus:border-[#FF2E93] focus:outline-none"
-              />
+        <form onSubmit={handleGenerate} className="mt-3.5 space-y-2.5">
+          {activeRows.map((row, idx) => (
+            <div
+              key={`pair-row-${idx}`}
+              className="border border-[#3D1A69] bg-[#130722] p-2.5"
+            >
+              <div className="mb-1.5 flex items-center justify-between">
+                <span className="font-pixel text-[7px] text-[#C4B5DC] uppercase">
+                  PAIR {idx + 1} / {pairCount}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleShuffleRow(idx)}
+                  className="cursor-pointer border border-[#4D2480] bg-[#2B124C] px-2 py-0.5 font-mono text-[10px] font-bold text-[#F8F5FF] transition-colors hover:border-[#FF2E93]"
+                >
+                  🎲 Shuffle
+                </button>
+              </div>
+
+              <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1.5">
+                <input
+                  type="text"
+                  maxLength={20}
+                  value={row.left}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setRows((prev) =>
+                      prev.map((item, i) =>
+                        i === idx ? { ...item, left: val } : item
+                      )
+                    );
+                    setGeneratedUrl(null);
+                    setGeneratedPayload(null);
+                  }}
+                  placeholder={idx === 0 ? "e.g. COSTCO" : "LEFT"}
+                  aria-label={`Pair ${idx + 1} Left concept`}
+                  className="min-w-0 border border-[#3D1A69] bg-[#0b0516] px-2.5 py-1.5 font-mono text-base text-[#F8F5FF] uppercase placeholder:normal-case placeholder:text-[#9B87BC] focus:border-[#FF2E93] focus:outline-none"
+                />
+                <span className="font-mono text-xs text-[#9B87BC]">↔</span>
+                <input
+                  type="text"
+                  maxLength={20}
+                  value={row.right}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setRows((prev) =>
+                      prev.map((item, i) =>
+                        i === idx ? { ...item, right: val } : item
+                      )
+                    );
+                    setGeneratedUrl(null);
+                    setGeneratedPayload(null);
+                  }}
+                  placeholder={idx === 0 ? "e.g. THERAPY" : "RIGHT"}
+                  aria-label={`Pair ${idx + 1} Right concept`}
+                  className="min-w-0 border border-[#3D1A69] bg-[#0b0516] px-2.5 py-1.5 font-mono text-base text-[#F8F5FF] uppercase placeholder:normal-case placeholder:text-[#9B87BC] focus:border-[#FF2E93] focus:outline-none"
+                />
+              </div>
             </div>
-          </div>
+          ))}
+
+          {hasEmptySlot && (
+            <button
+              type="button"
+              onClick={handleFillEmpty}
+              className="btn-stone w-full cursor-pointer py-2 font-mono text-[11px] font-bold uppercase"
+            >
+              🎲 SHUFFLE / FILL EMPTY PAIRS
+            </button>
+          )}
 
           <div>
             <label
@@ -155,6 +284,7 @@ export function CustomDuelModal({
               onChange={(e) => {
                 setFromName(e.target.value);
                 setGeneratedUrl(null);
+                setGeneratedPayload(null);
               }}
               placeholder="YOUR NAME"
               className="w-full border border-[#3D1A69] bg-[#130722] px-3 py-2 font-mono text-base text-[#F8F5FF] uppercase placeholder:normal-case placeholder:text-[#9B87BC] focus:border-[#FF2E93] focus:outline-none"
@@ -172,23 +302,19 @@ export function CustomDuelModal({
 
         {generatedUrl && (
           <div className="mt-3 space-y-2 border border-[#3D1A69] bg-[#130722] p-3">
-            <p className="break-all font-mono text-[10px] text-[#C4B5DC]">
+            <p className="line-clamp-2 break-all font-mono text-[10px] text-[#C4B5DC]">
               {generatedUrl}
             </p>
-            {onPlayNow && (
+            {onPlayDuel && generatedPayload && (
               <button
                 type="button"
                 onClick={() => {
                   onClose();
-                  onPlayNow(
-                    leftNode.trim().toUpperCase(),
-                    rightNode.trim().toUpperCase(),
-                    (fromName.trim() || "PLAYER").toUpperCase()
-                  );
+                  onPlayDuel(generatedPayload);
                 }}
-                className="btn-stone w-full py-2 font-mono text-[11px] font-bold uppercase"
+                className="btn-stone w-full cursor-pointer py-2 font-mono text-[11px] font-bold uppercase"
               >
-                TEST PLAY THIS DUEL &gt;&gt;
+                TEST PLAY THIS {pairCount}-PAIR DUEL &gt;&gt;
               </button>
             )}
           </div>

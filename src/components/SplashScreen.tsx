@@ -32,6 +32,7 @@ import {
   type HeroPairId,
 } from "@/components/hero/spritePairs";
 import {
+  buildCustomDuelPayload,
   decodeDuelPayload,
   duelPayloadToPairs,
   type DuelPayload,
@@ -81,12 +82,18 @@ export function SplashScreen() {
   const customFromParam = searchParams.get("from")?.trim() || "A FRIEND";
   const hasCustomDuelUrl = Boolean(customLeftParam && customRightParam);
 
-  // URL-encoded 5-Span Ghost Duel param: ?duel=...
+  // URL-encoded 1/3/5-Pair Duel param: ?duel=... (plus backward-compatible ?customLeft=&customRight=)
   const urlDuelParam = searchParams.get("duel");
-  const urlDuelPayload = useMemo(
-    () => decodeDuelPayload(urlDuelParam),
-    [urlDuelParam]
-  );
+  const urlDuelPayload = useMemo(() => {
+    const decoded = decodeDuelPayload(urlDuelParam);
+    if (decoded) return decoded;
+    if (customLeftParam && customRightParam) {
+      return buildCustomDuelPayload(customFromParam, [
+        { left: customLeftParam, right: customRightParam },
+      ]);
+    }
+    return null;
+  }, [urlDuelParam, customLeftParam, customRightParam, customFromParam]);
   const [previewDuel, setPreviewDuel] = useState<DuelPayload | null>(null);
   const incomingDuel = previewDuel ?? urlDuelPayload;
   const [activeGhostDuel, setActiveGhostDuel] = useState<DuelPayload | null>(
@@ -530,7 +537,7 @@ export function SplashScreen() {
 
     if (playMode === "ghost_duel" && activeGhostDuel) {
       const hostTotal = activeGhostDuel.spans.reduce(
-        (sum, sp) => sum + sp.hostScore,
+        (sum, sp) => sum + (sp.hostScore ?? 0),
         0
       );
       const margin = totalScore - hostTotal;
@@ -538,8 +545,8 @@ export function SplashScreen() {
         hostName: activeGhostDuel.hostName,
         guestTotal: totalScore,
         hostTotal,
-        won: margin > 0,
-        margin,
+        won: activeGhostDuel.hasHostScores ? margin > 0 : null,
+        margin: activeGhostDuel.hasHostScores ? margin : null,
       });
       setActiveTheme(activeGhostDuel.category);
       setScreen("duel_verdict");
@@ -877,9 +884,9 @@ export function SplashScreen() {
                     ⚔️ {incomingDuel.hostName} CHALLENGED YOU TO A 1V1 DUEL
                   </h1>
                   <p className="mt-2 text-[12px] leading-[1.55] text-[#cdbcf0]">
-                    Play the exact same {incomingDuel.spans.length} rounds
-                    blind—each reveal flips open {incomingDuel.hostName}&apos;s
-                    hidden ghost bridge.
+                    {incomingDuel.hasHostScores
+                      ? `Play the exact same ${incomingDuel.spans.length} rounds blind—each reveal flips open ${incomingDuel.hostName}'s hidden ghost bridge.`
+                      : `Play ${incomingDuel.hostName}'s ${incomingDuel.spans.length} custom ${incomingDuel.spans.length === 1 ? "pair" : "pairs"} free and see your score out of ${incomingDuel.spans.length * 100}!`}
                   </p>
 
                   <button
@@ -1373,7 +1380,7 @@ export function SplashScreen() {
       <CustomDuelModal
         open={customDuelOpen}
         onClose={() => setCustomDuelOpen(false)}
-        onPlayNow={launchCustomDuel}
+        onPlayDuel={launchGhostDuel}
       />
 
       {/* Vault Key Restore Modal */}

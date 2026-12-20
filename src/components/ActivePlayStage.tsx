@@ -500,12 +500,14 @@ export function ActivePlayStage({
 
   const revealTierCfg = currentReveal ? SIGNAL_TIERS[currentReveal.tier] : null;
   const currentHostSpan =
-    isGhostDuel && ghostDuel ? ghostDuel.spans[roundIndex] ?? null : null;
+    isGhostDuel && ghostDuel && ghostDuel.hasHostScores
+      ? ghostDuel.spans[roundIndex] ?? null
+      : null;
   const runningHostTotal =
-    isGhostDuel && ghostDuel
+    isGhostDuel && ghostDuel && ghostDuel.hasHostScores
       ? ghostDuel.spans
           .slice(0, results.length)
-          .reduce((sum, sp) => sum + sp.hostScore, 0)
+          .reduce((sum, sp) => sum + (sp.hostScore ?? 0), 0)
       : 0;
   const ghostLeadDiff = totalScore - runningHostTotal;
 
@@ -761,72 +763,76 @@ export function ActivePlayStage({
                 {currentReveal.verdict}
               </p>
 
-              {/* SPAN-BY-SPAN GHOST REVEAL (1v1 Ghost-Race Mode) */}
-              {isGhostDuel && ghostDuel && currentHostSpan && (
-                <div className="space-y-2 border border-[#3D1A69] bg-[#130722] p-2.5">
-                  <div className="flex items-center justify-between gap-2 font-pixel text-[8px] uppercase">
-                    <span className="text-[#C4B5DC]">⚔️ GHOST COMPARISON</span>
-                    <span
-                      className="border px-1.5 py-0.5"
-                      style={{
-                        borderColor:
-                          ghostLeadDiff > 0
-                            ? "#00F59B"
-                            : ghostLeadDiff < 0
-                              ? "#FF4757"
-                              : "#FF2E93",
-                        color:
-                          ghostLeadDiff > 0
-                            ? "#00F59B"
-                            : ghostLeadDiff < 0
-                              ? "#FF4757"
-                              : "#FF2E93",
-                      }}
-                    >
-                      {ghostLeadDiff > 0
-                        ? `YOU LEAD +${ghostLeadDiff}`
-                        : ghostLeadDiff < 0
-                          ? `${ghostDuel.hostName} LEADS +${Math.abs(ghostLeadDiff)}`
-                          : "DEAD EVEN"}
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2 font-mono text-[11px]">
-                    <div
-                      className="border bg-[#2B124C] p-2"
-                      style={{ borderColor: revealTierCfg.color }}
-                    >
-                      <p className="text-[9px] text-[#C4B5DC]">YOU</p>
-                      <p
-                        className="truncate font-bold uppercase"
-                        style={{ color: revealTierCfg.color }}
-                      >
-                        {currentReveal.answer || "TIME OUT"} •{" "}
-                        {currentReveal.score}
-                      </p>
-                    </div>
-                    <div
-                      className="border bg-[#2B124C] p-2"
-                      style={{
-                        borderColor: SIGNAL_TIERS[currentHostSpan.hostTier].color,
-                      }}
-                    >
-                      <p className="truncate text-[9px] text-[#C4B5DC]">
-                        {ghostDuel.hostName}
-                      </p>
-                      <p
-                        className="truncate font-bold uppercase"
+              {/* SPAN-BY-SPAN GHOST REVEAL (1v1 Ghost-Race Mode when host played) */}
+              {isGhostDuel &&
+                ghostDuel &&
+                currentHostSpan &&
+                currentHostSpan.hostTier && (
+                  <div className="space-y-2 border border-[#3D1A69] bg-[#130722] p-2.5">
+                    <div className="flex items-center justify-between gap-2 font-pixel text-[8px] uppercase">
+                      <span className="text-[#C4B5DC]">⚔️ GHOST COMPARISON</span>
+                      <span
+                        className="border px-1.5 py-0.5"
                         style={{
-                          color: SIGNAL_TIERS[currentHostSpan.hostTier].color,
+                          borderColor:
+                            ghostLeadDiff > 0
+                              ? "#00F59B"
+                              : ghostLeadDiff < 0
+                                ? "#FF4757"
+                                : "#FF2E93",
+                          color:
+                            ghostLeadDiff > 0
+                              ? "#00F59B"
+                              : ghostLeadDiff < 0
+                                ? "#FF4757"
+                                : "#FF2E93",
                         }}
                       >
-                        {currentHostSpan.hostAnswer || "TIME OUT"} •{" "}
-                        {currentHostSpan.hostScore}
-                      </p>
+                        {ghostLeadDiff > 0
+                          ? `YOU LEAD +${ghostLeadDiff}`
+                          : ghostLeadDiff < 0
+                            ? `${ghostDuel.hostName} LEADS +${Math.abs(ghostLeadDiff)}`
+                            : "DEAD EVEN"}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2 font-mono text-[11px]">
+                      <div
+                        className="border bg-[#2B124C] p-2"
+                        style={{ borderColor: revealTierCfg.color }}
+                      >
+                        <p className="text-[9px] text-[#C4B5DC]">YOU</p>
+                        <p
+                          className="truncate font-bold uppercase"
+                          style={{ color: revealTierCfg.color }}
+                        >
+                          {currentReveal.answer || "TIME OUT"} •{" "}
+                          {currentReveal.score}
+                        </p>
+                      </div>
+                      <div
+                        className="border bg-[#2B124C] p-2"
+                        style={{
+                          borderColor:
+                            SIGNAL_TIERS[currentHostSpan.hostTier].color,
+                        }}
+                      >
+                        <p className="truncate text-[9px] text-[#C4B5DC]">
+                          {ghostDuel.hostName}
+                        </p>
+                        <p
+                          className="truncate font-bold uppercase"
+                          style={{
+                            color: SIGNAL_TIERS[currentHostSpan.hostTier].color,
+                          }}
+                        >
+                          {currentHostSpan.hostAnswer || "TIME OUT"} •{" "}
+                          {currentHostSpan.hostScore ?? 0}
+                        </p>
+                      </div>
                     </div>
                   </div>
-                </div>
-              )}
+                )}
 
               {/* Frosted 100-Pt Genius Link Pill (only shown when score < 100) */}
               {currentReveal.score < 100 && currentReveal.idealGeniusBridge && (

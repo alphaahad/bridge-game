@@ -36,14 +36,16 @@ export function DuelVerdictScreen({
     [guestResults]
   );
   const hostTotal = useMemo(
-    () => duel.spans.reduce((s, sp) => s + sp.hostScore, 0),
+    () => duel.spans.reduce((s, sp) => s + (sp.hostScore ?? 0), 0),
     [duel.spans]
   );
+  const maxPossible = duel.spans.length * 100;
   const margin = guestTotal - hostTotal;
   const theme = ARCADE_THEMES[duel.category] ?? ARCADE_THEMES.daily;
 
-  const outcomeBanner =
-    margin > 0
+  const outcomeBanner = !duel.hasHostScores
+    ? { label: `⚔️ CHALLENGE COMPLETE`, color: "#3df0b0" }
+    : margin > 0
       ? { label: `🏆 VICTORY +${margin}`, color: "#00F59B" }
       : margin < 0
         ? { label: `💀 DEFEATED ${margin}`, color: "#FF4757" }
@@ -107,37 +109,51 @@ export function DuelVerdictScreen({
             {outcomeBanner.label}
           </p>
           <p className="mt-1 font-mono text-xs text-[#C4B5DC]">
-            {margin > 0
-              ? `You out-bridged ${duel.hostName} across ${duel.spans.length} rounds!`
-              : margin < 0
-                ? `${duel.hostName}'s ghost took the crown this match.`
-                : `Deadlocked with ${duel.hostName} to the exact point.`}
+            {!duel.hasHostScores
+              ? `You scored ${guestTotal}/${maxPossible} on ${duel.hostName}'s ${duel.spans.length}-pair challenge!`
+              : margin > 0
+                ? `You out-bridged ${duel.hostName} across ${duel.spans.length} rounds!`
+                : margin < 0
+                  ? `${duel.hostName}'s ghost took the crown this match.`
+                  : `Deadlocked with ${duel.hostName} to the exact point.`}
           </p>
         </div>
 
-        {/* Side-by-Side Total Scoreboard */}
-        <div className="mt-3.5 grid grid-cols-2 gap-2.5 text-center">
-          <div className="border border-[#3D1A69] bg-[#130722] p-3">
-            <p className="font-pixel text-[8px] text-[#C4B5DC]">YOU</p>
+        {/* Scoreboard: Side-by-Side if host played, single clean total if custom challenge */}
+        {duel.hasHostScores ? (
+          <div className="mt-3.5 grid grid-cols-2 gap-2.5 text-center">
+            <div className="border border-[#3D1A69] bg-[#130722] p-3">
+              <p className="font-pixel text-[8px] text-[#C4B5DC]">YOU</p>
+              <p className="mt-1 font-pixel text-2xl text-[#F8F5FF] tabular-nums">
+                {guestTotal}
+              </p>
+              <p className="mt-0.5 font-mono text-[10px] text-[#C4B5DC]">
+                / {maxPossible} PTS
+              </p>
+            </div>
+            <div className="border border-[#3D1A69] bg-[#130722] p-3">
+              <p className="truncate font-pixel text-[8px] text-[#C4B5DC]">
+                {duel.hostName}
+              </p>
+              <p className="mt-1 font-pixel text-2xl text-[#F8F5FF] tabular-nums">
+                {hostTotal}
+              </p>
+              <p className="mt-0.5 font-mono text-[10px] text-[#C4B5DC]">
+                / {maxPossible} PTS
+              </p>
+            </div>
+          </div>
+        ) : (
+          <div className="mt-3.5 border border-[#3D1A69] bg-[#130722] p-3 text-center">
+            <p className="font-pixel text-[8px] text-[#C4B5DC]">YOUR SCORE</p>
             <p className="mt-1 font-pixel text-2xl text-[#F8F5FF] tabular-nums">
-              {guestTotal}
-            </p>
-            <p className="mt-0.5 font-mono text-[10px] text-[#C4B5DC]">
-              / {duel.spans.length * 100} PTS
+              {guestTotal}{" "}
+              <span className="font-mono text-sm text-[#C4B5DC]">
+                / {maxPossible} PTS
+              </span>
             </p>
           </div>
-          <div className="border border-[#3D1A69] bg-[#130722] p-3">
-            <p className="truncate font-pixel text-[8px] text-[#C4B5DC]">
-              {duel.hostName}
-            </p>
-            <p className="mt-1 font-pixel text-2xl text-[#F8F5FF] tabular-nums">
-              {hostTotal}
-            </p>
-            <p className="mt-0.5 font-mono text-[10px] text-[#C4B5DC]">
-              / {duel.spans.length * 100} PTS
-            </p>
-          </div>
-        </div>
+        )}
 
         {/* ONE Dominant Matte Brass CTA + Quiet Stone Share */}
         <div className="mt-4 space-y-2">
@@ -156,7 +172,7 @@ export function DuelVerdictScreen({
             className="btn-brass flex w-full items-center justify-center px-4 py-3.5 font-pixel text-[9px] uppercase sm:text-[10px]"
           >
             <span>
-              ⚔️ SEND REMATCH DUEL {hasPass ? ">>" : "🔒"}
+              ⚔️ SEND REMATCH (1v1) {hasPass ? ">>" : "🔒"}
             </span>
           </button>
 
@@ -177,6 +193,7 @@ export function DuelVerdictScreen({
         onOpenPaywall={onOpenPaywall}
         duelMeta={{
           hostName: duel.hostName,
+          hasHostScores: duel.hasHostScores,
           spans: duel.spans,
         }}
       />

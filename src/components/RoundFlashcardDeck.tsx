@@ -12,9 +12,10 @@ interface RoundFlashcardDeckProps {
   hasPass: boolean;
   onOpenPaywall: (action: PendingPaywallAction) => void;
   onRedeemSpan?: (roundIndex: number) => void;
-  /** Optional 1v1 Ghost Duel data — renders YOU vs HOST side-by-side inside each card */
+  /** Optional 1v1 Ghost Duel data — renders YOU vs HOST side-by-side when host played */
   duelMeta?: {
     hostName: string;
+    hasHostScores: boolean;
     spans: DuelSpan[];
   };
 }
@@ -209,14 +210,19 @@ export function RoundFlashcardDeck({
           const showGeniusHook = r.score < 100 && Boolean(geniusBridge);
 
           const hostSpan = duelMeta?.spans[idx];
-          const hostCfg = hostSpan
-            ? SIGNAL_TIERS[hostSpan.hostTier]
-            : SIGNAL_TIERS.BROKEN;
+          const showHostComparison =
+            Boolean(duelMeta?.hasHostScores) &&
+            Boolean(hostSpan?.hostTier) &&
+            typeof hostSpan?.hostScore === "number";
+          const hostCfg =
+            showHostComparison && hostSpan?.hostTier
+              ? SIGNAL_TIERS[hostSpan.hostTier]
+              : SIGNAL_TIERS.BROKEN;
           const duelWinnerLabel =
-            duelMeta && hostSpan
-              ? r.score > hostSpan.hostScore
+            duelMeta && showHostComparison && hostSpan
+              ? r.score > (hostSpan.hostScore ?? 0)
                 ? { text: "YOU WON", color: "#3df0b0" }
-                : r.score < hostSpan.hostScore
+                : r.score < (hostSpan.hostScore ?? 0)
                   ? { text: `${duelMeta.hostName} WON`, color: "#FF4757" }
                   : { text: "TIE", color: "#ffc857" }
               : null;
@@ -270,8 +276,8 @@ export function RoundFlashcardDeck({
                   )}
                 </div>
 
-                {/* Mini Bridge Readout: LEFT — [ANSWER] — RIGHT */}
-                {duelMeta && hostSpan ? (
+                {/* Mini Bridge Readout: YOU vs HOST when host played, else clean bridge readout */}
+                {duelMeta && showHostComparison && hostSpan ? (
                   <div className="space-y-2">
                     <div className="border border-[#3c2270] bg-[#0b0516] px-2.5 py-2 text-center font-mono text-xs font-bold break-normal text-[#f3eaff]">
                       {r.pair.left}{" "}
@@ -303,7 +309,7 @@ export function RoundFlashcardDeck({
                         <div className="flex items-center justify-between text-[9px] text-[#9f8bc9]">
                           <span className="truncate">{duelMeta.hostName}</span>
                           <span style={{ color: hostCfg.badgeTextColor }}>
-                            {hostSpan.hostScore}
+                            {hostSpan.hostScore ?? 0}
                           </span>
                         </div>
                         <p

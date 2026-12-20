@@ -46,7 +46,7 @@ export function HostDuelModal({
   }, [duelPayload]);
 
   const totalHostScore = useMemo(
-    () => duelPayload.spans.reduce((s, sp) => s + sp.hostScore, 0),
+    () => duelPayload.spans.reduce((s, sp) => s + (sp.hostScore ?? 0), 0),
     [duelPayload.spans]
   );
 
@@ -119,9 +119,9 @@ export function HostDuelModal({
               </span>
               <span
                 className="shrink-0 font-bold"
-                style={{ color: SIGNAL_TIERS[sp.hostTier].color }}
+                style={{ color: SIGNAL_TIERS[sp.hostTier ?? "BROKEN"].color }}
               >
-                {sp.hostScore} PTS
+                {sp.hostScore ?? 0} PTS
               </span>
             </div>
           ))}
